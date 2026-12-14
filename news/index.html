@@ -21,6 +21,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/visual-tour.html">Visual tour</a></li>
     <li><a class="dropdown-item" href="../articles/function-guide.html">Which function do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-a-test.html">How writR chooses a test</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation against reference packages</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Comparing groups</h6></li>
     <li><a class="dropdown-item" href="../articles/two-groups.html">One and two groups</a></li>
@@ -123,6 +124,10 @@
 <code><a href="../reference/is_var_equal.html">is_var.equal()</a></code> and <code><a href="../reference/style_p.html">style.p()</a></code> are deprecated in favour of <code><a href="../reference/is_var_equal.html">is_var_equal()</a></code> and <code><a href="../reference/style_p.html">style_p()</a></code>; <code><a href="../reference/sphericity.html">sphericity()</a></code> is deprecated in favour of <code><a href="https://rdrr.io/r/stats/mauchly.test.html" class="external-link">stats::mauchly.test()</a></code> and <code><a href="../reference/check_assumptions.html">check_assumptions()</a></code>.</li>
 <li>
 <code>PMCMRplus</code> moved to Suggests (it is used only in tests) and <code>glue</code> is no longer needed. R 4.1.0 or later is required.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-2-0-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-2-0-0"></a></h3>
+<ul><li>New article, “Validation against reference implementations”, which recomputes 180 results of the package with base R, afex, emmeans, effectsize, WRS2, PMCMRplus, sandwich, lmtest and car at every website build and shows the differences.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bug-fixes-2-0-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-0-0"></a></h3>

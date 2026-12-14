@@ -104,6 +104,13 @@
   rank-based and robust tests, effect sizes with confidence intervals,
   and one-sided hypotheses.
 
+- [Validation against reference
+  implementations](https://matcasti.github.io/writR/articles/validation.md):
+
+  Every statistic, degree of freedom, p value, interval and effect size
+  that writR reports, recomputed with the established R packages that
+  define them, and the size of every difference.
+
 - [Visual
   tour](https://matcasti.github.io/writR/articles/visual-tour.md):
 

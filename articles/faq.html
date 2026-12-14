@@ -49,6 +49,7 @@
 <li><a class="dropdown-item" href="../articles/visual-tour.html">Visual tour</a></li>
     <li><a class="dropdown-item" href="../articles/function-guide.html">Which function do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-a-test.html">How writR chooses a test</a></li>
+    <li><a class="dropdown-item" href="../articles/validation.html">Validation against reference packages</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Comparing groups</h6></li>
     <li><a class="dropdown-item" href="../articles/two-groups.html">One and two groups</a></li>
@@ -283,6 +284,15 @@ other way:</p>
 <span><span class="co">#&gt;   sbp_post by arm, n = 120</span></span>
 <span><span class="co">#&gt;   t(118) = 2.70, p = .008, g = 0.49, 95% CI [0.13, 0.85] </span></span>
 <span><span class="co">#&gt;   Test chosen from the assumption checks: see summary() or methods_text().</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="how-do-i-know-the-numbers-are-right">How do I know the numbers are right?<a class="anchor" aria-label="anchor" href="#how-do-i-know-the-numbers-are-right"></a>
+</h3>
+<p>Every statistic, p value, interval and effect size is checked against
+the implementation that defines it: base R, afex, emmeans, effectsize,
+WRS2, PMCMRplus, sandwich, lmtest and car. The <a href="validation.html">validation article</a> recomputes 180 of these
+comparisons each time the website is built and shows both values side by
+side.</p>
 </div>
 <div class="section level3">
 <h3 id="does-writr-replace-a-statistician">Does writR replace a statistician?<a class="anchor" aria-label="anchor" href="#does-writr-replace-a-statistician"></a>

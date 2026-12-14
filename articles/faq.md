@@ -127,6 +127,15 @@ two_sample(clinic, "arm", v, character.only = TRUE)
 #>   Test chosen from the assumption checks: see summary() or methods_text().
 ```
 
+### How do I know the numbers are right?
+
+Every statistic, p value, interval and effect size is checked against
+the implementation that defines it: base R, afex, emmeans, effectsize,
+WRS2, PMCMRplus, sandwich, lmtest and car. The [validation
+article](https://matcasti.github.io/writR/articles/validation.md)
+recomputes 180 of these comparisons each time the website is built and
+shows both values side by side.
+
 ### Does writR replace a statistician?
 
 No. It runs common tests correctly and writes them up consistently, but
