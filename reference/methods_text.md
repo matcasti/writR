@@ -8,6 +8,9 @@ chosen, the effect size and the software, with the references to cite
 ## Usage
 
 ``` r
+# S3 method for class 'writR_models'
+methods_text(x, software = TRUE, ...)
+
 methods_text(x, software = TRUE, ...)
 
 # Default S3 method
@@ -35,6 +38,9 @@ methods_text(x, software = TRUE, ...)
 methods_text(x, software = TRUE, ...)
 
 # S3 method for class 'writR_report'
+methods_text(x, software = TRUE, ...)
+
+# S3 method for class 'writR_reg'
 methods_text(x, software = TRUE, ...)
 ```
 

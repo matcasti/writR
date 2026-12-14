@@ -11,6 +11,7 @@ articles:
   articles/faq: faq.html
   articles/function-guide: function-guide.html
   articles/k-groups: k-groups.html
+  articles/regression: regression.html
   articles/reporting: reporting.html
   articles/style-guide: style-guide.html
   articles/tables: tables.html
@@ -18,7 +19,7 @@ articles:
   articles/two-groups: two-groups.html
   articles/visual-tour: visual-tour.html
   articles/writR: writR.html
-last_built: 2026-12-14T20:33Z
+last_built: 2026-12-14T21:05Z
 urls:
   reference: https://matcasti.github.io/writR/reference
   article: https://matcasti.github.io/writR/articles

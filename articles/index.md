@@ -62,6 +62,13 @@
   Kruskal-Wallis, Friedman and their robust versions, sphericity, and
   the post-hoc comparisons that follow.
 
+- [Linear and nonlinear
+  regression](https://matcasti.github.io/writR/articles/regression.md):
+
+  Simple, multiple and polynomial regression and any model formula,
+  nonlinear growth and saturation curves, and the comparison of
+  competing models, each with its checks, text, methods and figure.
+
 - [Reporting in R Markdown and
   Quarto](https://matcasti.github.io/writR/articles/reporting.md):
 

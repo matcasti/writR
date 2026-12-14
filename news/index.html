@@ -32,6 +32,9 @@
     <li><a class="dropdown-item" href="../articles/correlations.html">Correlations</a></li>
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Regression and models</h6></li>
+    <li><a class="dropdown-item" href="../articles/regression.html">Linear and nonlinear regression</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
     <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
@@ -77,6 +80,15 @@
 <li>From data to paper: <code><a href="../reference/results_text.html">results_text()</a></code> writes the sentence of the results section for any result (direction, descriptive statistics of each group and the test in APA style), <code><a href="../reference/methods_text.html">methods_text()</a></code> writes the statistical analysis paragraph of one result or of a list of them (the checks behind an automatic choice, the test, the effect size, the correction for multiplicity, the rows left out for missing values and the software), with the references of each, and <code><a href="../reference/write_report.html">write_report()</a></code> puts the methods, results, tables, figures and references of several analyses in one Word, HTML or Markdown document. Variable names can be replaced by labels, given in the call or once with <code>options(writR.labels = ...)</code>.</li>
 <li>
 <code><a href="../reference/aov_pairs.html">aov_pairs()</a></code> follows a factorial ANOVA with the comparison of every pair of levels of a factor, overall or within each level of the others (simple effects), on the estimated marginal means of the model (emmeans), with the mean difference, its confidence interval and adjusted p values.</li>
+<li>Regression and model-based inference, in their own section of the reference and their own article:
+<ul><li>
+<code><a href="../reference/linear_reg.html">linear_reg()</a></code> fits simple, multiple and polynomial regressions or any model formula (interactions, transformations, splines), with one row per coefficient (b, its confidence interval and t test, and the standardized coefficient), the model F test, R squared, adjusted R squared, AIC and BIC. It checks the normality of the residuals, constant variance (studentized Breusch-Pagan), multicollinearity (generalized variance inflation factors) and influential rows (Cook’s distance), and with <code>type = "auto"</code> switches to HC3 heteroscedasticity-consistent standard errors when the variance is not constant.</li>
+<li>
+<code><a href="../reference/nonlinear_reg.html">nonlinear_reg()</a></code> fits logistic, Gompertz, Michaelis-Menten, asymptotic, exponential and power curves with automatic starting values, or any curve given as a formula with its starting values, and reports each parameter with what it means.</li>
+<li>
+<code><a href="../reference/compare_models.html">compare_models()</a></code> compares models of the same rows by AIC, BIC and Akaike weights, and nested linear models with the extra sum-of-squares F test.</li>
+<li>All three print, plot (the fitted line or curve with its confidence band, lines by group, or the coefficients), and go into <code><a href="../reference/results_text.html">results_text()</a></code>, <code><a href="../reference/methods_text.html">methods_text()</a></code>, <code><a href="../reference/lablr.html">lablr()</a></code>, <code><a href="../reference/report_table.html">report_table()</a></code> and <code><a href="../reference/write_report.html">write_report()</a></code>. They work from the QR decomposition of the model, with no matrix of size n by n, so a million rows take seconds.</li>
+</ul></li>
 <li>The package is spell-checked in British English (<code>Language: en-GB</code>, with the names and terms in <code>inst/WORDLIST</code>).</li>
 <li>
 <code><a href="../reference/table_one.html">table_one()</a></code> shows the <em>n</em> of each group in its column headers and, with <code>overall = TRUE</code>, adds a column for the whole sample.</li>

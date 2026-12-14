@@ -53,6 +53,37 @@ text and described in a methods paragraph.
   of a factor, overall or within each level of the others (simple
   effects), on the estimated marginal means of the model (emmeans), with
   the mean difference, its confidence interval and adjusted p values.
+- Regression and model-based inference, in their own section of the
+  reference and their own article:
+  - [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
+    fits simple, multiple and polynomial regressions or any model
+    formula (interactions, transformations, splines), with one row per
+    coefficient (b, its confidence interval and t test, and the
+    standardized coefficient), the model F test, R squared, adjusted R
+    squared, AIC and BIC. It checks the normality of the residuals,
+    constant variance (studentized Breusch-Pagan), multicollinearity
+    (generalized variance inflation factors) and influential rows
+    (Cook’s distance), and with `type = "auto"` switches to HC3
+    heteroscedasticity-consistent standard errors when the variance is
+    not constant.
+  - [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md)
+    fits logistic, Gompertz, Michaelis-Menten, asymptotic, exponential
+    and power curves with automatic starting values, or any curve given
+    as a formula with its starting values, and reports each parameter
+    with what it means.
+  - [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
+    compares models of the same rows by AIC, BIC and Akaike weights, and
+    nested linear models with the extra sum-of-squares F test.
+  - All three print, plot (the fitted line or curve with its confidence
+    band, lines by group, or the coefficients), and go into
+    [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),
+    [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md),
+    [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md),
+    [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+    and
+    [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md).
+    They work from the QR decomposition of the model, with no matrix of
+    size n by n, so a million rows take seconds.
 - The package is spell-checked in British English (`Language: en-GB`,
   with the names and terms in `inst/WORDLIST`).
 - [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)

@@ -60,6 +60,9 @@
     <li><a class="dropdown-item" href="../articles/correlations.html">Correlations</a></li>
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Regression and models</h6></li>
+    <li><a class="dropdown-item" href="../articles/regression.html">Linear and nonlinear regression</a></li>
+    <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
     <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
@@ -194,6 +197,43 @@ interaction</td>
 <td>Are two categorical variables associated? Did a yes/no answer
 change?</td>
 <td><code><a href="../reference/contingency.html">contingency()</a></code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="regression-and-models">Regression and models<a class="anchor" aria-label="anchor" href="#regression-and-models"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Question</th>
+<th>Function</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>How does a response change with one or more predictors (numeric or
+factors)?</td>
+<td><code><a href="../reference/linear_reg.html">linear_reg()</a></code></td>
+</tr>
+<tr class="even">
+<td>Is the relation curved? Polynomials, interactions, any model
+formula</td>
+<td>
+<code>linear_reg(degree = 2)</code>,
+<code>linear_reg(formula = )</code>
+</td>
+</tr>
+<tr class="odd">
+<td>Which growth, saturation or decay curve do the data follow?</td>
+<td><code><a href="../reference/nonlinear_reg.html">nonlinear_reg()</a></code></td>
+</tr>
+<tr class="even">
+<td>Which of several models describes the data best?</td>
+<td><code><a href="../reference/compare_models.html">compare_models()</a></code></td>
 </tr>
 </tbody>
 </table>

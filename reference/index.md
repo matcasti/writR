@@ -58,6 +58,19 @@ designs, each with an effect size and its confidence interval.
 - [`contingency()`](https://matcasti.github.io/writR/reference/contingency.md)
   : Tests for categorical data
 
+## Regression and model-based inference
+
+Linear models (simple, multiple, polynomial or any formula) and
+nonlinear curves, with their checks, standardized and robust estimates,
+and the comparison of competing models.
+
+- [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
+  : Linear regression
+- [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md)
+  : Nonlinear regression
+- [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
+  : Compare regression models
+
 ## Describe and tabulate
 
 Descriptive tables, the first table of a paper, many tests at once and
@@ -99,7 +112,9 @@ Results in APA style and figures.
 - [`style_p()`](https://matcasti.github.io/writR/reference/style_p.md)
   [`style.p()`](https://matcasti.github.io/writR/reference/style_p.md) :
   Format p values in APA style
-- [`plot(`*`<writR>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
+- [`plot(`*`<writR_models>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
+  [`plot(`*`<writR_reg>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
+  [`plot(`*`<writR>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
   [`plot(`*`<writR_aov>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
   : Plot a writR result
 - [`theme_writr()`](https://matcasti.github.io/writR/reference/theme_writr.md)

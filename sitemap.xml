@@ -14,6 +14,7 @@
 <url><loc>https://matcasti.github.io/writR/articles/function-guide.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/index.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/k-groups.html</loc></url>
+<url><loc>https://matcasti.github.io/writR/articles/regression.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/reporting.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/style-guide.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/tables.html</loc></url>
@@ -32,6 +33,7 @@
 <url><loc>https://matcasti.github.io/writR/reference/check_assumptions.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/clean_data.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/clinic.html</loc></url>
+<url><loc>https://matcasti.github.io/writR/reference/compare_models.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/contingency.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/corr_matrix.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/corr_test.html</loc></url>
@@ -43,7 +45,9 @@
 <url><loc>https://matcasti.github.io/writR/reference/is_var_equal.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/k_sample.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/lablr.html</loc></url>
+<url><loc>https://matcasti.github.io/writR/reference/linear_reg.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/methods_text.html</loc></url>
+<url><loc>https://matcasti.github.io/writR/reference/nonlinear_reg.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/one_sample.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/pairs_two_sample.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/pairwise_test.html</loc></url>

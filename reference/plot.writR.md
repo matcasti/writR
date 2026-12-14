@@ -9,6 +9,12 @@ for robust tests, the median for rank tests).
 ## Usage
 
 ``` r
+# S3 method for class 'writR_models'
+plot(x, title = NULL, subtitle = NULL, ...)
+
+# S3 method for class 'writR_reg'
+plot(x, title = NULL, subtitle = NULL, ...)
+
 # S3 method for class 'writR'
 plot(x, title = NULL, subtitle = NULL, ...)
 

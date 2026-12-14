@@ -8,6 +8,12 @@ a difference is called significant depends on `alpha`.
 ## Usage
 
 ``` r
+# S3 method for class 'writR_models'
+results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+
+# S3 method for class 'writR_reg'
+results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+
 results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
 
 # Default S3 method

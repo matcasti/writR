@@ -15,7 +15,13 @@ comparisons of estimated marginal means (Searle, Speed and Milliken,
 1980
 [doi:10.1080/00031305.1980.10483031](https://doi.org/10.1080/00031305.1980.10483031)
 ) and equivalence tests (Schuirmann, 1987
-[doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419) ). Results
+[doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419) ). Linear
+and nonlinear regression report their checks (Breusch-Pagan, variance
+inflation, Cook's distance), standardized coefficients and, when the
+variance is not constant, heteroscedasticity-consistent standard errors
+(Long and Ervin, 2000
+[doi:10.1080/00031305.2000.10474549](https://doi.org/10.1080/00031305.2000.10474549)
+), and competing models are compared with information criteria. Results
 are written as the sentences of a results section in the style of the
 American Psychological Association, together with a methods paragraph
 with its references, a figure of the data, tables for manuscripts and a
