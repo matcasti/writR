@@ -1,0 +1,139 @@
+#' Descriptive statistics for several variables, by group
+#'
+#' Summarises every variable of `vars`, overall or for each level of `by`.
+#' Numeric variables get the number of values and missing values, mean, SD,
+#' median, interquartile range, minimum, maximum and the text of
+#' [cent_disp()]; categorical variables (factor, character or logical) get the
+#' count and percentage of each level, with percentages of the non-missing
+#' values.
+#'
+#' @param data A data frame.
+#' @param vars Names of the columns to describe, as a character vector.
+#'   Defaults to every column except `by`.
+#' @param by Name of a grouping column, as a string, or `NULL` (default) for
+#'   no grouping.
+#' @param type How the `text` column describes numeric variables: `"auto"`
+#'   (default; mean and SD when the Shapiro-Wilk test does not reject
+#'   normality in any group, median and IQR otherwise, the same for every
+#'   group of a variable), `"p"`, `"np"` or `"r"`. See [cent_disp()].
+#' @param digits Decimals of the `text` column. Default `1`.
+#' @param ... Not used; misspelled arguments are reported.
+#'
+#' @returns A `writR_desc` table (a `data.table`) with one row per variable
+#'   (and level, for categorical variables) and group: `variable`, `level`,
+#'   `group`, `n`, `missing`, `mean`, `sd`, `median`, `iqr`, `min`, `max`,
+#'   `percent` and `text`. [plot()] draws the numeric variables.
+#'
+#' @seealso [table_one()] for a table of groups with tests, [cent_disp()] for
+#'   one vector.
+#'
+#' @examples
+#' desc_table(iris, by = "Species")
+#'
+#' # Categorical and numeric variables together
+#' desc_table(clinic, c("age", "sex", "steps"), by = "arm")
+#' @export
+desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1, ...) {
+  .check_dots(..., .fn = "desc_table")
+  if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  if (!is.null(by)) .check_columns(data, by, "by")
+  vars <- vars %||% setdiff(names(data), by)
+  if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
+  .check_columns(data, vars, "vars")
+  .check_choice(type, "type", c("auto", "p", "np", "r"))
+  .check_scalar(digits, "digits", 0, 10)
+
+  g <- if (is.null(by)) factor(rep("All", nrow(data))) else droplevels(factor(data[[by]]))
+  keep <- !is.na(g)
+  rows <- lapply(vars, function(v) {
+    val <- data[[v]][keep]
+    gg <- g[keep]
+    if (is.numeric(val)) .desc_numeric(v, val, gg, type, digits)
+    else if (is.factor(val) || is.character(val) || is.logical(val)) .desc_categorical(v, val, gg)
+    else stop(sprintf("`%s` is neither numeric nor categorical.", v), call. = FALSE)
+  })
+  res <- data.table::rbindlist(rows, fill = TRUE)
+  data.table::setattr(res, "info", list(vars = vars, by = by, kind = "desc"))
+  data.table::setattr(res, "class", c("writR_desc", class(res)))
+  res[]
+}
+
+#' Rows of a numeric variable.
+#' @noRd
+.desc_numeric <- function(v, val, g, type, digits) {
+  if (type == "auto") {
+    normal <- all(vapply(split(val, g), function(s) is_normal(s[!is.na(s)]), NA))
+    type <- if (normal) "p" else "np"
+  }
+  data.table::rbindlist(lapply(levels(g), function(l) {
+    s <- val[g == l]
+    o <- s[!is.na(s)]
+    has <- length(o) > 0L
+    data.table::data.table(
+      variable = v, level = NA_character_, group = l, n = length(o),
+      missing = sum(is.na(s)),
+      mean = if (has) mean(o) else NA_real_,
+      sd = if (length(o) > 1L) stats::sd(o) else NA_real_,
+      median = if (has) stats::median(o) else NA_real_,
+      iqr = if (has) stats::IQR(o) else NA_real_,
+      min = if (has) min(o) else NA_real_,
+      max = if (has) max(o) else NA_real_,
+      percent = NA_real_,
+      text = if (length(o) > 1L) cent_disp(o, type = type, k = digits, markdown = FALSE)
+             else NA_character_)
+  }))
+}
+
+#' Rows of a categorical variable (one per level).
+#' @noRd
+.desc_categorical <- function(v, val, g) {
+  val <- factor(val)
+  tab <- table(val, g)
+  miss <- tapply(is.na(val), g, sum)
+  tot <- colSums(tab)
+  out <- data.table::as.data.table(as.data.frame(tab, stringsAsFactors = FALSE))
+  data.table::setnames(out, c("level", "group", "n"))
+  out[, variable := v]
+  out[, missing := as.integer(miss[group])]
+  out[, percent := ifelse(tot[group] > 0, 100 * n / tot[group], NA_real_)]
+  out[, text := sprintf("%d (%s%%)", n, formatC(percent, format = "f", digits = 1))]
+  out[, c("variable", "level", "group", "n", "missing", "percent", "text"), with = FALSE]
+}
+
+variable <- group <- percent <- text <- level <- NULL
+
+#' @rdname desc_table
+#' @param x A `writR_desc` table.
+#' @export
+print.writR_desc <- function(x, ...) {
+  .check_dots(..., .fn = "print")
+  by <- attr(x, "info")$by
+  cat("<writR> Descriptive statistics", if (!is.null(by)) paste("by", by), "\n")
+  out <- data.frame(variable = x$variable,
+                    level = ifelse(is.na(x$level), "", x$level),
+                    group = x$group, n = x$n, missing = x$missing, text = x$text)
+  if (is.null(by)) out$group <- NULL
+  if (all(out$level == "")) out$level <- NULL
+  print(out, row.names = FALSE)
+  invisible(x)
+}
+
+#' @rdname desc_table
+#' @param title,subtitle Plot labels.
+#' @export
+plot.writR_desc <- function(x, title = NULL, subtitle = NULL, ...) {
+  .check_dots(..., .fn = "plot")
+  d <- as.data.frame(x)[is.na(x$level) & !is.na(x$mean), ]
+  if (!nrow(d)) stop("There are no numeric variables to plot.", call. = FALSE)
+  col <- writr_colors()
+  d$lo <- d$mean - ifelse(is.na(d$sd), 0, d$sd)
+  d$hi <- d$mean + ifelse(is.na(d$sd), 0, d$sd)
+  ggplot2::ggplot(d, ggplot2::aes(x = .data$group, y = .data$mean)) +
+    ggplot2::geom_linerange(ggplot2::aes(ymin = .data$lo, ymax = .data$hi),
+                            colour = col[["light"]], linewidth = 2.5) +
+    ggplot2::geom_point(colour = col[["main"]], size = 3) +
+    ggplot2::facet_wrap(~ variable, scales = "free_y") +
+    ggplot2::labs(x = attr(x, "info")$by, y = paste("Mean", .sym("\u00b1", "+/-"), "SD"),
+                  title = title %||% "Descriptive statistics", subtitle = subtitle) +
+    .writr_theme()
+}

@@ -107,7 +107,15 @@ contract <- function() {
                     exempt = c(plot = "a table of comparisons; plot the omnibus test",
                                label = "p values only; lablr() is for tests with a statistic")),
     pairs = list(pairs_two_sample(iris, Species, Sepal.Length),
-                 exempt = c(plot = "a table of comparisons; plot the omnibus test"))
+                 exempt = c(plot = "a table of comparisons; plot the omnibus test")),
+    corr = list(corr_test(mtcars, wt, mpg)),
+    corr_matrix = list(corr_matrix(mtcars, c("mpg", "wt", "hp"))),
+    equivalence = list(equivalence_test(ToothGrowth, supp, len, bounds = 3)),
+    many = list(test_many(clinic, x = "arm", vars = c("age", "sex")),
+                exempt = c(plot = "different tests and effect sizes; plot each result")),
+    desc = list(desc_table(clinic, c("age", "sex"), by = "arm"),
+                exempt = c(label = "descriptive statistics, not a test",
+                           methods = "descriptive statistics, not a test"))
   )
 }
 
@@ -121,8 +129,10 @@ check_result <- function(name, o, exempt = character()) {
   expect_true(is.data.frame(tb) && nrow(tb) > 0, label = paste(lab, "gives a table"))
   if (!"label" %in% names(exempt))
     expect_true(all(nzchar(lablr(o)$full)), label = paste(lab, "is written by lablr()"))
-  mt <- methods_text(o, software = FALSE)
-  expect_true(nzchar(mt$text), label = paste(lab, "is described by methods_text()"))
+  if (!"methods" %in% names(exempt)) {
+    mt <- methods_text(o, software = FALSE)
+    expect_true(nzchar(mt$text), label = paste(lab, "is described by methods_text()"))
+  }
 }
 
 test_that("every result prints, plots, tabulates, is written as text and described", {
@@ -138,4 +148,8 @@ test_that("misspelled arguments are caught by every test and method", {
   expect_warning(plot(res, titel = "a"), "title")
   expect_warning(summary(res, digts = 2), "ignored")
   expect_warning(methods_text(res, sofware = FALSE), "software")
+  expect_warning(corr_test(mtcars, wt, mpg, nbot = 10), "nboot")
+  expect_warning(desc_table(clinic, "age", digts = 2), "digits")
+  expect_warning(report_table(res, markdwn = TRUE), "markdown")
+  expect_warning(equivalence_test(ToothGrowth, supp, len, bounds = 3, alpah = 0.1), "alpha")
 })

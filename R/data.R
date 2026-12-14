@@ -38,3 +38,34 @@
 #' table(approval$first, approval$second)
 #' contingency(approval, first, second, paired = TRUE)
 "approval"
+
+#' Simulated two-arm trial of an exercise programme
+#'
+#' 120 simulated adults with high blood pressure, randomised to usual care or
+#' a 12-week exercise programme. It has numeric and categorical baseline
+#' variables for a "Table 1", a before-after outcome and a skewed count, so
+#' that most functions of the package can be tried on it. The programme lowers
+#' systolic pressure by about 6 mmHg more than usual care. Made with
+#' `data-raw/clinic.R`; no real patient is included.
+#'
+#' @format A data frame with 120 rows and 10 columns:
+#' \describe{
+#'   \item{id}{Patient identifier.}
+#'   \item{arm}{`control` (usual care) or `exercise`.}
+#'   \item{sex}{`female` or `male`.}
+#'   \item{age}{Age in years.}
+#'   \item{bmi}{Body mass index, kg/m^2 (slightly right-skewed).}
+#'   \item{smoker}{Current smoker: `no` or `yes`.}
+#'   \item{activity}{Physical activity at baseline: `low`, `moderate` or `high`.}
+#'   \item{sbp_pre, sbp_post}{Systolic blood pressure (mmHg) before and after
+#'     the 12 weeks.}
+#'   \item{steps}{Daily steps at the end of the programme (right-skewed).}
+#' }
+#' @source Simulated for writR.
+#' @seealso [table_one()], [two_sample()], [equivalence_test()],
+#'   [corr_test()] and [contingency()] use it in their examples.
+#' @examples
+#' table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "sbp_pre"))
+#' clinic$change <- clinic$sbp_post - clinic$sbp_pre
+#' two_sample(clinic, arm, change)
+"clinic"

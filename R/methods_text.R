@@ -48,6 +48,10 @@ methods_text.writR <- function(x, software = TRUE, ...) {
     s <- c(s, .checks_sentence(checks, info))
     keys <- c(keys, .check_keys(checks))
   }
+  if (identical(info$kind, "equivalence")) {
+    s <- c(s, .equivalence_sentence(x, info))
+    return(.finish_methods(s, c("schuirmann", "lakens"), software))
+  }
   s <- c(s, .test_sentence(x, info))
   keys <- c(keys, .method_keys(x$method, info))
   if (!is.null(info$correction) && !is.na(info$mauchly["p.value"])) {
@@ -113,6 +117,71 @@ methods_text.writR_pairs <- function(x, software = TRUE, ...) {
   .finish_methods(s, keys, software)
 }
 
+#' @rdname methods_text
+#' @export
+methods_text.writR_corr <- function(x, software = TRUE, ...) {
+  .check_dots(..., .fn = "methods_text")
+  .check_flag(software, "software")
+  info <- attr(x, "info")
+  checks <- attr(x, "assumptions")
+  s <- character()
+  keys <- character()
+  if (identical(info$selection, "auto") && nrow(checks)) {
+    s <- c(s, sprintf("Normality of each variable was checked with the Shapiro-Wilk test (%s).",
+                      if (all(checks$met)) "not rejected" else "rejected for at least one"))
+    keys <- c(keys, "shapiro")
+  }
+  adj <- x$p.adjust.method[1L]
+  s <- c(s, sprintf(paste("%sssociations between every pair of %s were estimated with %s,",
+                          "using all complete pairs, with p values adjusted by the %s method."),
+                    if (identical(info$selection, "auto")) "Therefore, a" else "A",
+                    .and(info$vars), .es_phrase(x$effectsize[1L]), .adj_name(adj)))
+  keys <- c(keys, .method_keys(x$method[1L], info), if (adj == "holm") "holm")
+  .finish_methods(s, keys, software)
+}
+
+#' @rdname methods_text
+#' @export
+methods_text.writR_many <- function(x, software = TRUE, ...) {
+  .check_dots(..., .fn = "methods_text")
+  .check_flag(software, "software")
+  results <- attr(x, "results")
+  auto <- any(vapply(results, function(r) identical(attr(r, "info")$selection, "auto"), NA))
+  checks <- data.table::rbindlist(lapply(results, attr, "assumptions"))
+  s <- character()
+  keys <- character()
+  if (auto && nrow(checks)) {
+    tests <- c(if (any(checks$check == "normality")) "normality with the Shapiro-Wilk test",
+               if (any(grepl("Levene", checks$test))) "homogeneity of variances with Levene's test (median-centred)",
+               if (any(checks$check == "sphericity")) "sphericity with Mauchly's test",
+               if (any(checks$check == "expected counts")) "expected cell counts")
+    s <- c(s, sprintf("For each variable, %s %s checked (alpha = .05), and the test was chosen from these checks.",
+                      .and(tests), if (length(tests) > 1L) "were" else "was"))
+    keys <- c(keys, .check_keys(checks))
+  }
+  s <- c(s, .many_sentence(x))
+  adj <- x$p.adjust.method[1L]
+  if (adj != "none")
+    s <- c(s, sprintf("P values were adjusted across variables by the %s method.", .adj_name(adj)))
+  es <- unique(stats::na.omit(x$effectsize))
+  if (length(es))
+    s <- c(s, sprintf("Effect sizes were %s, with %s%% confidence intervals.",
+                      .and(vapply(es, .es_phrase, "")), format(100 * x$conf.level[1L])))
+  keys <- c(keys, unlist(lapply(x$method, .method_keys, info = list())),
+            unlist(lapply(es, .es_keys)), if (adj == "holm") "holm")
+  .finish_methods(s, keys, software)
+}
+
+#' @rdname methods_text
+#' @export
+methods_text.writR_report <- function(x, software = TRUE, ...) {
+  tests <- attr(x, "tests")
+  if (is.null(tests))
+    stop("This table has no tests attached; call methods_text() on the result itself.",
+         call. = FALSE)
+  methods_text(tests, software = software, ...)
+}
+
 #' @export
 print.writR_methods <- function(x, ...) {
   cat(strwrap(x$text), sep = "\n")
@@ -132,6 +201,11 @@ print.writR_methods <- function(x, ...) {
                    "Chi-squared"))
     m <- paste0(tolower(substr(m, 1L, 1L)), substring(m, 2L))
   if (m %in% c("Games-Howell")) m <- paste(m, "test")
+  if (grepl("correlation", m)) {
+    m <- sub(" \\((exact|normal approximation)\\)$", "", m)
+    return(if (grepl("^Percentage", m)) paste("the", tolower(m), "test")
+           else paste(m, "test"))
+  }
   paste("the", m)
 }
 
@@ -157,7 +231,8 @@ print.writR_methods <- function(x, ...) {
   nm <- checks[check == "normality"]
   if (nrow(nm)) {
     ok <- all(nm$met)
-    what <- if (grepl("^difference", nm$group[1L])) "the paired differences"
+    what <- if (identical(info$kind, "corr")) "each variable"
+            else if (grepl("^difference", nm$group[1L])) "the paired differences"
             else if (nrow(nm) == 1L) "the data" else "each group"
     out <- c(out, sprintf("Normality of %s was checked with the Shapiro-Wilk test (%s).",
                           what, if (ok) "not rejected" else "rejected in at least one group"))
@@ -194,6 +269,28 @@ print.writR_methods <- function(x, ...) {
                "were corrected with the Huynh-Feldt epsilon."))
 }
 
+#' Sentences describing an equivalence test.
+#' @noRd
+.equivalence_sentence <- function(x, info) {
+  what <- switch(info$design,
+                 one = sprintf("the mean of %s and %s", x$y, format(info$test_value)),
+                 paired = sprintf("the paired measurements of %s at %s and %s", x$y,
+                                  info$levels[1L], info$levels[2L]),
+                 two = sprintf("%s in the %s groups %s and %s", x$y, x$x,
+                               info$levels[1L], info$levels[2L]))
+  b <- if (info$bounds.type == "d")
+    sprintf("standardized bounds of %s and %s standard deviations (%s and %s in raw units)",
+            format(info$bounds.input[1L]), format(info$bounds.input[2L]),
+            .fmt(info$bounds[1L], 2), .fmt(info$bounds[2L], 2))
+  else sprintf("bounds of %s and %s", format(info$bounds[1L]), format(info$bounds[2L]))
+  student <- if (grepl("Welch", x$method)) " with Welch's correction"
+             else if (grepl("Student", x$method)) " assuming equal variances" else ""
+  c(sprintf("Equivalence of %s was tested with two one-sided t-tests (TOST)%s against %s, set before the analysis.",
+            what, student, b),
+    sprintf("Each one-sided test used alpha = %s, so equivalence was concluded when the %s%% confidence interval of the mean difference lay inside the bounds.",
+            .drop_zero(format(info$alpha)), format(100 * x$conf.level)))
+}
+
 #' Sentence on the test that was run.
 #' @noRd
 .test_sentence <- function(x, info) {
@@ -201,9 +298,12 @@ print.writR_methods <- function(x, ...) {
   why <- if (identical(info$selection, "auto")) "Therefore, " else ""
   what <- if (!is.na(x$x) && x$x != "") sprintf("The response %s was compared across the levels of %s", x$y, x$x)
           else sprintf("The mean of %s was compared with %s", x$y, format(info$test_value %||% 0))
+  if (identical(info$kind, "corr"))
+    what <- sprintf("The association between %s and %s was tested", x$x, x$y)
   if (identical(info$kind, "contingency"))
     what <- if (is.na(x$y)) sprintf("The distribution of %s was tested", x$x)
             else sprintf("The association between %s and %s was tested", x$x, x$y)
+  if (!is.null(info$beta)) info$trim <- NULL
   tr <- if (!is.null(info$trim)) sprintf(" (%s%% trimming)", format(100 * info$trim)) else ""
   alt <- if (!is.na(x$alternative) && x$alternative != "two.sided")
     sprintf(", with a one-sided alternative (%s)", x$alternative) else ""
@@ -219,6 +319,10 @@ print.writR_methods <- function(x, ...) {
 #' @noRd
 .es_phrase <- function(name) {
   n <- tolower(name)
+  if (grepl("pearson's r", n)) return("Pearson's r")
+  if (grepl("spearman", n)) return("Spearman's rho")
+  if (grepl("tau", n)) return("Kendall's tau")
+  if (grepl("percentage bend", n)) return("the percentage bend correlation")
   if (grepl("hedges", n)) return("Hedges' g (bias-corrected standardized mean difference)")
   if (grepl("cohen's d", n)) return("Cohen's d")
   if (grepl("akp", n)) return("the robust standardized difference of Algina, Keselman and Penfield (AKP)")
@@ -226,7 +330,7 @@ print.writR_methods <- function(x, ...) {
   if (grepl("omega", n)) return("partial omega squared")
   if (grepl("eta", n)) return("partial eta squared")
   if (grepl("epsilon", n)) return("rank epsilon squared")
-  if (grepl("kendall", n)) return("Kendall's W")
+  if (grepl("kendall's w", n)) return("Kendall's W")
   if (grepl("explanatory", n)) return("the explanatory measure of effect size (xi)")
   if (grepl("cramer", n)) return("Cramer's V (bias-adjusted)")
   if (grepl("pearson's c", n)) return("Pearson's contingency coefficient C")
@@ -265,7 +369,11 @@ print.writR_methods <- function(x, ...) {
     if (grepl("durbin", m)) "durbin",
     if (grepl("chi-squared", m)) "pearson",
     if (grepl("mcnemar", m)) "mcnemar",
-    if (grepl("fisher's exact", m)) "fisher")
+    if (grepl("fisher's exact", m)) "fisher",
+    if (grepl("pearson's product", m)) "pearson1895",
+    if (grepl("spearman", m)) c("spearman", "bonett_wright"),
+    if (grepl("kendall's rank", m)) c("kendall1938", "bonett_wright"),
+    if (grepl("percentage bend", m)) c("wilcox1994", "wrs2"))
 }
 
 #' Reference keys of an effect size.
@@ -277,7 +385,7 @@ print.writR_methods <- function(x, ...) {
     if (grepl("akp", n)) "akp",
     if (grepl("biserial", n)) "kerby",
     if (grepl("omega|eta", n)) "olejnik",
-    if (grepl("kendall", n)) "kendall",
+    if (grepl("kendall's w", n)) "kendall",
     if (grepl("explanatory", n)) "wilcox_tian")
 }
 
@@ -329,6 +437,13 @@ print.writR_methods <- function(x, ...) {
   olejnik = "Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared statistics: Measures of effect size for some common research designs. Psychological Methods, 8(4), 434-447. https://doi.org/10.1037/1082-989X.8.4.434",
   kendall = "Kendall, M. G., & Babington Smith, B. (1939). The problem of m rankings. The Annals of Mathematical Statistics, 10(3), 275-287. https://doi.org/10.1214/aoms/1177732186",
   wilcox_tian = "Wilcox, R. R., & Tian, T. S. (2011). Measuring effect size: A robust heteroscedastic approach for two or more groups. Journal of Applied Statistics, 38(7), 1359-1368. https://doi.org/10.1080/02664763.2010.498507",
+  pearson1895 = "Pearson, K. (1895). Notes on regression and inheritance in the case of two parents. Proceedings of the Royal Society of London, 58, 240-242. https://doi.org/10.1098/rspl.1895.0041",
+  spearman = "Spearman, C. (1904). The proof and measurement of association between two things. The American Journal of Psychology, 15(1), 72-101. https://doi.org/10.2307/1412159",
+  kendall1938 = "Kendall, M. G. (1938). A new measure of rank correlation. Biometrika, 30(1-2), 81-93. https://doi.org/10.1093/biomet/30.1-2.81",
+  bonett_wright = "Bonett, D. G., & Wright, T. A. (2000). Sample size requirements for estimating Pearson, Kendall and Spearman correlations. Psychometrika, 65(1), 23-28. https://doi.org/10.1007/BF02294183",
+  wilcox1994 = "Wilcox, R. R. (1994). The percentage bend correlation coefficient. Psychometrika, 59(4), 601-616. https://doi.org/10.1007/BF02294395",
+  schuirmann = "Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657-680. https://doi.org/10.1007/BF01068419",
+  lakens = "Lakens, D. (2017). Equivalence tests: A practical primer for t tests, correlations, and meta-analyses. Social Psychological and Personality Science, 8(4), 355-362. https://doi.org/10.1177/1948550617697177",
   afex = "Singmann, H., Bolker, B., Westfall, J., Aust, F., & Ben-Shachar, M. S. (2024). afex: Analysis of factorial experiments. R package. https://CRAN.R-project.org/package=afex",
   r = "R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/",
   writr = "Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838"

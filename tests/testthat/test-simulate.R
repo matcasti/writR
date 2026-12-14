@@ -1,0 +1,32 @@
+test_that("simulate_groups returns the requested design", {
+  d <- simulate_groups(n = c(10, 15, 20), k = 3, effect = 1, seed = 1)
+  expect_equal(as.vector(table(d$group)), c(10, 15, 20))
+  expect_equal(attr(d, "truth")$means, c(A = 50, B = 60, C = 70))
+  r <- simulate_groups(n = 12, k = 3, paired = TRUE, seed = 1)
+  expect_equal(nlevels(r$subject), 12)
+  expect_equal(levels(r$group), c("T1", "T2", "T3"))
+  expect_error(simulate_groups(n = c(10, 12), paired = TRUE), "same `n`")
+  expect_error(simulate_groups(distribution = "uniform"), "distribution")
+})
+
+test_that("the seed makes data reproducible without changing the user's stream", {
+  expect_identical(simulate_groups(seed = 3), simulate_groups(seed = 3))
+  set.seed(9)
+  a <- runif(1)
+  simulate_correlation(seed = 1)
+  b <- runif(1)
+  set.seed(9)
+  expect_identical(c(a, b), runif(2))
+})
+
+test_that("simulated effects and correlations are close to the truth in large samples", {
+  d <- simulate_groups(n = 4000, effect = 0.5, sd = 10, distribution = "heavy", seed = 2)
+  m <- tapply(d$y, d$group, mean)
+  expect_equal(unname(diff(m)), 5, tolerance = 0.1)
+  r <- simulate_groups(n = 4000, k = 2, paired = TRUE, rho = 0.7, seed = 2)
+  expect_equal(cor(r$y[r$group == "T1"], r$y[r$group == "T2"]), 0.7, tolerance = 0.05)
+  c1 <- simulate_correlation(5000, rho = 0.6, seed = 2)
+  expect_equal(cor(c1$x, c1$y), 0.6, tolerance = 0.05)
+  for (dist in c("skewed", "outliers", "monotonic"))
+    expect_equal(nrow(simulate_correlation(30, distribution = dist, seed = 1)), 30)
+})

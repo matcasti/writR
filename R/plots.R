@@ -98,6 +98,8 @@ plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
   p <- switch(info$kind %||% "two",
               one = .plot_one(x, info),
               contingency = .plot_counts(x, info),
+              corr = .plot_corr(x, info),
+              equivalence = .plot_equivalence(x, info),
               .plot_groups(x, info))
   p + ggplot2::labs(title = title, subtitle = subtitle) + .writr_theme()
 }
@@ -124,10 +126,50 @@ plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
     ggplot2::geom_vline(xintercept = info$test_value, linetype = "dashed",
                         colour = col[["accent"]], linewidth = 0.8) +
     ggplot2::geom_vline(xintercept = ctr, colour = col[["main"]], linewidth = 1) +
-    ggplot2::annotate("label", x = info$test_value, y = Inf, vjust = 1.3,
+    ggplot2::annotate("text", x = info$test_value, y = Inf, vjust = 1.5, hjust = -0.05,
                       label = paste("test value", format(info$test_value)),
-                      colour = col[["accent"]], size = 3, label.size = 0) +
+                      colour = col[["accent"]], size = 3.2) +
     ggplot2::labs(x = x$y, y = "Count")
+}
+
+#' Scatter plot with the fitted line (Pearson, percentage bend) or a
+#' smoother (rank correlations, whose association need not be linear).
+#' @noRd
+.plot_corr <- function(x, info) {
+  col <- writr_colors()
+  d <- as.data.frame(attr(x, "data"))
+  names(d) <- c("a", "b")
+  smooth <- if (identical(info$type, "np"))
+    ggplot2::geom_smooth(method = "loess", formula = y ~ x, se = FALSE,
+                         colour = col[["main"]], linewidth = 1)
+  else ggplot2::geom_smooth(method = "lm", formula = y ~ x, se = TRUE,
+                            colour = col[["main"]], fill = col[["light"]], linewidth = 1)
+  ggplot2::ggplot(d, ggplot2::aes(.data$a, .data$b)) +
+    smooth +
+    ggplot2::geom_point(colour = col[["points"]], alpha = 0.8, size = 2) +
+    ggplot2::labs(x = x$x, y = x$y)
+}
+
+#' The equivalence plot: the confidence interval of the difference against
+#' the bounds, with the equivalence region shaded.
+#' @noRd
+.plot_equivalence <- function(x, info) {
+  col <- writr_colors()
+  b <- info$bounds
+  span <- range(c(b, x$conf.low, x$conf.high, 0))
+  pad <- diff(span) * 0.15
+  d <- data.frame(est = x$estimate, lo = x$conf.low, hi = x$conf.high, row = "")
+  ggplot2::ggplot(d, ggplot2::aes(y = .data$row)) +
+    ggplot2::annotate("rect", xmin = b[1L], xmax = b[2L], ymin = -Inf, ymax = Inf,
+                      fill = col[["light"]], alpha = 0.35) +
+    ggplot2::geom_vline(xintercept = b, linetype = "dashed", colour = col[["accent"]]) +
+    ggplot2::geom_vline(xintercept = 0, colour = col[["neutral"]]) +
+    ggplot2::geom_errorbar(ggplot2::aes(xmin = .data$lo, xmax = .data$hi), orientation = "y",
+                           width = 0.15, colour = col[["main"]], linewidth = 1) +
+    ggplot2::geom_point(ggplot2::aes(x = .data$est), colour = col[["main"]], size = 3.5) +
+    ggplot2::scale_x_continuous(limits = span + c(-pad, pad)) +
+    ggplot2::labs(x = sprintf("Mean difference with %s%% CI (dashed: equivalence bounds)",
+                              format(100 * x$conf.level)), y = NULL)
 }
 
 #' Points, boxes and centres for two or more groups.

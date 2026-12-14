@@ -58,8 +58,8 @@ NULL
                         p.value, method, alternative = NA_character_, es, effectsize,
                         n_obs, data = NULL, assumptions = NULL, info = list()) {
   res <- list(
-    y = y %||% NA_character_,
-    x = x %||% NA_character_,
+    y = if (length(y)) y else NA_character_,
+    x = if (length(x)) x else NA_character_,
     statistic = unname(as.numeric(statistic))[1L],
     df = unname(as.numeric(df))[1L],
     df.error = unname(as.numeric(df.error))[1L],
@@ -95,11 +95,18 @@ print.writR <- function(x, ...) {
   what <- if (identical(info$kind, "contingency")) {
     if (is.na(x$y)) x$x else if (isTRUE(info$paired)) sprintf("%s then %s", x$x, x$y)
     else sprintf("%s by %s", x$x, x$y)
-  } else if (!is.na(x$x)) sprintf("%s by %s", x$y, x$x) else x$y
+  } else if (identical(info$kind, "corr")) sprintf("%s and %s (pairs)", x$x, x$y)
+  else if (!is.na(x$x)) sprintf("%s by %s", x$y, x$x) else x$y
   if (!is.null(info$test_value)) what <- sprintf("%s against %s", what, format(info$test_value))
   cat(sprintf("  %s, n = %s%s\n", what, x$n_obs,
               if (isTRUE(info$paired)) " subjects" else ""))
   cat(" ", lablr(x)$full, "\n")
+  if (identical(info$kind, "equivalence"))
+    cat(sprintf("  %s: the %s%% CI %s the bounds [%s, %s].\n",
+                if (info$equivalent) "Equivalent" else "Equivalence not shown",
+                format(100 * x$conf.level),
+                if (info$equivalent) "lies inside" else "is not inside",
+                .fmt(info$bounds[1L], 2), .fmt(info$bounds[2L], 2)))
   if (identical(info$selection, "auto"))
     cat("  Test chosen from the assumption checks: see summary() or methods_text().\n")
   invisible(x)
