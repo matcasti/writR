@@ -19,7 +19,6 @@ references.</p>
 
 <div class="wr-badges">
 
-[![CRAN status](https://www.r-pkg.org/badges/version/writR)](https://CRAN.R-project.org/package=writR)
 [![R-CMD-check](https://github.com/matcasti/writR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/matcasti/writR/actions/workflows/R-CMD-check.yaml)
 [![Codecov test coverage](https://codecov.io/gh/matcasti/writR/graph/badge.svg)](https://app.codecov.io/gh/matcasti/writR)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4603838.svg)](https://doi.org/10.5281/zenodo.4603838)
@@ -77,9 +76,8 @@ references.</p>
 ## Installation
 
 ``` r
-install.packages("writR")                    # CRAN release
 # install.packages("remotes")
-remotes::install_github("matcasti/writR")    # development version
+remotes::install_github("matcasti/writR")
 ```
 
 ## A first example

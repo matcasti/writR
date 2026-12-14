@@ -1,16 +1,17 @@
 ## Submission
 
-This is a major update (2.0.0). It rewrites the package around one result
-object, adds assumption checks to every test, effect sizes with confidence
-intervals, plots, a methods paragraph with references, correlation and
-equivalence tests, tables for manuscripts and simulated data for teaching.
-Arguments removed from version 1 give a deprecation warning and keep their
-behaviour where possible.
+This is a new submission. writR checks the assumptions of common inferential
+tests, runs the test that fits and reports it in APA style: effect sizes with
+their confidence intervals, plots and a methods paragraph with references. It
+also has correlation and equivalence tests, tables for manuscripts and
+simulated data for teaching.
 
 ## R CMD check results
 
-0 errors | 0 warnings | 0 notes
+0 errors | 0 warnings | 1 note
+
+* This is a new submission.
 
 ## Reverse dependencies
 
-There are no reverse dependencies on CRAN.
+None: the package is not yet on CRAN.
