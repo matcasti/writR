@@ -1,8 +1,23 @@
-pandoc: 3.1.11
-pkgdown: 2.1.0
+pandoc: 3.8.3
+pkgdown: 2.2.1
 pkgdown_sha: ~
-articles: {}
-last_built: 2024-07-23T03:39Z
+articles:
+  articles/categorical: categorical.html
+  articles/choosing-a-test: choosing-a-test.html
+  articles/correlations: correlations.html
+  articles/equivalence: equivalence.html
+  articles/factorial-anova: factorial-anova.html
+  articles/faq: faq.html
+  articles/function-guide: function-guide.html
+  articles/k-groups: k-groups.html
+  articles/reporting: reporting.html
+  articles/style-guide: style-guide.html
+  articles/tables: tables.html
+  articles/teaching: teaching.html
+  articles/two-groups: two-groups.html
+  articles/visual-tour: visual-tour.html
+  articles/writR: writR.html
+last_built: 2026-12-14T18:52Z
 urls:
   reference: https://matcasti.github.io/writR/reference
   article: https://matcasti.github.io/writR/articles

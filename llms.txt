@@ -1,0 +1,348 @@
+![writR logo](logo.png)
+
+From the data frame to the results section
+
+writR checks the assumptions of the usual inferential tests, runs the
+one that fits (or the one you choose), and writes the result the way a
+journal expects it: the numbers in APA style, an effect size with its
+confidence interval, a figure, a table and a methods paragraph with
+references.
+
+[Get started](https://matcasti.github.io/writR/articles/writR.md)
+[Visual tour](https://matcasti.github.io/writR/articles/visual-tour.md)
+[Which function do I
+need?](https://matcasti.github.io/writR/articles/function-guide.md)
+[FAQ](https://matcasti.github.io/writR/articles/faq.md)
+
+[![CRAN
+status](https://www.r-pkg.org/badges/version/writR)](https://CRAN.R-project.org/package=writR)
+[![R-CMD-check](https://github.com/matcasti/writR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/matcasti/writR/actions/workflows/R-CMD-check.yaml)
+[![Codecov test
+coverage](https://codecov.io/gh/matcasti/writR/graph/badge.svg)](https://app.codecov.io/gh/matcasti/writR)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4603838.svg)](https://doi.org/10.5281/zenodo.4603838)
+
+## What it does
+
+[Choose the test Normality, equal variances, sphericity and expected
+counts checked; the parametric, rank-based or robust test chosen from
+them, or named by
+you.](https://matcasti.github.io/writR/articles/choosing-a-test.md)
+[Compare groups One, two or many groups, independent or repeated, with
+*t* tests, ANOVA, Welch, Wilcoxon, Kruskal-Wallis, Friedman and trimmed
+means.](https://matcasti.github.io/writR/articles/two-groups.md)
+[Factorial designs Between, within and mixed ANOVA with partial omega
+squared and the sphericity correction each term
+needs.](https://matcasti.github.io/writR/articles/factorial-anova.md)
+[Post-hoc tests Games-Howell, Dunn, Durbin-Conover and paired
+comparisons, matched to the omnibus test and adjusted for
+multiplicity.](https://matcasti.github.io/writR/articles/k-groups.md)
+[Relate variables Pearson, Spearman, Kendall and robust correlations,
+correlation matrices, chi-squared, Fisher and McNemar
+tests.](https://matcasti.github.io/writR/articles/correlations.md) [Show
+equivalence Two one-sided tests for differences too small to matter,
+with bounds in raw units or standard
+deviations.](https://matcasti.github.io/writR/articles/equivalence.md)
+[Tables for papers Descriptives, the first table of a clinical paper,
+many outcomes with one correction and any result as a
+table.](https://matcasti.github.io/writR/articles/tables.md) [Write it
+up Inline results for R Markdown and Quarto, and a methods paragraph
+that names every check, test and
+reference.](https://matcasti.github.io/writR/articles/reporting.md)
+
+## Gallery
+
+[![Two groups compared with a t
+test](gallery/two-groups.svg)](https://matcasti.github.io/writR/articles/two-groups.md)
+
+Two groups, every point shown
+
+[![Repeated measures with lines per
+subject](gallery/repeated.svg)](https://matcasti.github.io/writR/articles/k-groups.md)
+
+Repeated measures, one line per person
+
+[![Cell means of a mixed
+ANOVA](gallery/factorial.svg)](https://matcasti.github.io/writR/articles/factorial-anova.md)
+
+Interaction in a mixed ANOVA
+
+[![Scatter plot with regression
+line](gallery/correlation.svg)](https://matcasti.github.io/writR/articles/correlations.md)
+
+A correlation with its interval
+
+[![Correlation matrix heat
+map](gallery/matrix.svg)](https://matcasti.github.io/writR/articles/correlations.md)
+
+Correlation matrix, Holm-adjusted
+
+[![Equivalence test with
+bounds](gallery/equivalence.svg)](https://matcasti.github.io/writR/articles/equivalence.md)
+
+Equivalence within set bounds
+
+## Installation
+
+``` r
+
+install.packages("writR")                    # CRAN release
+# install.packages("remotes")
+remotes::install_github("matcasti/writR")    # development version
+```
+
+## A first example
+
+``` r
+
+library(writR)
+res <- two_sample(clinic, arm, sbp_post)
+res
+#> <writR> Two Sample t-test
+#>   sbp_post by arm, n = 120
+#>   t(118) = 2.70, p = .008, g = 0.49, 95% CI [0.13, 0.85]
+
+lablr(res)$full      # the result as text
+plot(res)            # the figure
+methods_text(res)    # a methods paragraph with references
+```
+
+## Citation
+
+If writR helps your work, please cite it: `citation("writR")`.
+
+# Package index
+
+## About the package
+
+- [`writR`](https://matcasti.github.io/writR/reference/writR-package.md)
+  [`writR-package`](https://matcasti.github.io/writR/reference/writR-package.md)
+  : writR: Inferential Statistics and Reporting in APA Style
+- [`print(`*`<writR>`*`)`](https://matcasti.github.io/writR/reference/writR-result.md)
+  [`summary(`*`<writR>`*`)`](https://matcasti.github.io/writR/reference/writR-result.md)
+  [`as.data.frame(`*`<writR>`*`)`](https://matcasti.github.io/writR/reference/writR-result.md)
+  : The result of a writR test
+
+## Choose the test for me
+
+Check the assumptions and run the test that fits the data.
+
+- [`autest()`](https://matcasti.github.io/writR/reference/autest.md) :
+  Choose and run the right test from the data
+- [`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
+  : Check the assumptions behind a group comparison
+
+## Compare groups
+
+One group, two groups, several groups, repeated measures and factorial
+designs, each with an effect size and its confidence interval.
+
+- [`one_sample()`](https://matcasti.github.io/writR/reference/one_sample.md)
+  : One-sample test against a reference value
+- [`two_sample()`](https://matcasti.github.io/writR/reference/two_sample.md)
+  : Compare two groups
+- [`k_sample()`](https://matcasti.github.io/writR/reference/k_sample.md)
+  : Compare more than two groups
+- [`rm_anova()`](https://matcasti.github.io/writR/reference/rm_anova.md)
+  : One-way repeated-measures ANOVA
+- [`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md) :
+  ANOVA for factorial and mixed designs
+- [`equivalence_test()`](https://matcasti.github.io/writR/reference/equivalence_test.md)
+  : Equivalence test with two one-sided tests (TOST)
+
+## Post-hoc comparisons
+
+- [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md)
+  : Post-hoc comparisons between every pair of levels
+- [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md)
+  : Two-group tests on every pair of levels
+
+## Relate variables
+
+- [`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md)
+  : Correlation between two numeric variables
+- [`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md)
+  [`print(`*`<writR_corr>`*`)`](https://matcasti.github.io/writR/reference/corr_matrix.md)
+  [`plot(`*`<writR_corr>`*`)`](https://matcasti.github.io/writR/reference/corr_matrix.md)
+  : Correlations between every pair of several variables
+- [`contingency()`](https://matcasti.github.io/writR/reference/contingency.md)
+  : Tests for categorical data
+
+## Describe and tabulate
+
+Descriptive tables, the first table of a paper, many tests at once and
+any result as a table.
+
+- [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md)
+  [`print(`*`<writR_desc>`*`)`](https://matcasti.github.io/writR/reference/desc_table.md)
+  [`plot(`*`<writR_desc>`*`)`](https://matcasti.github.io/writR/reference/desc_table.md)
+  : Descriptive statistics for several variables, by group
+- [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  : A table of groups for a paper ("Table 1")
+- [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  [`print(`*`<writR_many>`*`)`](https://matcasti.github.io/writR/reference/test_many.md)
+  : The same comparison for several response variables
+- [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+  [`print(`*`<writR_report>`*`)`](https://matcasti.github.io/writR/reference/report_table.md)
+  : Results as a formatted table
+- [`cent_disp()`](https://matcasti.github.io/writR/reference/cent_disp.md)
+  : Centre and dispersion as text
+
+## Write and draw
+
+Results in APA style, methods paragraphs with references, and figures.
+
+- [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md) :
+  Inline results in APA style
+- [`style_p()`](https://matcasti.github.io/writR/reference/style_p.md)
+  [`style.p()`](https://matcasti.github.io/writR/reference/style_p.md) :
+  Format p values in APA style
+- [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+  : A methods paragraph for a result
+- [`plot(`*`<writR>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
+  [`plot(`*`<writR_aov>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
+  : Plot a writR result
+- [`theme_writr()`](https://matcasti.github.io/writR/reference/theme_writr.md)
+  [`writr_colors()`](https://matcasti.github.io/writR/reference/theme_writr.md)
+  : Theme and colours of the writR plots
+
+## Assumption checks
+
+- [`is_normal()`](https://matcasti.github.io/writR/reference/is_normal.md)
+  : Check normality
+- [`is_var_equal()`](https://matcasti.github.io/writR/reference/is_var_equal.md)
+  [`is_var.equal()`](https://matcasti.github.io/writR/reference/is_var_equal.md)
+  : Check homogeneity of variances
+- [`sphericity_check()`](https://matcasti.github.io/writR/reference/sphericity_check.md)
+  : Choose a sphericity correction
+
+## Data and simulation
+
+Data sets for examples and teaching, and data with a known truth.
+
+- [`clinic`](https://matcasti.github.io/writR/reference/clinic.md) :
+  Simulated two-arm trial of an exercise programme
+- [`stroop`](https://matcasti.github.io/writR/reference/stroop.md) :
+  Simulated Stroop task with a between and a within factor
+- [`approval`](https://matcasti.github.io/writR/reference/approval.md) :
+  Presidential approval in two surveys of the same voters
+- [`simulate_groups()`](https://matcasti.github.io/writR/reference/simulate.md)
+  [`simulate_correlation()`](https://matcasti.github.io/writR/reference/simulate.md)
+  : Simulated data for teaching and checking tests
+
+## Helpers
+
+- [`clean_data()`](https://matcasti.github.io/writR/reference/clean_data.md)
+  : Prepare data for a group comparison
+
+## Deprecated
+
+Kept so that scripts written for version 1 still run.
+
+- [`sphericity()`](https://matcasti.github.io/writR/reference/sphericity.md)
+  **\[deprecated\]** : Mauchly's test of sphericity, low level
+
+# Articles
+
+### All vignettes
+
+- [Categorical
+  data](https://matcasti.github.io/writR/articles/categorical.md):
+
+  Contingency tables: Pearson’s chi-squared, Fisher’s exact test,
+  goodness of fit and McNemar’s test for paired answers, with Cramer’s
+  V, the odds ratio or Cohen’s g.
+
+- [How writR chooses a
+  test](https://matcasti.github.io/writR/articles/choosing-a-test.md):
+
+  The checks behind type = “auto”: normality, equal variances,
+  sphericity and expected counts, what each one decides, and how to
+  report the choice honestly.
+
+- [Correlations](https://matcasti.github.io/writR/articles/correlations.md):
+
+  Pearson, Spearman, Kendall and the percentage bend correlation, with
+  confidence intervals, a correlation matrix with adjusted p values, and
+  figures for both.
+
+- [Equivalence
+  tests](https://matcasti.github.io/writR/articles/equivalence.md):
+
+  Showing that a difference is too small to matter: two one-sided tests
+  (TOST) with bounds in raw units or in standard deviations, for
+  independent, paired and one-sample designs.
+
+- [Factorial and mixed
+  ANOVA](https://matcasti.github.io/writR/articles/factorial-anova.md):
+
+  Two or more factors, between and within subjects: F tests with partial
+  omega squared, sphericity corrections per term, the cell means and a
+  methods paragraph.
+
+- [Frequently asked
+  questions](https://matcasti.github.io/writR/articles/faq.md):
+
+  Answers to the questions that come up most: why Levene’s test, why a
+  test changed, Greek letters in PDF, effect sizes, missing values,
+  paired data and citing writR.
+
+- [Which function do I
+  need?](https://matcasti.github.io/writR/articles/function-guide.md):
+
+  Questions you may have about your data, and the writR function that
+  answers each one.
+
+- [Three or more
+  groups](https://matcasti.github.io/writR/articles/k-groups.md):
+
+  One-way and repeated-measures designs: ANOVA, Welch’s ANOVA,
+  Kruskal-Wallis, Friedman and their robust versions, sphericity, and
+  the post-hoc comparisons that follow.
+
+- [Reporting in R Markdown and
+  Quarto](https://matcasti.github.io/writR/articles/reporting.md):
+
+  Results sections that update themselves: inline results, p values,
+  descriptives, methods paragraphs with references, and PDF output with
+  Greek letters.
+
+- [Style guide for
+  contributors](https://matcasti.github.io/writR/articles/style-guide.md):
+
+  How writR is written: the result contract, names, messages, numbers,
+  plots, methods text and tests, and the automatic checks that hold
+  every function to them.
+
+- [Tables for
+  papers](https://matcasti.github.io/writR/articles/tables.md):
+
+  Descriptive tables, the first table of a clinical paper, the same test
+  for many variables with a correction for multiplicity, and any result
+  as a table ready for a manuscript.
+
+- [Teaching with simulated
+  data](https://matcasti.github.io/writR/articles/teaching.md):
+
+  Data with a known truth for classes and practicals: see when each test
+  works and when it fails, estimate error rates and power, and check the
+  automatic choice of a test.
+
+- [One and two
+  groups](https://matcasti.github.io/writR/articles/two-groups.md):
+
+  One-sample tests, independent groups and paired measures: parametric,
+  rank-based and robust tests, effect sizes with confidence intervals,
+  and one-sided hypotheses.
+
+- [Visual
+  tour](https://matcasti.github.io/writR/articles/visual-tour.md):
+
+  Every kind of writR result as a figure: groups, repeated measures,
+  factorial designs, tables, correlations, equivalence and descriptives,
+  in the package theme.
+
+- [Get started](https://matcasti.github.io/writR/articles/writR.md):
+
+  From a data frame to a result you can paste in a paper: the test
+  chosen from the data, the numbers in APA style, a plot and a methods
+  paragraph with references.
