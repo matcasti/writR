@@ -24,6 +24,7 @@ prints in APA style and works with `lablr()`, `plot()`, `report_table()`,
 | Which pairs of groups differ, after the omnibus test? | `pairwise_test()` |
 | Every pair of groups, each with its own effect size | `pairs_two_sample()` |
 | Two or more factors, between and within subjects, and their interaction | `aov_r()` |
+| Which cells differ, after a factorial ANOVA? | `aov_pairs()` |
 | Are two groups equivalent, within a margin I set? | `equivalence_test()` |
 
 ## Relate variables

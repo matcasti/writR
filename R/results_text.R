@@ -98,8 +98,13 @@ results_text.writR_pairwise <- function(x, alpha = 0.05, labels = NULL, digits =
                                         markdown = FALSE, ...) {
   .check_dots(..., .fn = "results_text")
   .text_args(alpha, labels, digits, markdown)
-  .pairs_sentence(x, sprintf("Pairwise comparisons with %s", .method_phrase(x$method[1L])),
-                  alpha, markdown)
+  info <- attr(x, "info")
+  intro <- if (identical(info$kind, "aov_pairs"))
+    sprintf("Post-hoc comparisons of %s%s", .and(.lab_name(info$term, labels)),
+            if (length(info$by_vars)) sprintf(" within each level of %s",
+                                              .and(.lab_name(info$by_vars, labels))) else "")
+  else sprintf("Pairwise comparisons with %s", .method_phrase(x$method[1L]))
+  .pairs_sentence(x, intro, alpha, markdown)
 }
 
 #' @rdname results_text
@@ -349,11 +354,13 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
   adj <- x$p.adjust.method[1L]
   adj_txt <- if (grepl("^none", adj)) "" else sprintf(" (%s adjustment)", .adj_name(adj))
   pairs <- sprintf("%s and %s", x$group1, x$group2)
+  ptxt <- vapply(p, .p_text, "", markdown = markdown)
+  if ("by" %in% names(x)) ptxt <- sprintf("%s, %s", x$by, ptxt)
   if (!any(sig))
     return(.as_text(sprintf("%s%s found no pair of levels that differed significantly (smallest adjusted %s).",
                             intro, adj_txt, .p_text(min(p), markdown))))
   s <- sprintf("%s%s showed significant differences between %s.", intro, adj_txt,
-               .and(sprintf("%s (%s)", pairs[sig], vapply(p[sig], .p_text, "", markdown = markdown))))
+               .and(sprintf("%s (%s)", pairs[sig], ptxt[sig])))
   if (any(!sig))
     s <- c(s, sprintf("The other %s did not differ significantly.",
                       if (sum(!sig) == 1L) "pair" else sprintf("%d pairs", sum(!sig))))

@@ -12,12 +12,15 @@ Description: Chooses, runs and reports the usual inferential tests for one,
     means (Yuen, 1974 <doi:10.1093/biomet/61.1.165>; Mair and Wilcox, 2020
     <doi:10.3758/s13428-019-01246-w>) come with effect sizes and two-sided
     confidence intervals, post-hoc comparisons (Games-Howell, Dunn,
-    Durbin-Conover), factorial ANOVA and equivalence tests (Schuirmann,
-    1987 <doi:10.1007/BF01068419>). Results are written as inline text in
-    the style of the American Psychological Association, in plain text or
-    Markdown, together with a methods paragraph with its references, a
-    figure of the data and tables for manuscripts. Simulated data with a
-    known truth support teaching.
+    Durbin-Conover), factorial ANOVA with comparisons of estimated
+    marginal means (Searle, Speed and Milliken, 1980
+    <doi:10.1080/00031305.1980.10483031>) and equivalence tests
+    (Schuirmann, 1987 <doi:10.1007/BF01068419>). Results are written as
+    the sentences of a results section in the style of the American
+    Psychological Association, together with a methods paragraph with its
+    references, a figure of the data, tables for manuscripts and a Word,
+    HTML or Markdown report. Simulated data with a known truth support
+    teaching.
 License: GPL (>= 3)
 URL: https://matcasti.github.io/writR/, https://github.com/matcasti/writR
 BugReports: https://github.com/matcasti/writR/issues
@@ -27,6 +30,7 @@ Imports:
     afex,
     data.table,
     effectsize,
+    emmeans,
     ggplot2 (>= 3.4.0),
     grDevices,
     lifecycle,
@@ -42,6 +46,7 @@ Suggests:
 Config/testthat/edition: 3
 Config/Needs/website: pkgdown, magick, rsvg
 Encoding: UTF-8
+Language: en-GB
 LazyData: true
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1

@@ -121,7 +121,7 @@ pairwise_test <- function(data, x, y,
   res[]
 }
 
-p.adjusted <- p.value <- NULL
+p.adjusted <- p.value <- conf.low <- conf.high <- NULL
 
 #' All pairs of levels, in order.
 #' @noRd
@@ -250,15 +250,29 @@ print.writR_pairwise <- function(x, ...) {
   info <- attr(x, "info")
   cat("<writR> Pairwise comparisons:", x$method[1L], "\n")
   adj <- x$p.adjust.method[1L]
-  if (!is.null(info$y)) cat(sprintf("  %s by %s, %s\n", info$y, info$x,
+  if (!is.null(info$y)) cat(sprintf("  %s by %s%s, %s\n", info$y, info$x,
+                                    if (length(info$by_vars))
+                                      sprintf(" within %s", paste(info$by_vars, collapse = ", "))
+                                    else "",
                                     if (grepl("^none", adj)) "p values not adjusted"
                                     else sprintf("p values adjusted by the %s method", .adj_name(adj))))
   tb <- data.table::as.data.table(unclass(x))
   num <- c("estimate", "statistic", "df")
-  tb[, (num) := lapply(.SD, round, 3), .SDcols = num]
+  tb[, (num) := lapply(.SD, round, 2), .SDcols = num]
+  ci <- character()
+  if (!is.null(tb$conf.low)) {
+    ci <- sprintf("%s%% CI", format(100 * tb$conf.level[1L]))
+    tb[, (ci) := sprintf("[%s, %s]", .fmt(conf.low, 2), .fmt(conf.high, 2))]
+  }
   tb[, `:=`(p.value = style_p(p.value, relation = FALSE),
             p.adjusted = style_p(p.adjusted, relation = FALSE))]
-  keep <- c("group1", "group2", num, "p.value", "p.adjusted")
+  keep <- c(intersect("by", names(tb)), "group1", "group2", "estimate", ci, "statistic", "df",
+            "p.value", "p.adjusted")
+  if (length(info$by_vars) == 1L) {
+    tb[, by := sub("^.*? = ", "", by)]
+    data.table::setnames(tb, "by", info$by_vars)
+    keep[1L] <- info$by_vars
+  }
   keep <- keep[vapply(keep, function(k) !all(is.na(tb[[k]])), NA)]
   print(tb[, keep, with = FALSE], row.names = FALSE)
   invisible(x)

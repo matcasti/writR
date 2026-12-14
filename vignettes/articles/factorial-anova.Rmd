@@ -45,6 +45,27 @@ lab <- lablr(res)
 lab
 ```
 
+## Which cells differ
+
+A significant interaction says that the change over time is not the same for
+men and women, but not where it differs. `aov_pairs()` compares every pair
+of levels of one factor within each level of the other (the simple effects),
+on the estimated marginal means of the same model, with Holm-adjusted p
+values in each set of comparisons:
+
+```{r}
+ph <- aov_pairs(res, time, by = gender)
+ph
+results_text(ph)
+```
+
+Without `by`, the comparisons average over the other factors, which suits a
+main effect without an interaction:
+
+```{r}
+aov_pairs(res, time)
+```
+
 ## Between-subject designs
 
 Without `within`, each row is a subject. Here, tooth length by supplement and
@@ -90,8 +111,9 @@ sphericity_check(attr(res, "model"))
 ## Writing it up
 
 ```{r}
-methods_text(res)$text
+methods_text(list(res, ph))
 report_table(res)
+report_table(ph)
 ```
 
 ## References

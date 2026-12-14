@@ -217,8 +217,14 @@ report_table <- function(x, markdown = FALSE, ...) {
   if (inherits(x, "writR_corr"))
     return(.report_rows(x, paste(.lab_name(x$x, NULL), "and", .lab_name(x$y, NULL)), markdown,
                         adjusted = TRUE))
-  if (inherits(x, c("writR_pairs", "writR_pairwise")))
-    return(.report_rows(x, paste(x$group1, "vs", x$group2), markdown, adjusted = TRUE))
+  if (inherits(x, c("writR_pairs", "writR_pairwise"))) {
+    out <- .report_rows(x, paste0(x$group1, " vs ", x$group2,
+                                  if ("by" %in% names(x)) paste0(" (", x$by, ")") else ""),
+                        markdown, adjusted = TRUE)
+    if (identical(attr(x, "info")$kind, "aov_pairs"))
+      out$`Effect size` <- sprintf("MD = %s", .fmt(x$estimate, 2))
+    return(out)
+  }
   stop("`x` must be a writR result, a table of results or a list of writR results.",
        call. = FALSE)
 }

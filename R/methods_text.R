@@ -142,6 +142,18 @@ methods_text.writR_pairwise <- function(x, software = TRUE, ...) {
   .check_dots(..., .fn = "methods_text")
   m <- x$method[1L]
   adj <- x$p.adjust.method[1L]
+  info <- attr(x, "info")
+  if (identical(info$kind, "aov_pairs")) {
+    s <- sprintf(paste("Every pair of levels of %s%s was compared on the estimated marginal",
+                       "means of the ANOVA model, with t tests on the model's error term and",
+                       "p values adjusted by the %s method%s."),
+                 .and(.lab_name(info$term, NULL)),
+                 if (length(info$by_vars)) sprintf(" within each level of %s",
+                                                   .and(.lab_name(info$by_vars, NULL))) else "",
+                 .adj_name(adj),
+                 if (length(info$by_vars)) " in each set of comparisons" else "")
+    return(.finish_methods(s, c("searle1980", "emmeans", if (adj == "holm") "holm"), software))
+  }
   s <- sprintf("Pairwise comparisons used %s%s.", .method_phrase(m),
                if (grepl("^none", adj)) ", whose p values already account for the number of comparisons"
                else sprintf(", with p values adjusted by the %s method", .adj_name(adj)))
@@ -542,6 +554,8 @@ print.writR_methods <- function(x, ...) {
   games_howell = "Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures with unequal n's and/or variances: A Monte Carlo study. Journal of Educational Statistics, 1(2), 113-125. https://doi.org/10.3102/10769986001002113",
   dunn = "Dunn, O. J. (1964). Multiple comparisons using rank sums. Technometrics, 6(3), 241-252. https://doi.org/10.1080/00401706.1964.10490181",
   durbin = "Durbin, J. (1951). Incomplete blocks in ranking experiments. British Journal of Statistical Psychology, 4(2), 85-90. https://doi.org/10.1111/j.2044-8317.1951.tb00299.x",
+  searle1980 = "Searle, S. R., Speed, F. M., & Milliken, G. A. (1980). Population marginal means in the linear model: An alternative to least squares means. The American Statistician, 34(4), 216-221. https://doi.org/10.1080/00031305.1980.10483031",
+  emmeans = "Lenth, R. V. (2024). emmeans: Estimated marginal means, aka least-squares means. R package. https://CRAN.R-project.org/package=emmeans",
   holm = "Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.",
   pearson = "Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. Philosophical Magazine, 50(302), 157-175. https://doi.org/10.1080/14786440009463897",
   mcnemar = "McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika, 12(2), 153-157. https://doi.org/10.1007/BF02295996",

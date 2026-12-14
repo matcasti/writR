@@ -113,6 +113,7 @@ reference:
     contents:
       - pairwise_test
       - pairs_two_sample
+      - aov_pairs
   - title: "Relate variables"
     contents:
       - corr_test
