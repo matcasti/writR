@@ -140,25 +140,16 @@ as.data.frame(res)
 summary(res)
 #> <writR> Wilcoxon rank sum exact test 
 #> 
-#>         y      x statistic    p.value                       method alternative
-#>    <char> <char>     <num>      <num>                       <char>      <char>
-#> 1:    len   supp     575.5 0.06366221 Wilcoxon rank sum exact test   two.sided
-#>     estimate conf.level     conf.low conf.high                effectsize n_obs
-#>        <num>      <num>        <num>     <num>                    <char> <int>
-#> 1: 0.2788889       0.95 -0.008121879 0.5234469 rank-biserial correlation    60
+#>    y    x statistic p.value                       method alternative estimate
+#>  len supp     575.5    .064 Wilcoxon rank sum exact test   two.sided   0.2789
+#>  conf.level  conf.low conf.high                effectsize n_obs
+#>        0.95 -0.008122    0.5234 rank-biserial correlation    60
 #> 
 #> Assumption checks
-#> Index: <check>
-#>        check  group                                  test statistic    p.value
-#>       <char> <char>                                <char>     <num>      <num>
-#> 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773
-#> 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646
-#> 3:  variance   <NA> Levene's test (centred on the median) 1.2135721 0.27517646
-#>       met   note
-#>    <lgcl> <char>
-#> 1:  FALSE   <NA>
-#> 2:   TRUE   <NA>
-#> 3:   TRUE   <NA>
+#>  check     group test                                  statistic p    met
+#>  normality OJ    Shapiro-Wilk                          0.918     .024 no 
+#>  normality VC    Shapiro-Wilk                          0.966     .428 yes
+#>  variance        Levene's test (centred on the median) 1.21      .275 yes
 #> 
 #> Report: ln(W) = 6.36, p = .064, r = .28, 95% CI [-.01, .52] 
 #> 

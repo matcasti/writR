@@ -54,28 +54,16 @@ two_sample(s, group, y)
 summary(two_sample(s, group, y))
 #> <writR> Wilcoxon rank sum exact test 
 #> 
-#>         y      x statistic      p.value                       method
-#>    <char> <char>     <num>        <num>                       <char>
-#> 1:      y  group     370.5 2.084808e-05 Wilcoxon rank sum exact test
-#>    alternative  estimate conf.level   conf.low  conf.high
-#>         <char>     <num>      <num>      <num>      <num>
-#> 1:   two.sided -0.536875       0.95 -0.6933412 -0.3320655
-#>                   effectsize n_obs
-#>                       <char> <int>
-#> 1: rank-biserial correlation    80
+#>  y     x statistic p.value                       method alternative estimate
+#>  y group     370.5  < .001 Wilcoxon rank sum exact test   two.sided  -0.5369
+#>  conf.level conf.low conf.high                effectsize n_obs
+#>        0.95  -0.6933   -0.3321 rank-biserial correlation    80
 #> 
 #> Assumption checks
-#> Index: <check>
-#>        check  group                                  test statistic
-#>       <char> <char>                                <char>     <num>
-#> 1: normality      A                          Shapiro-Wilk 0.7696452
-#> 2: normality      B                          Shapiro-Wilk 0.8539177
-#> 3:  variance   <NA> Levene's test (centred on the median) 0.3240667
-#>         p.value    met   note
-#>           <num> <lgcl> <char>
-#> 1: 1.672429e-06  FALSE   <NA>
-#> 2: 1.121468e-04  FALSE   <NA>
-#> 3: 5.708097e-01   TRUE   <NA>
+#>  check     group test                                  statistic p      met
+#>  normality A     Shapiro-Wilk                          0.770     < .001 no 
+#>  normality B     Shapiro-Wilk                          0.854     < .001 no 
+#>  variance        Levene's test (centred on the median) 0.324     .571   yes
 #> 
 #> Report: ln(W) = 5.91, p < .001, r = -.54, 95% CI [-.69, -.33] 
 #> 
@@ -146,7 +134,7 @@ k_sample(r, group, y, rowid = subject, paired = TRUE)
 #>   Test chosen from the assumption checks: see summary() or methods_text().
 pairwise_test(r, group, y, rowid = subject, paired = TRUE)
 #> <writR> Pairwise comparisons: Paired t-test 
-#>   y by group, p values adjusted: holm
+#>   y by group, p values adjusted by the Holm method
 #>  group1 group2 estimate statistic    df p.value p.adjusted
 #>  <char> <char>    <num>     <num> <num>  <char>     <char>
 #>      T1     T2   -1.417    -0.927    24    .363       .363
@@ -197,22 +185,14 @@ table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "sbp_pre"))
 #>  smoker   no     46 (76.7%)           51 (85.0%)          
 #>           yes    14 (23.3%)           9 (15.0%)           
 #>  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2
-#>  Test                                                         Statistic     
-#>  Two Sample t-test                                            t(118) = -1.37
-#>  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 1.68  
-#>                                                                             
-#>  Two Sample t-test                                            t(118) = 0.28 
-#>  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 0.86  
-#>                                                                             
-#>  Two Sample t-test                                            t(118) = -0.26
-#>  p    Effect size
-#>  .173 g = -0.25  
-#>  .195 V = .10    
-#>                  
-#>  .778 g = 0.05   
-#>  .354 V = .05    
-#>                  
-#>  .796 g = -0.05
+#>  Test                                 Statistic      p    Effect size
+#>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
+#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
+#>                                                                      
+#>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
+#>  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    
+#>                                                                      
+#>  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05
 clinic$change <- clinic$sbp_post - clinic$sbp_pre
 two_sample(clinic, arm, change)
 #> <writR> Two Sample t-test 

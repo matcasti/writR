@@ -41,6 +41,7 @@ audited later."><meta property="og:image" content="https://matcasti.github.io/wr
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -195,25 +196,16 @@ inline APA text and <code><a href="methods_text.html">methods_text()</a></code> 
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Wilcoxon rank sum exact test </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         y      x statistic    p.value                       method alternative</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;char&gt; &lt;char&gt;     &lt;num&gt;      &lt;num&gt;                       &lt;char&gt;      &lt;char&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:    len   supp     575.5 0.06366221 Wilcoxon rank sum exact test   two.sided</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     estimate conf.level     conf.low conf.high                effectsize n_obs</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;num&gt;      &lt;num&gt;        &lt;num&gt;     &lt;num&gt;                    &lt;char&gt; &lt;int&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: 0.2788889       0.95 -0.008121879 0.5234469 rank-biserial correlation    60</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    y    x statistic p.value                       method alternative estimate</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  len supp     575.5    .064 Wilcoxon rank sum exact test   two.sided   0.2789</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  conf.level  conf.low conf.high                effectsize n_obs</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>        0.95 -0.008122    0.5234 rank-biserial correlation    60</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Assumption checks</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Index: &lt;check&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        check  group                                  test statistic    p.value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;char&gt; &lt;char&gt;                                &lt;char&gt;     &lt;num&gt;      &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:  variance   &lt;NA&gt; Levene's test (centred on the median) 1.2135721 0.27517646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       met   note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;lgcl&gt; &lt;char&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:  FALSE   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   TRUE   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   TRUE   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  check     group test                                  statistic p    met</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality OJ    Shapiro-Wilk                          0.918     .024 no </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality VC    Shapiro-Wilk                          0.966     .428 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  variance        Levene's test (centred on the median) 1.21      .275 yes</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Report: ln(W) = 6.36, p = .064, r = .28, 95% CI [-.01, .52] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

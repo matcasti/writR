@@ -22,6 +22,12 @@
   confidence intervals, a correlation matrix with adjusted p values, and
   figures for both.
 
+- [From data to
+  paper](https://matcasti.github.io/writR/articles/data-to-paper.md):
+
+  One trial, from the raw data to a document with the methods, the
+  results, the tables, the figures and the references, in five steps.
+
 - [Equivalence
   tests](https://matcasti.github.io/writR/articles/equivalence.md):
 

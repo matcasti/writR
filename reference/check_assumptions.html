@@ -41,6 +41,7 @@ or more repeated measures, sphericity (Mauchly's test)."><meta property="og:imag
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -90,7 +91,10 @@ or more repeated measures, sphericity (Mauchly's test).</p>
 <span>  paired <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  alpha <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  character.only <span class="op">=</span> <span class="cn">FALSE</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'writR_checks'</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -128,6 +132,10 @@ levels). Default <code>FALSE</code>.</p></dd>
 <dd><p>If <code>TRUE</code>, <code>y</code> is taken as a character string. Useful
 inside functions and loops.</p></dd>
 
+
+<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
+<dd><p>Not used; misspelled arguments are reported.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -162,33 +170,28 @@ n-variate distribution. <em>The Annals of Mathematical Statistics</em>, 11(2),
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">check_assumptions</span><span class="op">(</span><span class="va">PlantGrowth</span>, <span class="va">group</span>, <span class="va">weight</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        check  group                                  test statistic   p.value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;char&gt; &lt;char&gt;                                &lt;char&gt;     &lt;num&gt;     &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: normality   ctrl                          Shapiro-Wilk 0.9566815 0.7474734</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: normality   trt1                          Shapiro-Wilk 0.9304107 0.4519440</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3: normality   trt2                          Shapiro-Wilk 0.9410052 0.5642519</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4:  variance   &lt;NA&gt; Levene's test (centred on the median) 1.1191857 0.3412266</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       met   note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;lgcl&gt; &lt;char&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:   TRUE   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   TRUE   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   TRUE   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4:   TRUE   &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Assumption checks (alpha = 0.05)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  check     group test                                  statistic p    met</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality ctrl  Shapiro-Wilk                          0.957     .747 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality trt1  Shapiro-Wilk                          0.930     .452 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality trt2  Shapiro-Wilk                          0.941     .564 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  variance        Levene's test (centred on the median) 1.12      .341 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   All met. </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Repeated measures: normality of each occasion and sphericity</span></span></span>
 <span class="r-in"><span><span class="fu">check_assumptions</span><span class="op">(</span><span class="va">stroop</span>, <span class="va">time</span>, <span class="va">score</span>, rowid <span class="op">=</span> <span class="va">subject</span>, paired <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         check  group         test statistic     p.value    met</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        &lt;char&gt; &lt;char&gt;       &lt;char&gt;     &lt;num&gt;       &lt;num&gt; &lt;lgcl&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:  normality    pre Shapiro-Wilk 0.9678039 0.113841561   TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:  normality    mid Shapiro-Wilk 0.9847521 0.657135103   TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:  normality   post Shapiro-Wilk 0.9643367 0.076818728   TRUE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: sphericity   &lt;NA&gt;      Mauchly 0.8506188 0.009168835  FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                               note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                             &lt;char&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:                                                            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:                                                            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:                                                            &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: Greenhouse-Geisser epsilon = 0.870, Huynh-Feldt epsilon = 0.894</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Assumption checks (alpha = 0.05)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  check      group test         statistic p    met</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality  pre   Shapiro-Wilk 0.968     .114 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality  mid   Shapiro-Wilk 0.985     .657 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality  post  Shapiro-Wilk 0.964     .077 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sphericity       Mauchly      0.851     .009 no </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  note                                                           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Greenhouse-Geisser epsilon = 0.870, Huynh-Feldt epsilon = 0.894</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Not met: sphericity. </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -37,8 +37,9 @@ plot(x, title = NULL, subtitle = NULL, ...)
 
 - vars:
 
-  Names of two or more numeric columns of `data`, as a character vector.
-  Defaults to all the numeric columns.
+  Two or more numeric columns of `data`, with or without quotes:
+  `c(mpg, wt)`, `c("mpg", "wt")` or a range such as `mpg:wt`. Defaults
+  to all the numeric columns.
 
 - type:
 

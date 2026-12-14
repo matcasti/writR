@@ -22,6 +22,9 @@ check_assumptions(
   alpha = 0.05,
   character.only = FALSE
 )
+
+# S3 method for class 'writR_checks'
+print(x, ...)
 ```
 
 ## Arguments
@@ -57,6 +60,10 @@ check_assumptions(
 
   If `TRUE`, `y` is taken as a character string. Useful inside functions
   and loops.
+
+- ...:
+
+  Not used; misspelled arguments are reported.
 
 ## Value
 
@@ -99,31 +106,26 @@ to turn the checks into a sentence.
 
 ``` r
 check_assumptions(PlantGrowth, group, weight)
-#>        check  group                                  test statistic   p.value
-#>       <char> <char>                                <char>     <num>     <num>
-#> 1: normality   ctrl                          Shapiro-Wilk 0.9566815 0.7474734
-#> 2: normality   trt1                          Shapiro-Wilk 0.9304107 0.4519440
-#> 3: normality   trt2                          Shapiro-Wilk 0.9410052 0.5642519
-#> 4:  variance   <NA> Levene's test (centred on the median) 1.1191857 0.3412266
-#>       met   note
-#>    <lgcl> <char>
-#> 1:   TRUE   <NA>
-#> 2:   TRUE   <NA>
-#> 3:   TRUE   <NA>
-#> 4:   TRUE   <NA>
+#> <writR> Assumption checks (alpha = 0.05)
+#>  check     group test                                  statistic p    met
+#>  normality ctrl  Shapiro-Wilk                          0.957     .747 yes
+#>  normality trt1  Shapiro-Wilk                          0.930     .452 yes
+#>  normality trt2  Shapiro-Wilk                          0.941     .564 yes
+#>  variance        Levene's test (centred on the median) 1.12      .341 yes
+#>   All met. 
 
 # Repeated measures: normality of each occasion and sphericity
 check_assumptions(stroop, time, score, rowid = subject, paired = TRUE)
-#>         check  group         test statistic     p.value    met
-#>        <char> <char>       <char>     <num>       <num> <lgcl>
-#> 1:  normality    pre Shapiro-Wilk 0.9678039 0.113841561   TRUE
-#> 2:  normality    mid Shapiro-Wilk 0.9847521 0.657135103   TRUE
-#> 3:  normality   post Shapiro-Wilk 0.9643367 0.076818728   TRUE
-#> 4: sphericity   <NA>      Mauchly 0.8506188 0.009168835  FALSE
-#>                                                               note
-#>                                                             <char>
-#> 1:                                                            <NA>
-#> 2:                                                            <NA>
-#> 3:                                                            <NA>
-#> 4: Greenhouse-Geisser epsilon = 0.870, Huynh-Feldt epsilon = 0.894
+#> <writR> Assumption checks (alpha = 0.05)
+#>  check      group test         statistic p    met
+#>  normality  pre   Shapiro-Wilk 0.968     .114 yes
+#>  normality  mid   Shapiro-Wilk 0.985     .657 yes
+#>  normality  post  Shapiro-Wilk 0.964     .077 yes
+#>  sphericity       Mauchly      0.851     .009 no 
+#>  note                                                           
+#>                                                                 
+#>                                                                 
+#>                                                                 
+#>  Greenhouse-Geisser epsilon = 0.870, Huynh-Feldt epsilon = 0.894
+#>   Not met: sphericity. 
 ```

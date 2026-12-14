@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -151,8 +152,8 @@ functions</td>
 <td>result</td>
 <td>
 <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>,
-<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>, <code><a href="../reference/lablr.html">lablr()</a></code> and
-<code><a href="../reference/methods_text.html">methods_text()</a></code>
+<code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>, <code><a href="../reference/lablr.html">lablr()</a></code>,
+<code><a href="../reference/results_text.html">results_text()</a></code> and <code><a href="../reference/methods_text.html">methods_text()</a></code>
 </td>
 <td>
 <code>test-conventions.R</code> (the result contract)</td>
@@ -194,13 +195,22 @@ same order:</p>
 <code>conf.level</code>, <code>conf.low</code>, <code>conf.high</code>,
 <code>effectsize</code> and <code>n_obs</code>. The data, the assumption
 checks and the details a method needs are attributes
-(<code>"data"</code>, <code>"assumptions"</code>, <code>"info"</code>).
-Tables of results (ANOVA terms, post-hoc comparisons, correlation
-matrices) are <code>data.table</code>s with the same columns, one row
-per term or pair. A new test adds a <code>kind</code>, not a new shape,
-so <code><a href="../reference/lablr.html">lablr()</a></code>, <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>,
-<code><a href="../reference/report_table.html">report_table()</a></code> and <code><a href="../reference/methods_text.html">methods_text()</a></code> keep
-working.</p>
+(<code>"data"</code>, <code>"assumptions"</code>, <code>"info"</code>);
+<code>info$removed</code> counts the rows or subjects left out for
+missing values, which <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and
+<code><a href="../reference/methods_text.html">methods_text()</a></code> report. Tables of results (ANOVA terms,
+post-hoc comparisons, correlation matrices) are <code>data.table</code>s
+with the same columns, one row per term or pair. A new test adds a
+<code>kind</code>, not a new shape, so <code><a href="../reference/lablr.html">lablr()</a></code>,
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code>, <code><a href="../reference/report_table.html">report_table()</a></code>,
+<code><a href="../reference/results_text.html">results_text()</a></code>, <code><a href="../reference/methods_text.html">methods_text()</a></code> and
+<code><a href="../reference/write_report.html">write_report()</a></code> keep working.</p>
+<p>Functions that take several columns (<code><a href="../reference/table_one.html">table_one()</a></code>,
+<code><a href="../reference/test_many.html">test_many()</a></code>, <code><a href="../reference/desc_table.html">desc_table()</a></code>,
+<code><a href="../reference/corr_matrix.html">corr_matrix()</a></code>) accept them with or without quotes, in
+<code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code> or as a range (<code>age:bmi</code>), through the
+internal <code>.select_cols()</code>. When one of these functions calls
+another, it passes the names as strings with <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="names">Names<a class="anchor" aria-label="anchor" href="#names"></a>

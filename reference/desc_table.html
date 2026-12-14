@@ -43,6 +43,7 @@ values."><meta property="og:image" content="https://matcasti.github.io/writR/ref
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -103,13 +104,14 @@ values.</p>
 
 
 <dt id="arg-vars">vars<a class="anchor" aria-label="anchor" href="#arg-vars"></a></dt>
-<dd><p>Names of the columns to describe, as a character vector.
+<dd><p>The columns to describe, with or without quotes:
+<code>c(age, bmi)</code>, <code>c("age", "bmi")</code> or a range such as <code>age:bmi</code>.
 Defaults to every column except <code>by</code>.</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
-<dd><p>Name of a grouping column, as a string, or <code>NULL</code> (default) for
-no grouping.</p></dd>
+<dd><p>A grouping column, with or without quotes, or <code>NULL</code> (default)
+for no grouping.</p></dd>
 
 
 <dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>

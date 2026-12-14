@@ -42,25 +42,16 @@ behind that choice:
 summary(res)
 #> <writR> Wilcoxon rank sum exact test 
 #> 
-#>         y      x statistic    p.value                       method alternative
-#>    <char> <char>     <num>      <num>                       <char>      <char>
-#> 1:    len   supp     575.5 0.06366221 Wilcoxon rank sum exact test   two.sided
-#>     estimate conf.level     conf.low conf.high                effectsize n_obs
-#>        <num>      <num>        <num>     <num>                    <char> <int>
-#> 1: 0.2788889       0.95 -0.008121879 0.5234469 rank-biserial correlation    60
+#>    y    x statistic p.value                       method alternative estimate
+#>  len supp     575.5    .064 Wilcoxon rank sum exact test   two.sided   0.2789
+#>  conf.level  conf.low conf.high                effectsize n_obs
+#>        0.95 -0.008122    0.5234 rank-biserial correlation    60
 #> 
 #> Assumption checks
-#> Index: <check>
-#>        check  group                                  test statistic    p.value
-#>       <char> <char>                                <char>     <num>      <num>
-#> 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773
-#> 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646
-#> 3:  variance   <NA> Levene's test (centred on the median) 1.2135721 0.27517646
-#>       met   note
-#>    <lgcl> <char>
-#> 1:  FALSE   <NA>
-#> 2:   TRUE   <NA>
-#> 3:   TRUE   <NA>
+#>  check     group test                                  statistic p    met
+#>  normality OJ    Shapiro-Wilk                          0.918     .024 no 
+#>  normality VC    Shapiro-Wilk                          0.966     .428 yes
+#>  variance        Levene's test (centred on the median) 1.21      .275 yes
 #> 
 #> Report: ln(W) = 6.36, p = .064, r = .28, 95% CI [-.01, .52] 
 #> 
@@ -133,13 +124,33 @@ methods_text(res)
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838
 #> - Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. Comprehensive Psychology, 3, 11.IT.3.1. https://doi.org/10.2466/11.IT.3.1
 #> - Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. The Annals of Mathematical Statistics, 18(1), 50-60. https://doi.org/10.1214/aoms/1177730491
-#> - R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/
+#> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/
 #> - Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591
 #> - Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin, 1(6), 80-83. https://doi.org/10.2307/3001968
 ```
+
+## The results sentence and the whole report
+
+[`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+writes the sentence of the results section, with the direction of the
+difference and the descriptive statistics that go with the test:
+
+``` r
+
+results_text(res)
+#> len did not differ significantly between OJ (Mdn = 22.7, IQR = 10.2)
+#> and VC (Mdn = 16.5, IQR = 11.9), ln(W) = 6.36, p = .064, r = .28, 95%
+#> CI [-.01, .52].
+```
+
+[`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
+puts the methods, results, tables, figures and references of one or more
+analyses in a Word, HTML or Markdown document. The article [From data to
+paper](https://matcasti.github.io/writR/articles/data-to-paper.md) goes
+through a whole study.
 
 ## Choosing the test yourself
 
@@ -178,24 +189,15 @@ table_one(clinic, "arm", c("age", "sex", "bmi", "activity", "steps"))
 #>           moderate 24 (40.0%)                 21 (35.0%)                
 #>           high     8 (13.3%)                  12 (20.0%)                
 #>  steps             Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2
-#>  Test                                                         Statistic     
-#>  Two Sample t-test                                            t(118) = -1.37
-#>  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 1.68  
-#>                                                                             
-#>  Two Sample t-test                                            t(118) = 0.28 
-#>  Pearson's Chi-squared test                                   χ²(2) = 1.02  
-#>                                                                             
-#>                                                                             
-#>  Wilcoxon rank sum test with continuity correction            ln(W) = 7.23  
-#>  p    Effect size
-#>  .173 g = -0.25  
-#>  .195 V = .10    
-#>                  
-#>  .778 g = 0.05   
-#>  .601 V = .00    
-#>                  
-#>                  
-#>  .029 r = -.23
+#>  Test                                 Statistic      p    Effect size
+#>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
+#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
+#>                                                                      
+#>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
+#>  Chi-squared test                     χ²(2) = 1.02   .601 V = .00    
+#>                                                                      
+#>                                                                      
+#>  Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23
 ```
 
 ## Where to go next

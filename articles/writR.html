@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -141,25 +142,16 @@ shows the checks behind that choice:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Wilcoxon rank sum exact test </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;         y      x statistic    p.value                       method alternative</span></span>
-<span><span class="co">#&gt;    &lt;char&gt; &lt;char&gt;     &lt;num&gt;      &lt;num&gt;                       &lt;char&gt;      &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:    len   supp     575.5 0.06366221 Wilcoxon rank sum exact test   two.sided</span></span>
-<span><span class="co">#&gt;     estimate conf.level     conf.low conf.high                effectsize n_obs</span></span>
-<span><span class="co">#&gt;        &lt;num&gt;      &lt;num&gt;        &lt;num&gt;     &lt;num&gt;                    &lt;char&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1: 0.2788889       0.95 -0.008121879 0.5234469 rank-biserial correlation    60</span></span>
+<span><span class="co">#&gt;    y    x statistic p.value                       method alternative estimate</span></span>
+<span><span class="co">#&gt;  len supp     575.5    .064 Wilcoxon rank sum exact test   two.sided   0.2789</span></span>
+<span><span class="co">#&gt;  conf.level  conf.low conf.high                effectsize n_obs</span></span>
+<span><span class="co">#&gt;        0.95 -0.008122    0.5234 rank-biserial correlation    60</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Assumption checks</span></span>
-<span><span class="co">#&gt; Index: &lt;check&gt;</span></span>
-<span><span class="co">#&gt;        check  group                                  test statistic    p.value</span></span>
-<span><span class="co">#&gt;       &lt;char&gt; &lt;char&gt;                                &lt;char&gt;     &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773</span></span>
-<span><span class="co">#&gt; 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646</span></span>
-<span><span class="co">#&gt; 3:  variance   &lt;NA&gt; Levene's test (centred on the median) 1.2135721 0.27517646</span></span>
-<span><span class="co">#&gt;       met   note</span></span>
-<span><span class="co">#&gt;    &lt;lgcl&gt; &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:  FALSE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 2:   TRUE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 3:   TRUE   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;  check     group test                                  statistic p    met</span></span>
+<span><span class="co">#&gt;  normality OJ    Shapiro-Wilk                          0.918     .024 no </span></span>
+<span><span class="co">#&gt;  normality VC    Shapiro-Wilk                          0.966     .428 yes</span></span>
+<span><span class="co">#&gt;  variance        Levene's test (centred on the median) 1.21      .275 yes</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Report: ln(W) = 6.36, p = .064, r = .28, 95% CI [-.01, .52] </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -217,12 +209,28 @@ mentions:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; References</span></span>
 <span><span class="co">#&gt; - Ben-Shachar, M. S., Ludecke, D., &amp; Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815</span></span>
-<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838</span></span>
+<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838</span></span>
 <span><span class="co">#&gt; - Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. Comprehensive Psychology, 3, 11.IT.3.1. https://doi.org/10.2466/11.IT.3.1</span></span>
 <span><span class="co">#&gt; - Mann, H. B., &amp; Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. The Annals of Mathematical Statistics, 18(1), 50-60. https://doi.org/10.1214/aoms/1177730491</span></span>
-<span><span class="co">#&gt; - R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/</span></span>
+<span><span class="co">#&gt; - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/</span></span>
 <span><span class="co">#&gt; - Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591</span></span>
 <span><span class="co">#&gt; - Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin, 1(6), 80-83. https://doi.org/10.2307/3001968</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="the-results-sentence-and-the-whole-report">The results sentence and the whole report<a class="anchor" aria-label="anchor" href="#the-results-sentence-and-the-whole-report"></a>
+</h2>
+<p><code><a href="../reference/results_text.html">results_text()</a></code> writes the sentence of the results
+section, with the direction of the difference and the descriptive
+statistics that go with the test:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/results_text.html">results_text</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
+<span><span class="co">#&gt; len did not differ significantly between OJ (Mdn = 22.7, IQR = 10.2)</span></span>
+<span><span class="co">#&gt; and VC (Mdn = 16.5, IQR = 11.9), ln(W) = 6.36, p = .064, r = .28, 95%</span></span>
+<span><span class="co">#&gt; CI [-.01, .52].</span></span></code></pre></div>
+<p><code><a href="../reference/write_report.html">write_report()</a></code> puts the methods, results, tables,
+figures and references of one or more analyses in a Word, HTML or
+Markdown document. The article <a href="data-to-paper.html">From data to
+paper</a> goes through a whole study.</p>
 </div>
 <div class="section level2">
 <h2 id="choosing-the-test-yourself">Choosing the test yourself<a class="anchor" aria-label="anchor" href="#choosing-the-test-yourself"></a>
@@ -232,7 +240,7 @@ mentions:</p>
 <code>"r"</code> for robust (trimmed means) and <code>"auto"</code> to
 let writR decide. When you have planned your analysis in advance, name
 it:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">ToothGrowth</span>, <span class="va">supp</span>, <span class="va">len</span>, type <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Welch Two Sample t-test </span></span>
 <span><span class="co">#&gt;   len by supp, n = 60</span></span>
@@ -249,7 +257,7 @@ it:</p>
 the test of each one, in the layout of the first table of most clinical
 papers. The <code>clinic</code> data are a simulated trial that ship
 with the package:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_one.html">table_one</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="st">"arm"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span>, <span class="st">"bmi"</span>, <span class="st">"activity"</span>, <span class="st">"steps"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Variable Level    control                    exercise                  </span></span>
 <span><span class="co">#&gt;  age               M = 57.2, SD = 9.9         M = 59.4, SD = 8.1        </span></span>
@@ -260,24 +268,15 @@ with the package:</p>
 <span><span class="co">#&gt;           moderate 24 (40.0%)                 21 (35.0%)                </span></span>
 <span><span class="co">#&gt;           high     8 (13.3%)                  12 (20.0%)                </span></span>
 <span><span class="co">#&gt;  steps             Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2</span></span>
-<span><span class="co">#&gt;  Test                                                         Statistic     </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = -1.37</span></span>
-<span><span class="co">#&gt;  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 1.68  </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = 0.28 </span></span>
-<span><span class="co">#&gt;  Pearson's Chi-squared test                                   χ²(2) = 1.02  </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;  Wilcoxon rank sum test with continuity correction            ln(W) = 7.23  </span></span>
-<span><span class="co">#&gt;  p    Effect size</span></span>
-<span><span class="co">#&gt;  .173 g = -0.25  </span></span>
-<span><span class="co">#&gt;  .195 V = .10    </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;  .778 g = 0.05   </span></span>
-<span><span class="co">#&gt;  .601 V = .00    </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;  .029 r = -.23</span></span></code></pre></div>
+<span><span class="co">#&gt;  Test                                 Statistic      p    Effect size</span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span></span>
+<span><span class="co">#&gt;  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span></span>
+<span><span class="co">#&gt;  Chi-squared test                     χ²(2) = 1.02   .601 V = .00    </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;  Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>

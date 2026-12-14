@@ -18,6 +18,7 @@ res <- aov_r(stroop, response = score, between = gender, within = time,
 res
 #> <writR> ANOVA for score 
 #>   Sphericity correction: none 
+#>   n = 60
 #>         term                                                     text
 #>       <char>                                                   <char>
 #>       gender  F(1, 58) = 18.78, p < .001, ω² = .23, 95% CI [.07, .40]
@@ -67,6 +68,7 @@ supplement and dose:
 tg <- transform(ToothGrowth, dose = factor(dose))
 aov_r(tg, len, between = c(supp, dose))
 #> <writR> ANOVA for len 
+#>   n = 60
 #>       term                                                    text
 #>     <char>                                                  <char>
 #>       supp F(1, 54) = 15.57, p < .001, ω² = .20, 95% CI [.04, .37]
@@ -87,6 +89,7 @@ Algina, 2003).
 
 aov_r(tg, len, between = c(supp, dose), ss_type = 2, effsize.type = "biased")
 #> <writR> ANOVA for len 
+#>   n = 60
 #>       term                                                    text
 #>     <char>                                                  <char>
 #>       supp F(1, 54) = 15.57, p < .001, η² = .22, 95% CI [.06, .40]
@@ -108,6 +111,7 @@ aov_r(stroop, score, between = gender, within = time, rowid = subject,
       sphericity = "GG")
 #> <writR> ANOVA for score 
 #>   Sphericity correction: GG 
+#>   n = 60
 #>         term                                                           text
 #>       <char>                                                         <char>
 #>       gender        F(1, 58) = 18.78, p < .001, ω² = .23, 95% CI [.07, .40]

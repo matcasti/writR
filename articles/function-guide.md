@@ -4,7 +4,8 @@ Find your question in the left column. Every function returns a result
 that prints in APA style and works with
 [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md),
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
-[`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+[`report_table()`](https://matcasti.github.io/writR/reference/report_table.md),
+[`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
 and
 [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md).
 
@@ -55,7 +56,9 @@ and
 |----|----|
 | The statistic, *p* value and effect size as text | [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md) |
 | A *p* value in APA style | [`style_p()`](https://matcasti.github.io/writR/reference/style_p.md) |
-| A methods paragraph with references | [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md) |
+| The sentence of the results section | [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md) |
+| A methods paragraph with references, for one or several analyses | [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md) |
+| Methods, results, tables, figures and references in a Word, HTML or Markdown document | [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md) |
 | The figure of a result | [`plot()`](https://rdrr.io/r/graphics/plot.default.html) |
 | The package theme and colours, for your own figures | [`theme_writr()`](https://matcasti.github.io/writR/reference/theme_writr.md), [`writr_colors()`](https://matcasti.github.io/writR/reference/theme_writr.md) |
 
@@ -78,9 +81,9 @@ two_sample(clinic, arm, sbp_post)
 #>   Test chosen from the assumption checks: see summary() or methods_text().
 table_one(clinic, "arm", c("age", "sbp_pre", "sbp_post"))
 #>  Variable control              exercise             Test             
-#>  age      M = 57.2, SD = 9.9   M = 59.4, SD = 8.1   Two Sample t-test
-#>  sbp_pre  M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 Two Sample t-test
-#>  sbp_post M = 148.6, SD = 17.0 M = 141.0, SD = 13.6 Two Sample t-test
+#>  age      M = 57.2, SD = 9.9   M = 59.4, SD = 8.1   Two-sample t-test
+#>  sbp_pre  M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 Two-sample t-test
+#>  sbp_post M = 148.6, SD = 17.0 M = 141.0, SD = 13.6 Two-sample t-test
 #>  Statistic      p    Effect size
 #>  t(118) = -1.37 .173 g = -0.25  
 #>  t(118) = -0.26 .796 g = -0.05  

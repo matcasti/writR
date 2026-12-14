@@ -98,9 +98,10 @@ res
 #>   sbp_post by arm, n = 120
 #>   t(118) = 2.70, p = .008, g = 0.49, 95% CI [0.13, 0.85]
 
-lablr(res)$full      # the result as text
+results_text(res)    # the sentence of the results section
 plot(res)            # the figure
 methods_text(res)    # a methods paragraph with references
+write_report(res, file = "report.docx")   # all of it in a Word document
 ```
 
 ## Citation
@@ -126,6 +127,7 @@ Check the assumptions and run the test that fits the data.
 - [`autest()`](https://matcasti.github.io/writR/reference/autest.md) :
   Choose and run the right test from the data
 - [`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
+  [`print(`*`<writR_checks>`*`)`](https://matcasti.github.io/writR/reference/check_assumptions.md)
   : Check the assumptions behind a group comparison
 
 ## Compare groups
@@ -184,17 +186,27 @@ any result as a table.
 - [`cent_disp()`](https://matcasti.github.io/writR/reference/cent_disp.md)
   : Centre and dispersion as text
 
+## From data to paper
+
+The results and methods sections, written for you, and the whole report
+as a Word, HTML or Markdown document.
+
+- [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+  : A results paragraph for a result
+- [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+  : A methods paragraph for a result
+- [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
+  : Write the analyses to a Word, HTML or Markdown document
+
 ## Write and draw
 
-Results in APA style, methods paragraphs with references, and figures.
+Results in APA style and figures.
 
 - [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md) :
   Inline results in APA style
 - [`style_p()`](https://matcasti.github.io/writR/reference/style_p.md)
   [`style.p()`](https://matcasti.github.io/writR/reference/style_p.md) :
   Format p values in APA style
-- [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
-  : A methods paragraph for a result
 - [`plot(`*`<writR>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
   [`plot(`*`<writR_aov>`*`)`](https://matcasti.github.io/writR/reference/plot.writR.md)
   : Plot a writR result
@@ -261,6 +273,12 @@ Kept so that scripts written for version 1 still run.
   Pearson, Spearman, Kendall and the percentage bend correlation, with
   confidence intervals, a correlation matrix with adjusted p values, and
   figures for both.
+
+- [From data to
+  paper](https://matcasti.github.io/writR/articles/data-to-paper.md):
+
+  One trial, from the raw data to a document with the methods, the
+  results, the tables, the figures and the references, in five steps.
 
 - [Equivalence
   tests](https://matcasti.github.io/writR/articles/equivalence.md):

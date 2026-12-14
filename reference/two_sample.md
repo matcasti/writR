@@ -179,6 +179,6 @@ lablr(res, markdown = TRUE)$full
 two_sample(ToothGrowth, supp, len, type = "r")
 #> <writR> Yuen's test on trimmed means for independent samples 
 #>   len by supp, n = 60
-#>   t(33.49) = 2.29, p = .029, dR = 0.64, 95% CI [0.08, 1.38] 
+#>   t(33.49) = 2.29, p = .029, dR = 0.64, 95% CI [0.03, 1.44] 
 # }
 ```

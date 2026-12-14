@@ -27,12 +27,13 @@ plot(x, title = NULL, subtitle = NULL, ...)
 
 - vars:
 
-  Names of the columns to describe, as a character vector. Defaults to
-  every column except `by`.
+  The columns to describe, with or without quotes: `c(age, bmi)`,
+  `c("age", "bmi")` or a range such as `age:bmi`. Defaults to every
+  column except `by`.
 
 - by:
 
-  Name of a grouping column, as a string, or `NULL` (default) for no
+  A grouping column, with or without quotes, or `NULL` (default) for no
   grouping.
 
 - type:

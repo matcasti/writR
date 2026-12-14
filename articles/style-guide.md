@@ -14,7 +14,7 @@ to the package, and it also tells users what they can count on.
 | exported function | a help page with its value, runnable examples and links to related functions | `test-conventions.R`, `R CMD check` |
 | exported function | at least one test that calls it | `test-conventions.R` |
 | exported function and article | a place on the website | `test-conventions.R` |
-| result | [`print()`](https://rdrr.io/r/base/print.html), [`plot()`](https://rdrr.io/r/graphics/plot.default.html), [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html), [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md) and [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md) | `test-conventions.R` (the result contract) |
+| result | [`print()`](https://rdrr.io/r/base/print.html), [`plot()`](https://rdrr.io/r/graphics/plot.default.html), [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html), [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md), [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md) and [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md) | `test-conventions.R` (the result contract) |
 | statistic | agreement with a reference implementation (stats, effectsize, WRS2, PMCMRplus, afex) | `test-*.R` |
 | function and method | a warning when an argument is misspelled, with the closest name | `test-conventions.R` |
 | line of code | ASCII only, with other characters as `\u` escapes | `test-conventions.R` |
@@ -37,15 +37,31 @@ names(unclass(two_sample(clinic, arm, sbp_post)))
 `alternative`, `estimate`, `conf.level`, `conf.low`, `conf.high`,
 `effectsize` and `n_obs`. The data, the assumption checks and the
 details a method needs are attributes (`"data"`, `"assumptions"`,
-`"info"`). Tables of results (ANOVA terms, post-hoc comparisons,
+`"info"`); `info$removed` counts the rows or subjects left out for
+missing values, which [`print()`](https://rdrr.io/r/base/print.html) and
+[`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+report. Tables of results (ANOVA terms, post-hoc comparisons,
 correlation matrices) are `data.table`s with the same columns, one row
 per term or pair. A new test adds a `kind`, not a new shape, so
 [`lablr()`](https://matcasti.github.io/writR/reference/lablr.md),
 [`plot()`](https://rdrr.io/r/graphics/plot.default.html),
-[`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
-and
+[`report_table()`](https://matcasti.github.io/writR/reference/report_table.md),
+[`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),
 [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+and
+[`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
 keep working.
+
+Functions that take several columns
+([`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
+[`test_many()`](https://matcasti.github.io/writR/reference/test_many.md),
+[`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md),
+[`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md))
+accept them with or without quotes, in
+[`c()`](https://rdrr.io/r/base/c.html) or as a range (`age:bmi`),
+through the internal `.select_cols()`. When one of these functions calls
+another, it passes the names as strings with
+[`do.call()`](https://rdrr.io/r/base/do.call.html).
 
 ## Names
 

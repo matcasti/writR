@@ -34,11 +34,29 @@ text and described in a methods paragraph.
   multiplicity) and
   [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
   (any result as a table).
-- [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
-  writes the statistical analysis paragraph of any result, naming the
-  checks behind an automatic choice, the test, the effect size, the
-  correction for multiplicity and the software, with the references of
-  each.
+- From data to paper:
+  [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+  writes the sentence of the results section for any result (direction,
+  descriptive statistics of each group and the test in APA style),
+  [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+  writes the statistical analysis paragraph of one result or of a list
+  of them (the checks behind an automatic choice, the test, the effect
+  size, the correction for multiplicity, the rows left out for missing
+  values and the software), with the references of each, and
+  [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
+  puts the methods, results, tables, figures and references of several
+  analyses in one Word, HTML or Markdown document. Variable names can be
+  replaced by labels, given in the call or once with
+  `options(writR.labels = ...)`.
+- [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md),
+  [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md)
+  and
+  [`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md)
+  take column names with or without quotes, in
+  [`c()`](https://rdrr.io/r/base/c.html) or as a range (`age:bmi`).
+- Every result says how many rows (or subjects, for repeated measures)
+  were left out for missing values.
 - [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods for
   every result: groups with every point, paired data with a line per
   subject, cell means of factorial designs, contingency tables,

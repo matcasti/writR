@@ -43,6 +43,7 @@ of variables."><meta property="og:image" content="https://matcasti.github.io/wri
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -109,17 +110,18 @@ of variables.</p>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>Name of the grouping variable, as a string, or <code>NULL</code>.</p></dd>
+<dd><p>The grouping variable, with or without quotes, or <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-vars">vars<a class="anchor" aria-label="anchor" href="#arg-vars"></a></dt>
-<dd><p>Names of the response variables, as a character vector.
+<dd><p>The response variables, with or without quotes:
+<code>c(age, bmi)</code>, <code>c("age", "bmi")</code> or a range such as <code>age:bmi</code>.
 Defaults to every column except <code>x</code> and <code>rowid</code>.</p></dd>
 
 
 <dt id="arg-rowid">rowid<a class="anchor" aria-label="anchor" href="#arg-rowid"></a></dt>
-<dd><p>Name of the subject identifier for paired designs, as a
-string.</p></dd>
+<dd><p>The subject identifier for paired designs, with or without
+quotes.</p></dd>
 
 
 <dt id="arg-paired">paired<a class="anchor" aria-label="anchor" href="#arg-paired"></a></dt>
@@ -174,18 +176,18 @@ and <code>p.adjust.method</code>. The full results are in <code>attr(, "results"
 <span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40, 0.31]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]    </span>
 <span class="r-in"><span><span class="fu"><a href="report_table.html">report_table</a></span><span class="op">(</span><span class="va">tm</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Effect  Test                                                        </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  age     Two Sample t-test                                           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  sex     Pearson's Chi-squared test with Yates' continuity correction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi     Two Sample t-test                                           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre Two Sample t-test                                           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  steps   Wilcoxon rank sum test with continuity correction           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Statistic      p    Effect size CI           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = -1.37 .173 g = -0.25   [-0.61, 0.11]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  χ²(1) = 1.68   .195 V = .10     [.00, .30]   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = 0.28  .778 g = 0.05    [-0.30, 0.41]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = -0.26 .796 g = -0.05   [-0.40, 0.31]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23   .029 r = -.23    [-.42, -.03] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Effect  Test                                 Statistic      p    Effect size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age     Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sex     Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi     Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  CI           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.61, 0.11]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [.00, .30]   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.30, 0.41]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.40, 0.31]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [-.42, -.03] </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

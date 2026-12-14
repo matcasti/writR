@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -180,28 +181,16 @@ contain 0.5? Run it with <code>seed = 2</code>, <code>3</code>,
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="../reference/two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">s</span>, <span class="va">group</span>, <span class="va">y</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Wilcoxon rank sum exact test </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;         y      x statistic      p.value                       method</span></span>
-<span><span class="co">#&gt;    &lt;char&gt; &lt;char&gt;     &lt;num&gt;        &lt;num&gt;                       &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:      y  group     370.5 2.084808e-05 Wilcoxon rank sum exact test</span></span>
-<span><span class="co">#&gt;    alternative  estimate conf.level   conf.low  conf.high</span></span>
-<span><span class="co">#&gt;         &lt;char&gt;     &lt;num&gt;      &lt;num&gt;      &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:   two.sided -0.536875       0.95 -0.6933412 -0.3320655</span></span>
-<span><span class="co">#&gt;                   effectsize n_obs</span></span>
-<span><span class="co">#&gt;                       &lt;char&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1: rank-biserial correlation    80</span></span>
+<span><span class="co">#&gt;  y     x statistic p.value                       method alternative estimate</span></span>
+<span><span class="co">#&gt;  y group     370.5  &lt; .001 Wilcoxon rank sum exact test   two.sided  -0.5369</span></span>
+<span><span class="co">#&gt;  conf.level conf.low conf.high                effectsize n_obs</span></span>
+<span><span class="co">#&gt;        0.95  -0.6933   -0.3321 rank-biserial correlation    80</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Assumption checks</span></span>
-<span><span class="co">#&gt; Index: &lt;check&gt;</span></span>
-<span><span class="co">#&gt;        check  group                                  test statistic</span></span>
-<span><span class="co">#&gt;       &lt;char&gt; &lt;char&gt;                                &lt;char&gt;     &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: normality      A                          Shapiro-Wilk 0.7696452</span></span>
-<span><span class="co">#&gt; 2: normality      B                          Shapiro-Wilk 0.8539177</span></span>
-<span><span class="co">#&gt; 3:  variance   &lt;NA&gt; Levene's test (centred on the median) 0.3240667</span></span>
-<span><span class="co">#&gt;         p.value    met   note</span></span>
-<span><span class="co">#&gt;           &lt;num&gt; &lt;lgcl&gt; &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: 1.672429e-06  FALSE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 2: 1.121468e-04  FALSE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 3: 5.708097e-01   TRUE   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;  check     group test                                  statistic p      met</span></span>
+<span><span class="co">#&gt;  normality A     Shapiro-Wilk                          0.770     &lt; .001 no </span></span>
+<span><span class="co">#&gt;  normality B     Shapiro-Wilk                          0.854     &lt; .001 no </span></span>
+<span><span class="co">#&gt;  variance        Levene's test (centred on the median) 0.324     .571   yes</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Report: ln(W) = 5.91, p &lt; .001, r = -.54, 95% CI [-.69, -.33] </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -265,7 +254,7 @@ bootstrapped.</p>
 <span><span class="co">#&gt;   Test chosen from the assumption checks: see summary() or methods_text().</span></span>
 <span><span class="fu"><a href="../reference/pairwise_test.html">pairwise_test</a></span><span class="op">(</span><span class="va">r</span>, <span class="va">group</span>, <span class="va">y</span>, rowid <span class="op">=</span> <span class="va">subject</span>, paired <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Pairwise comparisons: Paired t-test </span></span>
-<span><span class="co">#&gt;   y by group, p values adjusted: holm</span></span>
+<span><span class="co">#&gt;   y by group, p values adjusted by the Holm method</span></span>
 <span><span class="co">#&gt;  group1 group2 estimate statistic    df p.value p.adjusted</span></span>
 <span><span class="co">#&gt;  &lt;char&gt; &lt;char&gt;    &lt;num&gt;     &lt;num&gt; &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span></span>
 <span><span class="co">#&gt;      T1     T2   -1.417    -0.927    24    .363       .363</span></span>
@@ -311,22 +300,14 @@ secondary outcome and categorical variables.</p>
 <span><span class="co">#&gt;  smoker   no     46 (76.7%)           51 (85.0%)          </span></span>
 <span><span class="co">#&gt;           yes    14 (23.3%)           9 (15.0%)           </span></span>
 <span><span class="co">#&gt;  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2</span></span>
-<span><span class="co">#&gt;  Test                                                         Statistic     </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = -1.37</span></span>
-<span><span class="co">#&gt;  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 1.68  </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = 0.28 </span></span>
-<span><span class="co">#&gt;  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 0.86  </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = -0.26</span></span>
-<span><span class="co">#&gt;  p    Effect size</span></span>
-<span><span class="co">#&gt;  .173 g = -0.25  </span></span>
-<span><span class="co">#&gt;  .195 V = .10    </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;  .778 g = 0.05   </span></span>
-<span><span class="co">#&gt;  .354 V = .05    </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;  .796 g = -0.05</span></span>
+<span><span class="co">#&gt;  Test                                 Statistic      p    Effect size</span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span></span>
+<span><span class="co">#&gt;  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span></span>
+<span><span class="co">#&gt;  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05</span></span>
 <span><span class="va">clinic</span><span class="op">$</span><span class="va">change</span> <span class="op">&lt;-</span> <span class="va">clinic</span><span class="op">$</span><span class="va">sbp_post</span> <span class="op">-</span> <span class="va">clinic</span><span class="op">$</span><span class="va">sbp_pre</span></span>
 <span><span class="fu"><a href="../reference/two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="va">change</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Two Sample t-test </span></span>

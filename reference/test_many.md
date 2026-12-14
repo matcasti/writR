@@ -34,16 +34,17 @@ print(x, ...)
 
 - x:
 
-  Name of the grouping variable, as a string, or `NULL`.
+  The grouping variable, with or without quotes, or `NULL`.
 
 - vars:
 
-  Names of the response variables, as a character vector. Defaults to
-  every column except `x` and `rowid`.
+  The response variables, with or without quotes: `c(age, bmi)`,
+  `c("age", "bmi")` or a range such as `age:bmi`. Defaults to every
+  column except `x` and `rowid`.
 
 - rowid:
 
-  Name of the subject identifier for paired designs, as a string.
+  The subject identifier for paired designs, with or without quotes.
 
 - paired:
 
@@ -102,16 +103,16 @@ tm
 #>  t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40, 0.31]
 #>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]    
 report_table(tm)
-#>  Effect  Test                                                        
-#>  age     Two Sample t-test                                           
-#>  sex     Pearson's Chi-squared test with Yates' continuity correction
-#>  bmi     Two Sample t-test                                           
-#>  sbp_pre Two Sample t-test                                           
-#>  steps   Wilcoxon rank sum test with continuity correction           
-#>  Statistic      p    Effect size CI           
-#>  t(118) = -1.37 .173 g = -0.25   [-0.61, 0.11]
-#>  χ²(1) = 1.68   .195 V = .10     [.00, .30]   
-#>  t(118) = 0.28  .778 g = 0.05    [-0.30, 0.41]
-#>  t(118) = -0.26 .796 g = -0.05   [-0.40, 0.31]
-#>  ln(W) = 7.23   .029 r = -.23    [-.42, -.03] 
+#>  Effect  Test                                 Statistic      p    Effect size
+#>  age     Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
+#>  sex     Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
+#>  bmi     Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
+#>  sbp_pre Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  
+#>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23   
+#>  CI           
+#>  [-0.61, 0.11]
+#>  [.00, .30]   
+#>  [-0.30, 0.41]
+#>  [-0.40, 0.31]
+#>  [-.42, -.03] 
 ```

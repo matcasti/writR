@@ -60,6 +60,9 @@ clean_data(
 
   Not used; unknown arguments give a warning.
 
+  The number of rows (or, when `paired = TRUE`, subjects) left out for
+  missing values is kept in the attribute `"removed"`.
+
 ## Value
 
 A `data.table`. In long format it has the columns `rowid`, `x` and `y`

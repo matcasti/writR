@@ -146,7 +146,7 @@ for full two-group tests (with effect sizes) on every pair.
 # After a Welch ANOVA: Games-Howell
 pairwise_test(iris, Species, Sepal.Length, type = "p")
 #> <writR> Pairwise comparisons: Games-Howell 
-#>   Sepal.Length by Species, p values adjusted: none (studentized range)
+#>   Sepal.Length by Species, p values not adjusted
 #>      group1     group2 estimate statistic     df p.value p.adjusted
 #>      <char>     <char>    <num>     <num>  <num>  <char>     <char>
 #>      setosa versicolor   -0.930   -10.521 86.538  < .001     < .001
@@ -156,17 +156,17 @@ pairwise_test(iris, Species, Sepal.Length, type = "p")
 # After a Kruskal-Wallis test: Dunn's test with Holm's adjustment
 pairwise_test(iris, Species, Sepal.Length, type = "np")
 #> <writR> Pairwise comparisons: Dunn's test 
-#>   Sepal.Length by Species, p values adjusted: holm
-#>      group1     group2 estimate statistic    df p.value p.adjusted
-#>      <char>     <char>    <num>     <num> <num>  <char>     <char>
-#>      setosa versicolor   -53.01    -6.106    NA  < .001     < .001
-#>      setosa  virginica   -84.57    -9.742    NA  < .001     < .001
-#>  versicolor  virginica   -31.56    -3.635    NA  < .001     < .001
+#>   Sepal.Length by Species, p values adjusted by the Holm method
+#>      group1     group2 estimate statistic p.value p.adjusted
+#>      <char>     <char>    <num>     <num>  <char>     <char>
+#>      setosa versicolor   -53.01    -6.106  < .001     < .001
+#>      setosa  virginica   -84.57    -9.742  < .001     < .001
+#>  versicolor  virginica   -31.56    -3.635  < .001     < .001
 
 # Repeated measures
 pairwise_test(stroop, time, score, rowid = subject, paired = TRUE)
 #> <writR> Pairwise comparisons: Paired t-test 
-#>   score by time, p values adjusted: holm
+#>   score by time, p values adjusted by the Holm method
 #>  group1 group2 estimate statistic    df p.value p.adjusted
 #>  <char> <char>    <num>     <num> <num>  <char>     <char>
 #>     pre    mid   -5.182    -2.156    59    .035       .094

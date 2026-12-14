@@ -91,15 +91,15 @@ runs the post-hoc test that matches the omnibus test:
 
 pairwise_test(clinic, activity, steps)
 #> <writR> Pairwise comparisons: Dunn's test 
-#>   steps by activity, p values adjusted: holm
-#>    group1   group2 estimate statistic    df p.value p.adjusted
-#>    <char>   <char>    <num>     <num> <num>  <char>     <char>
-#>       low moderate  -21.574    -3.085    NA    .002       .006
-#>       low     high  -16.968    -1.868    NA    .062       .123
-#>  moderate     high    4.606     0.493    NA    .622       .622
+#>   steps by activity, p values adjusted by the Holm method
+#>    group1   group2 estimate statistic p.value p.adjusted
+#>    <char>   <char>    <num>     <num>  <char>     <char>
+#>       low moderate  -21.574    -3.085    .002       .006
+#>       low     high  -16.968    -1.868    .062       .123
+#>  moderate     high    4.606     0.493    .622       .622
 pairwise_test(stroop, time, score, rowid = subject, paired = TRUE)
 #> <writR> Pairwise comparisons: Paired t-test 
-#>   score by time, p values adjusted: holm
+#>   score by time, p values adjusted by the Holm method
 #>  group1 group2 estimate statistic    df p.value p.adjusted
 #>  <char> <char>    <num>     <num> <num>  <char>     <char>
 #>     pre    mid   -5.182    -2.156    59    .035       .094

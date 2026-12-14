@@ -40,16 +40,12 @@ runs the checks without the test:
 ``` r
 
 check_assumptions(ToothGrowth, supp, len)
-#>        check  group                                  test statistic    p.value
-#>       <char> <char>                                <char>     <num>      <num>
-#> 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773
-#> 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646
-#> 3:  variance   <NA> Levene's test (centred on the median) 1.2135721 0.27517646
-#>       met   note
-#>    <lgcl> <char>
-#> 1:  FALSE   <NA>
-#> 2:   TRUE   <NA>
-#> 3:   TRUE   <NA>
+#> <writR> Assumption checks (alpha = 0.05)
+#>  check     group test                                  statistic p    met
+#>  normality OJ    Shapiro-Wilk                          0.918     .024 no 
+#>  normality VC    Shapiro-Wilk                          0.966     .428 yes
+#>  variance        Levene's test (centred on the median) 1.21      .275 yes
+#>   Not met: normality.
 ```
 
 and [`summary()`](https://rdrr.io/r/base/summary.html) of any result
@@ -61,31 +57,21 @@ res <- autest(iris, Species, Sepal.Width)
 summary(res)
 #> <writR> Fisher's ANOVA 
 #> 
-#>              y       x statistic    df df.error      p.value         method
-#>         <char>  <char>     <num> <num>    <num>        <num>         <char>
-#> 1: Sepal.Width Species  49.16004     2      147 4.492017e-17 Fisher's ANOVA
-#>     estimate conf.level  conf.low conf.high              effectsize n_obs
-#>        <num>      <num>     <num>     <num>                  <char> <int>
-#> 1: 0.3910362       0.95 0.2708678 0.4910782 Omega-squared (partial)   150
+#>            y       x statistic df df.error p.value         method estimate
+#>  Sepal.Width Species     49.16  2      147  < .001 Fisher's ANOVA    0.391
+#>  conf.level conf.low conf.high              effectsize n_obs
+#>        0.95   0.2709    0.4911 Omega-squared (partial)   150
 #> 
 #> Assumption checks
-#> Index: <check>
-#>        check      group                                  test statistic
-#>       <char>     <char>                                <char>     <num>
-#> 1: normality     setosa                          Shapiro-Wilk 0.9717195
-#> 2: normality versicolor                          Shapiro-Wilk 0.9741333
-#> 3: normality  virginica                          Shapiro-Wilk 0.9673905
-#> 4:  variance       <NA> Levene's test (centred on the median) 0.5902116
-#>      p.value    met   note
-#>        <num> <lgcl> <char>
-#> 1: 0.2715264   TRUE   <NA>
-#> 2: 0.3379951   TRUE   <NA>
-#> 3: 0.1808960   TRUE   <NA>
-#> 4: 0.5555179   TRUE   <NA>
+#>  check     group      test                                  statistic p    met
+#>  normality setosa     Shapiro-Wilk                          0.972     .272 yes
+#>  normality versicolor Shapiro-Wilk                          0.974     .338 yes
+#>  normality virginica  Shapiro-Wilk                          0.967     .181 yes
+#>  variance             Levene's test (centred on the median) 0.590     .556 yes
 #> 
 #> Report: F(2, 147) = 49.16, p < .001, ω² = .39, 95% CI [.27, .49] 
 #> 
-#> Methods: Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test (centred on the median) (not rejected). Assumptions were judged at alpha = .05. Therefore, the response Sepal.Width was compared across the levels of Species with the Fisher's ANOVA. The effect size was partial omega squared, with its 95% confidence interval.
+#> Methods: Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test centred on the median (not rejected). Assumptions were judged at alpha = .05. Therefore, the response Sepal.Width was compared across the levels of Species with Fisher's ANOVA. The effect size was partial omega squared, with its 95% confidence interval.
 ```
 
 ## Reporting the choice
@@ -99,18 +85,18 @@ references, so a reader can follow the choice:
 methods_text(res)
 #> Normality of each group was checked with the Shapiro-Wilk test (not
 #> rejected). Homogeneity of variances was checked with Levene's test
-#> (centred on the median) (not rejected). Assumptions were judged at
-#> alpha = .05. Therefore, the response Sepal.Width was compared across
-#> the levels of Species with the Fisher's ANOVA. The effect size was
-#> partial omega squared, with its 95% confidence interval. Analyses were
-#> run in R (version 4.6.2) with the writR package (version 2.0.0).
+#> centred on the median (not rejected). Assumptions were judged at alpha
+#> = .05. Therefore, the response Sepal.Width was compared across the
+#> levels of Species with Fisher's ANOVA. The effect size was partial
+#> omega squared, with its 95% confidence interval. Analyses were run in R
+#> (version 4.6.2) with the writR package (version 2.0.0).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
 #> - Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838
 #> - Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared statistics: Measures of effect size for some common research designs. Psychological Methods, 8(4), 434-447. https://doi.org/10.1037/1082-989X.8.4.434
-#> - R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/
+#> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/
 #> - Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591
 ```
 

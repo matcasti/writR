@@ -5,6 +5,7 @@ articles:
   articles/categorical: categorical.html
   articles/choosing-a-test: choosing-a-test.html
   articles/correlations: correlations.html
+  articles/data-to-paper: data-to-paper.html
   articles/equivalence: equivalence.html
   articles/factorial-anova: factorial-anova.html
   articles/faq: faq.html
@@ -17,7 +18,7 @@ articles:
   articles/two-groups: two-groups.html
   articles/visual-tour: visual-tour.html
   articles/writR: writR.html
-last_built: 2026-12-14T19:05Z
+last_built: 2026-12-14T19:45Z
 urls:
   reference: https://matcasti.github.io/writR/reference
   article: https://matcasti.github.io/writR/articles

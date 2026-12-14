@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -197,16 +198,12 @@ the response and the grouping column and calls
 test:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/check_assumptions.html">check_assumptions</a></span><span class="op">(</span><span class="va">ToothGrowth</span>, <span class="va">supp</span>, <span class="va">len</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        check  group                                  test statistic    p.value</span></span>
-<span><span class="co">#&gt;       &lt;char&gt; &lt;char&gt;                                &lt;char&gt;     &lt;num&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773</span></span>
-<span><span class="co">#&gt; 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646</span></span>
-<span><span class="co">#&gt; 3:  variance   &lt;NA&gt; Levene's test (centred on the median) 1.2135721 0.27517646</span></span>
-<span><span class="co">#&gt;       met   note</span></span>
-<span><span class="co">#&gt;    &lt;lgcl&gt; &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:  FALSE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 2:   TRUE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 3:   TRUE   &lt;NA&gt;</span></span></code></pre></div>
+<span><span class="co">#&gt; &lt;writR&gt; Assumption checks (alpha = 0.05)</span></span>
+<span><span class="co">#&gt;  check     group test                                  statistic p    met</span></span>
+<span><span class="co">#&gt;  normality OJ    Shapiro-Wilk                          0.918     .024 no </span></span>
+<span><span class="co">#&gt;  normality VC    Shapiro-Wilk                          0.966     .428 yes</span></span>
+<span><span class="co">#&gt;  variance        Levene's test (centred on the median) 1.21      .275 yes</span></span>
+<span><span class="co">#&gt;   Not met: normality.</span></span></code></pre></div>
 <p>and <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of any result shows the checks that led to
 it:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
@@ -214,31 +211,21 @@ it:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Fisher's ANOVA </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;              y       x statistic    df df.error      p.value         method</span></span>
-<span><span class="co">#&gt;         &lt;char&gt;  &lt;char&gt;     &lt;num&gt; &lt;num&gt;    &lt;num&gt;        &lt;num&gt;         &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: Sepal.Width Species  49.16004     2      147 4.492017e-17 Fisher's ANOVA</span></span>
-<span><span class="co">#&gt;     estimate conf.level  conf.low conf.high              effectsize n_obs</span></span>
-<span><span class="co">#&gt;        &lt;num&gt;      &lt;num&gt;     &lt;num&gt;     &lt;num&gt;                  &lt;char&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1: 0.3910362       0.95 0.2708678 0.4910782 Omega-squared (partial)   150</span></span>
+<span><span class="co">#&gt;            y       x statistic df df.error p.value         method estimate</span></span>
+<span><span class="co">#&gt;  Sepal.Width Species     49.16  2      147  &lt; .001 Fisher's ANOVA    0.391</span></span>
+<span><span class="co">#&gt;  conf.level conf.low conf.high              effectsize n_obs</span></span>
+<span><span class="co">#&gt;        0.95   0.2709    0.4911 Omega-squared (partial)   150</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Assumption checks</span></span>
-<span><span class="co">#&gt; Index: &lt;check&gt;</span></span>
-<span><span class="co">#&gt;        check      group                                  test statistic</span></span>
-<span><span class="co">#&gt;       &lt;char&gt;     &lt;char&gt;                                &lt;char&gt;     &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1: normality     setosa                          Shapiro-Wilk 0.9717195</span></span>
-<span><span class="co">#&gt; 2: normality versicolor                          Shapiro-Wilk 0.9741333</span></span>
-<span><span class="co">#&gt; 3: normality  virginica                          Shapiro-Wilk 0.9673905</span></span>
-<span><span class="co">#&gt; 4:  variance       &lt;NA&gt; Levene's test (centred on the median) 0.5902116</span></span>
-<span><span class="co">#&gt;      p.value    met   note</span></span>
-<span><span class="co">#&gt;        &lt;num&gt; &lt;lgcl&gt; &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: 0.2715264   TRUE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 2: 0.3379951   TRUE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 3: 0.1808960   TRUE   &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 4: 0.5555179   TRUE   &lt;NA&gt;</span></span>
+<span><span class="co">#&gt;  check     group      test                                  statistic p    met</span></span>
+<span><span class="co">#&gt;  normality setosa     Shapiro-Wilk                          0.972     .272 yes</span></span>
+<span><span class="co">#&gt;  normality versicolor Shapiro-Wilk                          0.974     .338 yes</span></span>
+<span><span class="co">#&gt;  normality virginica  Shapiro-Wilk                          0.967     .181 yes</span></span>
+<span><span class="co">#&gt;  variance             Levene's test (centred on the median) 0.590     .556 yes</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Report: F(2, 147) = 49.16, p &lt; .001, ω² = .39, 95% CI [.27, .49] </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Methods: Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test (centred on the median) (not rejected). Assumptions were judged at alpha = .05. Therefore, the response Sepal.Width was compared across the levels of Species with the Fisher's ANOVA. The effect size was partial omega squared, with its 95% confidence interval.</span></span></code></pre></div>
+<span><span class="co">#&gt; Methods: Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test centred on the median (not rejected). Assumptions were judged at alpha = .05. Therefore, the response Sepal.Width was compared across the levels of Species with Fisher's ANOVA. The effect size was partial omega squared, with its 95% confidence interval.</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="reporting-the-choice">Reporting the choice<a class="anchor" aria-label="anchor" href="#reporting-the-choice"></a>
@@ -250,18 +237,18 @@ choice:</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Normality of each group was checked with the Shapiro-Wilk test (not</span></span>
 <span><span class="co">#&gt; rejected). Homogeneity of variances was checked with Levene's test</span></span>
-<span><span class="co">#&gt; (centred on the median) (not rejected). Assumptions were judged at</span></span>
-<span><span class="co">#&gt; alpha = .05. Therefore, the response Sepal.Width was compared across</span></span>
-<span><span class="co">#&gt; the levels of Species with the Fisher's ANOVA. The effect size was</span></span>
-<span><span class="co">#&gt; partial omega squared, with its 95% confidence interval. Analyses were</span></span>
-<span><span class="co">#&gt; run in R (version 4.6.2) with the writR package (version 2.0.0).</span></span>
+<span><span class="co">#&gt; centred on the median (not rejected). Assumptions were judged at alpha</span></span>
+<span><span class="co">#&gt; = .05. Therefore, the response Sepal.Width was compared across the</span></span>
+<span><span class="co">#&gt; levels of Species with Fisher's ANOVA. The effect size was partial</span></span>
+<span><span class="co">#&gt; omega squared, with its 95% confidence interval. Analyses were run in R</span></span>
+<span><span class="co">#&gt; (version 4.6.2) with the writR package (version 2.0.0).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; References</span></span>
 <span><span class="co">#&gt; - Ben-Shachar, M. S., Ludecke, D., &amp; Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815</span></span>
 <span><span class="co">#&gt; - Brown, M. B., &amp; Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955</span></span>
-<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838</span></span>
+<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838</span></span>
 <span><span class="co">#&gt; - Olejnik, S., &amp; Algina, J. (2003). Generalized eta and omega squared statistics: Measures of effect size for some common research designs. Psychological Methods, 8(4), 434-447. https://doi.org/10.1037/1082-989X.8.4.434</span></span>
-<span><span class="co">#&gt; - R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/</span></span>
+<span><span class="co">#&gt; - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/</span></span>
 <span><span class="co">#&gt; - Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591</span></span></code></pre></div>
 <p>When you name the test yourself (<code>type = "p"</code>,
 <code>"np"</code> or <code>"r"</code>), writR does not run the checks

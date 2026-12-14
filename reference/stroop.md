@@ -57,6 +57,7 @@ head(stroop)
 aov_r(stroop, score, between = gender, within = time, rowid = subject)
 #> <writR> ANOVA for score 
 #>   Sphericity correction: none 
+#>   n = 60
 #>         term                                                     text
 #>       <char>                                                   <char>
 #>       gender  F(1, 58) = 18.78, p < .001, ω² = .23, 95% CI [.07, .40]

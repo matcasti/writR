@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -160,30 +161,18 @@ that compares them for each variable and the effect size:</p>
 <span><span class="co">#&gt;           high     8 (13.3%)                  12 (20.0%)                </span></span>
 <span><span class="co">#&gt;  sbp_pre           M = 151.3, SD = 14.0       M = 151.9, SD = 11.2      </span></span>
 <span><span class="co">#&gt;  steps             Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2</span></span>
-<span><span class="co">#&gt;  Test                                                         Statistic     </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = -1.37</span></span>
-<span><span class="co">#&gt;  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 1.68  </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = 0.28 </span></span>
-<span><span class="co">#&gt;  Pearson's Chi-squared test with Yates' continuity correction χ²(1) = 0.86  </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;  Pearson's Chi-squared test                                   χ²(2) = 1.02  </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;                                                                             </span></span>
-<span><span class="co">#&gt;  Two Sample t-test                                            t(118) = -0.26</span></span>
-<span><span class="co">#&gt;  Wilcoxon rank sum test with continuity correction            ln(W) = 7.23  </span></span>
-<span><span class="co">#&gt;  p    Effect size</span></span>
-<span><span class="co">#&gt;  .173 g = -0.25  </span></span>
-<span><span class="co">#&gt;  .195 V = .10    </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;  .778 g = 0.05   </span></span>
-<span><span class="co">#&gt;  .354 V = .05    </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;  .601 V = .00    </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;                  </span></span>
-<span><span class="co">#&gt;  .796 g = -0.05  </span></span>
-<span><span class="co">#&gt;  .029 r = -.23</span></span></code></pre></div>
+<span><span class="co">#&gt;  Test                                 Statistic      p    Effect size</span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span></span>
+<span><span class="co">#&gt;  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span></span>
+<span><span class="co">#&gt;  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;  Chi-squared test                     χ²(2) = 1.02   .601 V = .00    </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;                                                                      </span></span>
+<span><span class="co">#&gt;  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  </span></span>
+<span><span class="co">#&gt;  Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23</span></span></code></pre></div>
 <p>With <code>markdown = TRUE</code>, symbols and italics are written
 for R Markdown and Quarto, and <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code> renders the
 table:</p>
@@ -191,14 +180,14 @@ table:</p>
 <code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_one.html">table_one</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="st">"arm"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span>, <span class="st">"steps"</span><span class="op">)</span>, markdown <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
+<col width="5%">
 <col width="4%">
-<col width="3%">
-<col width="13%">
-<col width="13%">
-<col width="30%">
 <col width="15%">
+<col width="15%">
+<col width="21%">
+<col width="17%">
 <col width="2%">
-<col width="16%">
+<col width="18%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Variable</th>
@@ -216,7 +205,7 @@ table:</p>
 <td align="left"></td>
 <td align="left">M = 57.2, SD = 9.9</td>
 <td align="left">M = 59.4, SD = 8.1</td>
-<td align="left">Two Sample t-test</td>
+<td align="left">Two-sample t-test</td>
 <td align="left">
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mrow><mspace width="0.222em"></mspace><mi>S</mi><mi>t</mi><mi>u</mi><mi>d</mi><mi>e</mi><mi>n</mi><mi>t</mi></mrow></msub><annotation encoding="application/x-tex">t_{~Student}</annotation></semantics></math>(118)
 = -1.37</td>
@@ -230,8 +219,7 @@ table:</p>
 <td align="left">female</td>
 <td align="left">39 (65.0%)</td>
 <td align="left">31 (51.7%)</td>
-<td align="left">Pearson’s Chi-squared test with Yates’ continuity
-correction</td>
+<td align="left">Chi-squared test (Yates’ correction)</td>
 <td align="left">
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>χ</mi><mrow><mspace width="0.222em"></mspace><mi>P</mi><mi>e</mi><mi>a</mi><mi>r</mi><mi>s</mi><mi>o</mi><mi>n</mi></mrow><mn>2</mn></msubsup><annotation encoding="application/x-tex">\chi^2_{~Pearson}</annotation></semantics></math>(1)
 = 1.68</td>
@@ -255,7 +243,7 @@ correction</td>
 <td align="left"></td>
 <td align="left">Mdn = 5741.0, IQR = 4338.0</td>
 <td align="left">Mdn = 7176.0, IQR = 6308.2</td>
-<td align="left">Wilcoxon rank sum test with continuity correction</td>
+<td align="left">Wilcoxon rank sum test</td>
 <td align="left">
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">ln</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>W</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\ln(W)</annotation></semantics></math>
 = 7.23</td>
@@ -270,7 +258,7 @@ correction</td>
 references for every test used:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="va">t1</span><span class="op">)</span><span class="op">$</span><span class="va">text</span></span>
-<span><span class="co">#&gt; [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with the Pearson's Chi-squared test for activity, the Pearson's Chi-squared test with Yates' continuity correction for sex and smoker, the Two Sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.0.0)."</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.0.0)."</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="many-outcomes-one-correction">Many outcomes, one correction<a class="anchor" aria-label="anchor" href="#many-outcomes-one-correction"></a>
@@ -312,12 +300,12 @@ of formatted text:</p>
 <span>  <span class="st">"Systolic pressure"</span> <span class="op">=</span> <span class="fu"><a href="../reference/two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="va">sbp_post</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Daily steps"</span>       <span class="op">=</span> <span class="fu"><a href="../reference/two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="va">steps</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Effect            Test                                             </span></span>
-<span><span class="co">#&gt;  Systolic pressure Two Sample t-test                                </span></span>
-<span><span class="co">#&gt;  Daily steps       Wilcoxon rank sum test with continuity correction</span></span>
-<span><span class="co">#&gt;  Statistic     p    Effect size CI          </span></span>
-<span><span class="co">#&gt;  t(118) = 2.70 .008 g = 0.49    [0.13, 0.85]</span></span>
-<span><span class="co">#&gt;  ln(W) = 7.23  .029 r = -.23    [-.42, -.03]</span></span>
+<span><span class="co">#&gt;  Effect            Test                   Statistic     p    Effect size</span></span>
+<span><span class="co">#&gt;  Systolic pressure Two-sample t-test      t(118) = 2.70 .008 g = 0.49   </span></span>
+<span><span class="co">#&gt;  Daily steps       Wilcoxon rank sum test ln(W) = 7.23  .029 r = -.23   </span></span>
+<span><span class="co">#&gt;  CI          </span></span>
+<span><span class="co">#&gt;  [0.13, 0.85]</span></span>
+<span><span class="co">#&gt;  [-.42, -.03]</span></span>
 <span><span class="fu"><a href="../reference/report_table.html">report_table</a></span><span class="op">(</span><span class="fu"><a href="../reference/aov_r.html">aov_r</a></span><span class="op">(</span><span class="va">stroop</span>, <span class="va">score</span>, between <span class="op">=</span> <span class="va">gender</span>, within <span class="op">=</span> <span class="va">time</span>, rowid <span class="op">=</span> <span class="va">subject</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Effect      Test                    Statistic         p      Effect size</span></span>
 <span><span class="co">#&gt;  gender      Fisher's ANOVA          F(1, 58) = 18.78  &lt; .001 ω² = .23   </span></span>

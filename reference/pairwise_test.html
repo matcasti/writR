@@ -37,6 +37,7 @@ adjusts the p values for multiple comparisons."><meta property="og:image" conten
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -194,7 +195,7 @@ two-group tests (with effect sizes) on every pair.</p></div>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># After a Welch ANOVA: Games-Howell</span></span></span>
 <span class="r-in"><span><span class="fu">pairwise_test</span><span class="op">(</span><span class="va">iris</span>, <span class="va">Species</span>, <span class="va">Sepal.Length</span>, type <span class="op">=</span> <span class="st">"p"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Pairwise comparisons: Games-Howell </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Sepal.Length by Species, p values adjusted: none (studentized range)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Sepal.Length by Species, p values not adjusted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      group1     group2 estimate statistic     df p.value p.adjusted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      &lt;char&gt;     &lt;char&gt;    &lt;num&gt;     &lt;num&gt;  &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      setosa versicolor   -0.930   -10.521 86.538  &lt; .001     &lt; .001</span>
@@ -204,17 +205,17 @@ two-group tests (with effect sizes) on every pair.</p></div>
 <span class="r-in"><span><span class="co"># After a Kruskal-Wallis test: Dunn's test with Holm's adjustment</span></span></span>
 <span class="r-in"><span><span class="fu">pairwise_test</span><span class="op">(</span><span class="va">iris</span>, <span class="va">Species</span>, <span class="va">Sepal.Length</span>, type <span class="op">=</span> <span class="st">"np"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Pairwise comparisons: Dunn's test </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Sepal.Length by Species, p values adjusted: holm</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      group1     group2 estimate statistic    df p.value p.adjusted</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      &lt;char&gt;     &lt;char&gt;    &lt;num&gt;     &lt;num&gt; &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      setosa versicolor   -53.01    -6.106    NA  &lt; .001     &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      setosa  virginica   -84.57    -9.742    NA  &lt; .001     &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  versicolor  virginica   -31.56    -3.635    NA  &lt; .001     &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Sepal.Length by Species, p values adjusted by the Holm method</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      group1     group2 estimate statistic p.value p.adjusted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      &lt;char&gt;     &lt;char&gt;    &lt;num&gt;     &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      setosa versicolor   -53.01    -6.106  &lt; .001     &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      setosa  virginica   -84.57    -9.742  &lt; .001     &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  versicolor  virginica   -31.56    -3.635  &lt; .001     &lt; .001</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Repeated measures</span></span></span>
 <span class="r-in"><span><span class="fu">pairwise_test</span><span class="op">(</span><span class="va">stroop</span>, <span class="va">time</span>, <span class="va">score</span>, rowid <span class="op">=</span> <span class="va">subject</span>, paired <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Pairwise comparisons: Paired t-test </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   score by time, p values adjusted: holm</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   score by time, p values adjusted by the Holm method</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  group1 group2 estimate statistic    df p.value p.adjusted</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &lt;char&gt; &lt;char&gt;    &lt;num&gt;     &lt;num&gt; &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     pre    mid   -5.182    -2.156    59    .035       .094</span>

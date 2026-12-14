@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -124,6 +125,7 @@ differs between men and women, that is, the interaction:</p>
 <span><span class="va">res</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; ANOVA for score </span></span>
 <span><span class="co">#&gt;   Sphericity correction: none </span></span>
+<span><span class="co">#&gt;   n = 60</span></span>
 <span><span class="co">#&gt;         term                                                     text</span></span>
 <span><span class="co">#&gt;       &lt;char&gt;                                                   &lt;char&gt;</span></span>
 <span><span class="co">#&gt;       gender  F(1, 58) = 18.78, p &lt; .001, ω² = .23, 95% CI [.07, .40]</span></span>
@@ -163,6 +165,7 @@ length by supplement and dose:</p>
 <code class="sourceCode R"><span><span class="va">tg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform</a></span><span class="op">(</span><span class="va">ToothGrowth</span>, dose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">dose</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/aov_r.html">aov_r</a></span><span class="op">(</span><span class="va">tg</span>, <span class="va">len</span>, between <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">supp</span>, <span class="va">dose</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; ANOVA for len </span></span>
+<span><span class="co">#&gt;   n = 60</span></span>
 <span><span class="co">#&gt;       term                                                    text</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;                                                  &lt;char&gt;</span></span>
 <span><span class="co">#&gt;       supp F(1, 54) = 15.57, p &lt; .001, ω² = .20, 95% CI [.04, .37]</span></span>
@@ -181,6 +184,7 @@ instead of omega squared; omega squared is less biased in small samples
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/aov_r.html">aov_r</a></span><span class="op">(</span><span class="va">tg</span>, <span class="va">len</span>, between <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">supp</span>, <span class="va">dose</span><span class="op">)</span>, ss_type <span class="op">=</span> <span class="fl">2</span>, effsize.type <span class="op">=</span> <span class="st">"biased"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; ANOVA for len </span></span>
+<span><span class="co">#&gt;   n = 60</span></span>
 <span><span class="co">#&gt;       term                                                    text</span></span>
 <span><span class="co">#&gt;     &lt;char&gt;                                                  &lt;char&gt;</span></span>
 <span><span class="co">#&gt;       supp F(1, 54) = 15.57, p &lt; .001, η² = .22, 95% CI [.06, .40]</span></span>
@@ -200,6 +204,7 @@ otherwise. Name a correction to apply it to every term:</p>
 <span>      sphericity <span class="op">=</span> <span class="st">"GG"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; ANOVA for score </span></span>
 <span><span class="co">#&gt;   Sphericity correction: GG </span></span>
+<span><span class="co">#&gt;   n = 60</span></span>
 <span><span class="co">#&gt;         term                                                           text</span></span>
 <span><span class="co">#&gt;       &lt;char&gt;                                                         &lt;char&gt;</span></span>
 <span><span class="co">#&gt;       gender        F(1, 58) = 18.78, p &lt; .001, ω² = .23, 95% CI [.07, .40]</span></span>

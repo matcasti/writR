@@ -61,6 +61,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
+    <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
     <li><a class="dropdown-item" href="../articles/tables.html">Tables for papers</a></li>
     <li><a class="dropdown-item" href="../articles/reporting.html">Reporting in R Markdown and Quarto</a></li>
     <li><hr class="dropdown-divider"></li>
@@ -223,15 +224,15 @@ test that matches the omnibus test:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/pairwise_test.html">pairwise_test</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">activity</span>, <span class="va">steps</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Pairwise comparisons: Dunn's test </span></span>
-<span><span class="co">#&gt;   steps by activity, p values adjusted: holm</span></span>
-<span><span class="co">#&gt;    group1   group2 estimate statistic    df p.value p.adjusted</span></span>
-<span><span class="co">#&gt;    &lt;char&gt;   &lt;char&gt;    &lt;num&gt;     &lt;num&gt; &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span></span>
-<span><span class="co">#&gt;       low moderate  -21.574    -3.085    NA    .002       .006</span></span>
-<span><span class="co">#&gt;       low     high  -16.968    -1.868    NA    .062       .123</span></span>
-<span><span class="co">#&gt;  moderate     high    4.606     0.493    NA    .622       .622</span></span>
+<span><span class="co">#&gt;   steps by activity, p values adjusted by the Holm method</span></span>
+<span><span class="co">#&gt;    group1   group2 estimate statistic p.value p.adjusted</span></span>
+<span><span class="co">#&gt;    &lt;char&gt;   &lt;char&gt;    &lt;num&gt;     &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span></span>
+<span><span class="co">#&gt;       low moderate  -21.574    -3.085    .002       .006</span></span>
+<span><span class="co">#&gt;       low     high  -16.968    -1.868    .062       .123</span></span>
+<span><span class="co">#&gt;  moderate     high    4.606     0.493    .622       .622</span></span>
 <span><span class="fu"><a href="../reference/pairwise_test.html">pairwise_test</a></span><span class="op">(</span><span class="va">stroop</span>, <span class="va">time</span>, <span class="va">score</span>, rowid <span class="op">=</span> <span class="va">subject</span>, paired <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Pairwise comparisons: Paired t-test </span></span>
-<span><span class="co">#&gt;   score by time, p values adjusted: holm</span></span>
+<span><span class="co">#&gt;   score by time, p values adjusted by the Holm method</span></span>
 <span><span class="co">#&gt;  group1 group2 estimate statistic    df p.value p.adjusted</span></span>
 <span><span class="co">#&gt;  &lt;char&gt; &lt;char&gt;    &lt;num&gt;     &lt;num&gt; &lt;num&gt;  &lt;char&gt;     &lt;char&gt;</span></span>
 <span><span class="co">#&gt;     pre    mid   -5.182    -2.156    59    .035       .094</span></span>
