@@ -35,6 +35,15 @@ prints in APA style and works with `lablr()`, `plot()`, `report_table()`,
 | All the correlations among several variables | `corr_matrix()` |
 | Are two categorical variables associated? Did a yes/no answer change? | `contingency()` |
 
+## Regression and models
+
+| Question | Function |
+|---|---|
+| How does a response change with one or more predictors (numeric or factors)? | `linear_reg()` |
+| Is the relation curved? Polynomials, interactions, any model formula | `linear_reg(degree = 2)`, `linear_reg(formula = )` |
+| Which growth, saturation or decay curve do the data follow? | `nonlinear_reg()` |
+| Which of several models describes the data best? | `compare_models()` |
+
 ## Describe and tabulate
 
 | Question | Function |

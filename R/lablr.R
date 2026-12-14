@@ -46,6 +46,7 @@
 lablr <- function(t, markdown = FALSE) {
   .check_flag(markdown, "markdown")
   if (inherits(t, "writR_label")) return(t)
+  if (inherits(t, "writR_reg")) return(.reg_labels(t, markdown))
   if (inherits(t, "writR_aov")) {
     lab <- .labels(as.list(t), markdown)
     out <- data.table::data.table(x = t$x)
@@ -131,6 +132,8 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
   m <- tolower(method)
   pick <- function(plain, md) if (markdown) md else plain
   if (is.na(m)) return(NULL)
+  if (grepl("regression", m)) return(pick("t", "$t$"))
+  if (grepl("sum-of-squares f test", m)) return(pick("F", "$F$"))
   if (grepl("fisher's exact", m)) return(NULL)
   if (grepl("tost", m)) return(pick("t", "$t_{~TOST}$"))
   if (grepl("games-howell|durbin|rmmcp", m)) return(pick("t", "$t$"))
@@ -165,6 +168,9 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
   e <- tolower(name)
   out <- function(plain, md, bounded) list(symbol = if (markdown) md else plain, bounded = bounded)
   if (is.na(e)) return(list(symbol = NULL, bounded = FALSE))
+  if (grepl("unstandardized coefficient", e)) return(out("b", "*b*", FALSE))
+  if (grepl("parameter estimate", e)) return(out("estimate", "*estimate*", FALSE))
+  if (grepl("akaike weight", e)) return(out("w", "*w*", TRUE))
   if (grepl("mean difference", e)) return(out("MD", "$MD$", FALSE))
   if (grepl("pearson's r", e)) return(out("r", "$r_{~Pearson}$", TRUE))
   if (grepl("spearman", e)) return(out(.sym("\u03c1", "rho"), "$\\rho_{~Spearman}$", TRUE))

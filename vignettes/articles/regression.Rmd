@@ -1,0 +1,246 @@
+---
+title: "Linear and nonlinear regression"
+description: "Simple, multiple and polynomial regression and any model formula, nonlinear growth and saturation curves, and the comparison of competing models, each with its checks, text, methods and figure."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+Regression asks how a response changes with one or more predictors, and
+model-based inference asks which of several models describes the data best.
+writR has three functions for this, which follow the same contract as the
+tests: one row per coefficient, the checks kept with the result, and
+`results_text()`, `methods_text()`, `lablr()`, `report_table()` and `plot()`
+for the paper.
+
+| Question | Function |
+|---|---|
+| How does the response change with the predictors? Lines, several predictors, factors, polynomials, interactions, transformations | `linear_reg()` |
+| Which curve does the response follow? Growth, saturation, decay | `nonlinear_reg()` |
+| Which of these models is better? | `compare_models()` |
+
+## Linear regression
+
+Name the predictors in `x` and the response in `y`. Factors enter as
+contrasts with their first level:
+
+```{r}
+fit <- linear_reg(clinic, x = c(sbp_pre, age, arm), y = sbp_post)
+fit
+```
+
+Each row is a coefficient: *b* with its confidence interval, its *t* test,
+and the standardized coefficient β, the change in the response in standard
+deviations per standard deviation of the predictor (for a factor, the
+difference between levels in standard deviations of the response). The
+line under the table gives the model test, *R*² and adjusted *R*², and the
+last line the checks.
+
+The results section reads each coefficient in words, holding the other
+predictors constant:
+
+```{r}
+results_text(fit)
+```
+
+and the methods paragraph says what was fitted and checked, with its
+references:
+
+```{r}
+methods_text(fit)
+```
+
+With several predictors, `plot()` shows the standardized coefficients, so
+that predictors on different scales can be compared:
+
+```{r}
+plot(fit)
+```
+
+### The checks
+
+Four checks are run on every linear model:
+
+```{r}
+attr(fit, "assumptions")
+```
+
+- **Normality of the residuals** (Shapiro-Wilk). With more than 5000 rows
+  the test is skipped: the coefficients are then approximately normal
+  whatever the residuals.
+- **Constant variance** (studentized Breusch-Pagan test, Koenker, 1981),
+  which is robust to residuals that are not normal.
+- **Multicollinearity** (generalized variance inflation factors, Fox and
+  Monette, 1992), which treat a factor as one term whatever its number of
+  levels. Values of 5 or more (2.24 after the correction for degrees of
+  freedom) are flagged. It is not computed for models with interactions or
+  powers, where high values are expected and harmless.
+- **Influential rows** (Cook's distance), flagged above 1, with the row named.
+
+### Robust standard errors
+
+When the variance of the residuals is not constant, the usual standard
+errors are wrong, and so are the intervals and p values. With the default
+`type = "auto"`, writR then replaces them with HC3
+heteroscedasticity-consistent standard errors (Long and Ervin, 2000), and
+the model F test becomes a Wald test with the same estimator. The
+coefficients do not change, only their uncertainty:
+
+```{r}
+set.seed(3)
+d <- data.frame(dose = runif(300, 0, 10))
+d$response <- 2 + 0.5 * d$dose + rnorm(300, sd = 0.2 + 0.4 * d$dose)
+het <- linear_reg(d, dose, response)
+het
+methods_text(het, software = FALSE)$text
+```
+
+`type = "p"` always keeps the usual standard errors and `type = "r"` always
+uses HC3.
+
+### One predictor: the fitted line
+
+With one numeric predictor, `plot()` draws the data, the fitted line and
+its confidence band:
+
+```{r}
+plot(linear_reg(clinic, sbp_pre, sbp_post))
+```
+
+### Curves with polynomials
+
+`degree` adds the powers of each numeric predictor, for a curve that is
+still linear in its coefficients:
+
+```{r}
+quad <- linear_reg(mtcars, hp, mpg, degree = 2)
+quad
+plot(quad)
+```
+
+The coefficients of a polynomial are read together, so they have no
+standardized coefficient, and the text reports each one without claiming
+that the response rises or falls by it.
+
+### Any model formula
+
+`formula` accepts anything `lm()` does: interactions, transformations,
+splines. With one numeric predictor and one factor, the plot draws one line
+per level:
+
+```{r}
+inter <- linear_reg(clinic, formula = sbp_post ~ sbp_pre * arm)
+inter
+plot(inter)
+```
+
+## Nonlinear regression
+
+Some relations follow a curve whose parameters have a meaning of their own:
+a maximum rate, the dose at half of it, an asymptote of growth.
+`nonlinear_reg()` fits them by nonlinear least squares, with starting values
+that the built-in models find by themselves:
+
+| `model` | Curve | Typical use |
+|---|---|---|
+| `"logistic"` | `Asym / (1 + exp((xmid - x) / scal))` | growth with a limit, dose-response |
+| `"gompertz"` | `Asym * exp(-b2 * b3^x)` | asymmetric growth |
+| `"michaelis-menten"` | `Vm * x / (K + x)` | enzyme kinetics, saturation |
+| `"asymptotic"` | `Asym + (R0 - Asym) * exp(-exp(lrc) * x)` | growth or decay towards a plateau |
+| `"exponential"` | `a * exp(b * x)` | unbounded growth or decay |
+| `"power"` | `a * x^b` | allometry, scaling laws |
+
+The rate of an enzymatic reaction by the concentration of its substrate:
+
+```{r}
+treated <- Puromycin[Puromycin$state == "treated", ]
+mm <- nonlinear_reg(treated, x = conc, y = rate, model = "michaelis-menten")
+mm
+results_text(mm)
+plot(mm)
+```
+
+The `description` column says what each parameter means, and the text uses
+it. The residuals are checked for normality and constant variance, and HC3
+standard errors, computed from the gradient of the curve, replace the usual
+ones when the variance is not constant.
+
+For any other curve, give a `formula` whose parameters are not columns of
+the data, and their starting values:
+
+```{r}
+nonlinear_reg(treated, formula = rate ~ Vm * conc / (K + conc),
+              start = c(Vm = 200, K = 0.1))
+```
+
+## Comparing models
+
+Is the relation between horsepower and fuel economy a line, a curve or an
+exponential decay? `compare_models()` compares models of the same rows by
+their AIC and BIC, the distance of each from the best, and the Akaike weight
+of each (its relative support, from 0 to 1). When a linear model adds terms
+to the one before it, an F test says whether the added terms improve the
+fit:
+
+```{r}
+cmp <- compare_models(
+  line = linear_reg(mtcars, hp, mpg),
+  quadratic = linear_reg(mtcars, hp, mpg, degree = 2),
+  exponential = nonlinear_reg(mtcars, hp, mpg, model = "exponential")
+)
+cmp
+results_text(cmp)
+plot(cmp)
+```
+
+## Large data and complex models
+
+The checks, robust standard errors and leverages are computed from the QR
+decomposition that the model already holds, without any matrix of size *n*
+by *n*, so the time grows in proportion to the number of rows. A model with
+a million rows and several predictors, all its checks and HC3 standard
+errors takes a few seconds:
+
+```{r, eval = FALSE}
+n <- 1e6
+big <- data.frame(x1 = rnorm(n), x2 = rnorm(n), g = factor(sample(letters[1:4], n, TRUE)))
+big$y <- 1 + 2 * big$x1 - big$x2 + as.integer(big$g) + rnorm(n)
+linear_reg(big, c(x1, x2, g), y)
+```
+
+With more than 5000 rows the plots draw a systematic sample of 5000 points,
+and say so in the caption, while the curve and its band use every row.
+Nonlinear curves on many rows take their starting values from 5000 rows
+spread over the range of the predictor, then fit every row from there.
+
+For complex linear models, `formula` takes interactions of any order,
+splines (`splines::ns(age, 3)`) and transformations, and rank-deficient
+designs stop with the names of the terms that cannot be estimated.
+
+## In the report
+
+The three results go into `report_table()` and `write_report()` like any
+other analysis:
+
+```{r}
+report_table(fit)
+report_table(cmp)
+```
+
+## References
+
+Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics.
+*Journal of the American Statistical Association*, 87(417), 178-183.
+
+Koenker, R. (1981). A note on studentizing a test for heteroscedasticity.
+*Journal of Econometrics*, 17(1), 107-112.
+
+Long, J. S., & Ervin, L. H. (2000). Using heteroscedasticity consistent
+standard errors in the linear regression model. *The American
+Statistician*, 54(3), 217-224.

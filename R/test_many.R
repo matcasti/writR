@@ -212,6 +212,8 @@ report_table <- function(x, markdown = FALSE, ...) {
   }
   if (inherits(x, "writR")) return(.report_rows(as.data.frame(x), .effect_label(x), markdown))
   if (inherits(x, "writR_aov")) return(.report_rows(x, .lab_name(x$x, NULL), markdown))
+  if (inherits(x, "writR_reg")) return(.report_rows(x, x$x, markdown))
+  if (inherits(x, "writR_models")) return(.models_report(x, markdown))
   if (inherits(x, "writR_many"))
     return(.report_rows(x, .lab_name(x$variable, NULL), markdown, adjusted = TRUE))
   if (inherits(x, "writR_corr"))

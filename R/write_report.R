@@ -49,7 +49,7 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
   objs <- list(...)
   if (!length(objs)) stop("Give at least one analysis to report.", call. = FALSE)
   ok <- vapply(objs, inherits, NA, c("writR", "writR_aov", "writR_pairwise", "writR_pairs",
-                                     "writR_corr", "writR_many", "writR_report", "writR_desc"))
+                                     "writR_reg", "writR_models", "writR_corr", "writR_many", "writR_report", "writR_desc"))
   if (!all(ok)) {
     bad <- names(objs)[!ok] %||% character()
     stop(sprintf("Every analysis must be a writR result or table%s.",
@@ -114,7 +114,8 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
 
   tables <- lapply(objs, .report_table_of)
   plots <- figures & vapply(objs, function(o)
-    inherits(o, c("writR", "writR_aov", "writR_corr", "writR_desc")), NA)
+    inherits(o, c("writR", "writR_aov", "writR_reg", "writR_models", "writR_corr",
+                    "writR_desc")), NA)
 
   esc <- function(s) gsub("\"", "\\\\\"", s)
   lines <- c("---", sprintf("title: \"%s\"", esc(title)), "---", "",
@@ -148,6 +149,10 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
 .report_caption <- function(o) {
   if (inherits(o, "writR")) return(.cap(.effect_label(o)))
   if (inherits(o, "writR_aov")) return(sprintf("ANOVA for %s", .lab_name(o$y[1L], NULL)))
+  if (inherits(o, "writR_reg"))
+    return(sprintf("%s of %s", .reg_title(o), .lab_name(o$y[1L], NULL)))
+  if (inherits(o, "writR_models"))
+    return(sprintf("Comparison of models of %s", .lab_name(o$y[1L], NULL)))
   if (inherits(o, c("writR_pairwise", "writR_pairs"))) return("Pairwise comparisons")
   if (inherits(o, "writR_corr")) return("Correlations")
   if (inherits(o, "writR_many")) return("Tests by variable")

@@ -25,6 +25,12 @@ with references.
 - **Relate variables**: correlations and correlation matrices
   (`corr_test()`, `corr_matrix()`) and contingency tables
   (`contingency()`).
+- **Regression and models**: simple, multiple and polynomial regression or
+  any model formula (`linear_reg()`), growth, saturation and decay curves
+  (`nonlinear_reg()`) and the comparison of competing models
+  (`compare_models()`), with their checks, standardized coefficients and
+  robust standard errors when the variance is not constant; built for large
+  data.
 - **From data to paper**: the sentence of the results section
   (`results_text()`), a methods paragraph with references
   (`methods_text()`), tables for papers (`desc_table()`, `table_one()`,

@@ -7,6 +7,7 @@ Behavior
 Biometrika
 Bolker
 Bonett
+Breusch
 CMD
 Codecov
 Feldt
@@ -14,10 +15,13 @@ Fieller
 Fligner
 Forsythe
 Girden
+Gompertz
+HC3
 Hedges’
 Hmisc
 Huynh
 Keselman
+Koenker
 Lakens
 Lenth
 Levene
@@ -29,6 +33,8 @@ Mauchly's
 McNemar
 McNemar's
 Milliken
+Monette
+Nonlinear
 ORCID
 Olejnik
 PMCMRplus
@@ -37,6 +43,7 @@ Psychometrika
 RM
 RStudio
 Schuirmann
+Schwarz
 Searle
 Shachar
 Singmann
@@ -63,7 +70,9 @@ gt
 knitr
 math
 mmHg
+multimodel
 n's
+nonlinear
 pandoc
 pdfLaTeX
 rmarkdown
