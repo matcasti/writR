@@ -196,7 +196,7 @@ p.adjusted <- p.value <- NULL
   j <- pr[, 2L]
   z <- (rb[i] - rb[j]) / sqrt((N * (N + 1) / 12 - C) * (1 / n[i] + 1 / n[j]))
   .ph_table(pr, unname(rb[i] - rb[j]), unname(z), NA_real_,
-            unname(2 * stats::pnorm(-abs(z))), "Dunn's test")
+            as.vector(2 * stats::pnorm(-abs(z))), "Dunn's test")
 }
 
 #' Durbin-Conover test for complete blocks (subjects x conditions).

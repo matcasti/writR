@@ -129,6 +129,9 @@ aov_r <- function(data,
   data.table::setattr(res, "assumptions", .aov_checks(model, between, within, response, rowid))
   data.table::setattr(res, "info", list(between = between, within = within,
                                         rowid = rowid, correction = corr,
+                                        sphericity = sphericity,
+                                        sphericity_tested = length(within) > 0L &&
+                                          length(mauchly(model)) > 0L,
                                         ss_type = ss_type, kind = "aov"))
   data.table::setattr(res, "class", c("writR_aov", class(res)))
   res

@@ -120,7 +120,7 @@ rm_anova <- function(data, x, y,
        p.value = stats::pf(F, df1 * eps, df2 * eps, lower.tail = FALSE),
        method = method, es = .es_from_F(F, df1, df2, es_code, conf.level),
        effectsize = .es_k_name(es_code),
-       info = list(correction = corr,
+       info = list(correction = corr, sphericity = sphericity,
                    epsilon = c(GG = sph$gg, HF = sph$hf),
                    mauchly = c(W = sph$W, p.value = sph$p.value),
                    ss = c(condition = ss_cond, subject = ss_subj, error = ss_err)))

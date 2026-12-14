@@ -50,6 +50,10 @@ methods_text.writR <- function(x, software = TRUE, ...) {
   }
   s <- c(s, .test_sentence(x, info))
   keys <- c(keys, .method_keys(x$method, info))
+  if (!is.null(info$correction) && !is.na(info$mauchly["p.value"])) {
+    s <- c(s, .correction_sentence(info$correction, info$sphericity %||% "auto"))
+    keys <- c(keys, "mauchly", switch(info$correction, GG = "gg", HF = "hf", NULL))
+  }
   if (!is.na(x$effectsize)) {
     s <- c(s, sprintf("The effect size was %s%s.", .es_phrase(x$effectsize),
                       if (!is.na(x$conf.low)) sprintf(", with its %s%% confidence interval",
@@ -63,6 +67,7 @@ methods_text.writR <- function(x, software = TRUE, ...) {
 #' @export
 methods_text.writR_aov <- function(x, software = TRUE, ...) {
   .check_dots(..., .fn = "methods_text")
+  .check_flag(software, "software")
   info <- attr(x, "info")
   design <- c(if (length(info$between)) sprintf("between-subject factor%s %s",
                                                if (length(info$between) > 1L) "s" else "",
@@ -70,14 +75,11 @@ methods_text.writR_aov <- function(x, software = TRUE, ...) {
               if (length(info$within)) sprintf("within-subject factor%s %s",
                                               if (length(info$within) > 1L) "s" else "",
                                               .and(info$within)))
-  s <- sprintf("The response %s was analysed with an ANOVA with type %s sums of squares and %s.",
+  s <- sprintf("The response %s was analysed with an analysis of variance (ANOVA) with type %s sums of squares and %s.",
                x$y[1L], info$ss_type, .and(design))
   keys <- "afex"
-  if (length(info$within)) {
-    s <- c(s, switch(info$correction,
-      none = "Sphericity was checked with Mauchly's test and no correction was needed.",
-      GG = "Because Mauchly's test showed a violation of sphericity, degrees of freedom were corrected with the Greenhouse-Geisser epsilon.",
-      HF = "Because Mauchly's test showed a violation of sphericity, degrees of freedom were corrected with the Huynh-Feldt epsilon."))
+  if (length(info$within) && !isFALSE(info$sphericity_tested)) {
+    s <- c(s, .correction_sentence(info$correction, info$sphericity %||% "auto"))
     keys <- c(keys, "mauchly", switch(info$correction, GG = "gg", HF = "hf", NULL))
   }
   s <- c(s, sprintf("Effect sizes were %s, with %s%% confidence intervals.",
@@ -165,7 +167,7 @@ print.writR_methods <- function(x, ...) {
     out <- c(out, sprintf("Homogeneity of variances was checked with %s (%s).", vr$test[1L],
                           if (vr$met[1L]) "not rejected" else "rejected"))
   sp <- checks[check == "sphericity"]
-  if (nrow(sp) && all(nm$met))
+  if (nrow(sp) && all(nm$met) && is.null(info$correction))
     out <- c(out, sprintf("Sphericity was checked with Mauchly's test (%s).",
                           if (sp$met[1L]) "not rejected" else "rejected"))
   ex <- checks[check == "expected counts"]
@@ -174,6 +176,22 @@ print.writR_methods <- function(x, ...) {
                           if (ex$met[1L]) "at least" else "not all at least"))
   out <- c(out, "Assumptions were judged at alpha = .05.")
   out
+}
+
+#' Sentence on the sphericity correction of a repeated-measures ANOVA.
+#' @noRd
+.correction_sentence <- function(correction, requested = "auto") {
+  if (!identical(requested, "auto"))
+    return(switch(correction,
+      none = "No sphericity correction was applied.",
+      GG = "Degrees of freedom were corrected with the Greenhouse-Geisser epsilon.",
+      HF = "Degrees of freedom were corrected with the Huynh-Feldt epsilon."))
+  switch(correction,
+    none = "Sphericity was checked with Mauchly's test and no correction was needed.",
+    GG = paste("Because Mauchly's test showed a violation of sphericity, degrees of freedom",
+               "were corrected with the Greenhouse-Geisser epsilon."),
+    HF = paste("Because Mauchly's test showed a violation of sphericity, degrees of freedom",
+               "were corrected with the Huynh-Feldt epsilon."))
 }
 
 #' Sentence on the test that was run.
