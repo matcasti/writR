@@ -128,8 +128,15 @@ Data sets for examples and teaching, and data with a known truth.
   [`simulate_correlation()`](https://matcasti.github.io/writR/reference/simulate.md)
   : Simulated data for teaching and checking tests
 
-## Helpers
+## Prepare the data
 
+Reshape wide data, take variable labels from imported files and drop
+incomplete rows.
+
+- [`to_long()`](https://matcasti.github.io/writR/reference/to_long.md) :
+  Wide data to long format
+- [`var_labels()`](https://matcasti.github.io/writR/reference/var_labels.md)
+  : Variable labels for text, tables and figures
 - [`clean_data()`](https://matcasti.github.io/writR/reference/clean_data.md)
   : Prepare data for a group comparison
 

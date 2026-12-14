@@ -8,20 +8,21 @@ below is one function, and every number in the text comes from the data.
 ## 1. Describe the sample
 
 The first table of a paper compares the arms at baseline. Name the
-columns with or without quotes, or as a range:
+columns with or without quotes, or as a range. Each column header
+carries its *n*, and `overall = TRUE` adds the whole sample:
 
 ``` r
 
-t1 <- table_one(clinic, arm, c(age, sex, bmi, smoker, sbp_pre))
+t1 <- table_one(clinic, arm, c(age, sex, bmi, smoker, sbp_pre), overall = TRUE)
 t1
-#>  Variable Level  control              exercise            
-#>  age             M = 57.2, SD = 9.9   M = 59.4, SD = 8.1  
-#>  sex      female 39 (65.0%)           31 (51.7%)          
-#>           male   21 (35.0%)           29 (48.3%)          
-#>  bmi             M = 28.8, SD = 4.1   M = 28.6, SD = 3.1  
-#>  smoker   no     46 (76.7%)           51 (85.0%)          
-#>           yes    14 (23.3%)           9 (15.0%)           
-#>  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2
+#>  Variable Level  control (n = 60)     exercise (n = 60)    Overall (n = 120)   
+#>  age             M = 57.2, SD = 9.9   M = 59.4, SD = 8.1   M = 58.3, SD = 9.1  
+#>  sex      female 39 (65.0%)           31 (51.7%)           70 (58.3%)          
+#>           male   21 (35.0%)           29 (48.3%)           50 (41.7%)          
+#>  bmi             M = 28.8, SD = 4.1   M = 28.6, SD = 3.1   M = 28.7, SD = 3.6  
+#>  smoker   no     46 (76.7%)           51 (85.0%)           97 (80.8%)          
+#>           yes    14 (23.3%)           9 (15.0%)            23 (19.2%)          
+#>  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 M = 151.6, SD = 12.6
 #>  Test                                 Statistic      p    Effect size
 #>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
 #>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
@@ -31,6 +32,20 @@ t1
 #>                                                                      
 #>  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05
 ```
+
+Data imported from SPSS, Stata or SAS with haven keep their variable
+labels as attributes.
+[`var_labels()`](https://matcasti.github.io/writR/reference/var_labels.md)
+collects them, and takes more labels of your own, so that tables,
+sentences and figures use the words of the paper (see step 3).
+
+When the repeated measures of each subject sit in one column per time,
+[`to_long()`](https://matcasti.github.io/writR/reference/to_long.md)
+puts them in one row per time, ready for
+[`two_sample()`](https://matcasti.github.io/writR/reference/two_sample.md)
+or
+[`k_sample()`](https://matcasti.github.io/writR/reference/k_sample.md)
+with `paired = TRUE`.
 
 ## 2. Run the tests
 
@@ -93,8 +108,9 @@ them once with an option and every sentence uses them:
 
 ``` r
 
-options(writR.labels = c(sbp_post = "systolic pressure after 12 weeks",
-                         steps = "daily steps", activity = "physical activity"))
+options(writR.labels = var_labels(clinic,
+                                   sbp_post = "systolic pressure after 12 weeks",
+                                   steps = "daily steps", activity = "physical activity"))
 results_text(bp)
 #> Systolic pressure after 12 weeks was significantly higher in control (M
 #> = 148.6, SD = 17.0) than in exercise (M = 141.0, SD = 13.6), t(118) =
@@ -105,6 +121,16 @@ results_text(steps)
 #> = 5275.0; high: Mdn = 6122.0, IQR = 4442.5), χ²(2) = 10.25, p = .006,
 #> ε² = .09, 95% CI [.02, .21].
 ```
+
+The labels reach the figures and the tables as well:
+
+``` r
+
+plot(bp)
+```
+
+![Systolic pressure after 12 weeks by arm, with every patient
+shown.](data-to-paper_files/figure-html/unnamed-chunk-7-1.png)
 
 Tables of results are written too, one sentence per term, comparison or
 variable:
@@ -139,26 +165,25 @@ it writes one paragraph, with each sentence once:
 ``` r
 
 methods_text(list(t1, bp, steps))
-#> For each variable, normality with the Shapiro-Wilk test, homogeneity of
+#> Before each test, normality with the Shapiro-Wilk test and homogeneity
+#> of variances with Levene's test centred on the median were checked
+#> (alpha = .05), and the test was chosen from these checks. For each
+#> variable, normality with the Shapiro-Wilk test, homogeneity of
 #> variances with Levene's test (median-centred) and expected cell counts
 #> were checked (alpha = .05), and the test was chosen from these checks.
 #> The difference between the levels of arm was tested with Pearson's
 #> chi-squared test with Yates' continuity correction for sex and smoker
 #> and the two-sample t-test for age, bmi and sbp_pre. Effect sizes were
 #> Hedges' g (bias-corrected standardized mean difference) and Cramer's V
-#> (bias-adjusted), with 95% confidence intervals. Normality of each group
-#> was checked with the Shapiro-Wilk test (not rejected). Homogeneity of
-#> variances was checked with Levene's test centred on the median (not
-#> rejected). Assumptions were judged at alpha = .05. Therefore, the
-#> response sbp_post was compared across the levels of arm with the
-#> two-sample t-test. The effect size was Hedges' g (bias-corrected
-#> standardized mean difference), with its 95% confidence interval.
-#> Normality of each group was checked with the Shapiro-Wilk test
-#> (rejected in at least one group). Therefore, the response steps was
+#> (bias-adjusted), with 95% confidence intervals. The response sbp_post
+#> was compared across the levels of arm with the two-sample t-test. The
+#> effect size was Hedges' g (bias-corrected standardized mean
+#> difference), with its 95% confidence interval. The response steps was
 #> compared across the levels of activity with the Kruskal-Wallis rank sum
-#> test. The effect size was rank epsilon squared, with its 95% confidence
-#> interval. Analyses were run in R (version 4.6.2) with the writR package
-#> (version 2.0.0).
+#> test, because normality was rejected in at least one group. The effect
+#> size was rank epsilon squared, with its 95% confidence interval.
+#> Analyses were run in R (version 4.6.2) with the writR package (version
+#> 2.0.0).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815

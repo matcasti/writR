@@ -117,18 +117,20 @@ from the data.</p>
 <h2 id="describe-the-sample">1. Describe the sample<a class="anchor" aria-label="anchor" href="#describe-the-sample"></a>
 </h2>
 <p>The first table of a paper compares the arms at baseline. Name the
-columns with or without quotes, or as a range:</p>
+columns with or without quotes, or as a range. Each column header
+carries its <em>n</em>, and <code>overall = TRUE</code> adds the whole
+sample:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">t1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_one.html">table_one</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">sex</span>, <span class="va">bmi</span>, <span class="va">smoker</span>, <span class="va">sbp_pre</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">t1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_one.html">table_one</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">sex</span>, <span class="va">bmi</span>, <span class="va">smoker</span>, <span class="va">sbp_pre</span><span class="op">)</span>, overall <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">t1</span></span>
-<span><span class="co">#&gt;  Variable Level  control              exercise            </span></span>
-<span><span class="co">#&gt;  age             M = 57.2, SD = 9.9   M = 59.4, SD = 8.1  </span></span>
-<span><span class="co">#&gt;  sex      female 39 (65.0%)           31 (51.7%)          </span></span>
-<span><span class="co">#&gt;           male   21 (35.0%)           29 (48.3%)          </span></span>
-<span><span class="co">#&gt;  bmi             M = 28.8, SD = 4.1   M = 28.6, SD = 3.1  </span></span>
-<span><span class="co">#&gt;  smoker   no     46 (76.7%)           51 (85.0%)          </span></span>
-<span><span class="co">#&gt;           yes    14 (23.3%)           9 (15.0%)           </span></span>
-<span><span class="co">#&gt;  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2</span></span>
+<span><span class="co">#&gt;  Variable Level  control (n = 60)     exercise (n = 60)    Overall (n = 120)   </span></span>
+<span><span class="co">#&gt;  age             M = 57.2, SD = 9.9   M = 59.4, SD = 8.1   M = 58.3, SD = 9.1  </span></span>
+<span><span class="co">#&gt;  sex      female 39 (65.0%)           31 (51.7%)           70 (58.3%)          </span></span>
+<span><span class="co">#&gt;           male   21 (35.0%)           29 (48.3%)           50 (41.7%)          </span></span>
+<span><span class="co">#&gt;  bmi             M = 28.8, SD = 4.1   M = 28.6, SD = 3.1   M = 28.7, SD = 3.6  </span></span>
+<span><span class="co">#&gt;  smoker   no     46 (76.7%)           51 (85.0%)           97 (80.8%)          </span></span>
+<span><span class="co">#&gt;           yes    14 (23.3%)           9 (15.0%)            23 (19.2%)          </span></span>
+<span><span class="co">#&gt;  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 M = 151.6, SD = 12.6</span></span>
 <span><span class="co">#&gt;  Test                                 Statistic      p    Effect size</span></span>
 <span><span class="co">#&gt;  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span></span>
 <span><span class="co">#&gt;  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span></span>
@@ -137,6 +139,14 @@ columns with or without quotes, or as a range:</p>
 <span><span class="co">#&gt;  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    </span></span>
 <span><span class="co">#&gt;                                                                      </span></span>
 <span><span class="co">#&gt;  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05</span></span></code></pre></div>
+<p>Data imported from SPSS, Stata or SAS with haven keep their variable
+labels as attributes. <code><a href="../reference/var_labels.html">var_labels()</a></code> collects them, and takes
+more labels of your own, so that tables, sentences and figures use the
+words of the paper (see step 3).</p>
+<p>When the repeated measures of each subject sit in one column per
+time, <code><a href="../reference/to_long.html">to_long()</a></code> puts them in one row per time, ready for
+<code><a href="../reference/two_sample.html">two_sample()</a></code> or <code><a href="../reference/k_sample.html">k_sample()</a></code> with
+<code>paired = TRUE</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="run-the-tests">2. Run the tests<a class="anchor" aria-label="anchor" href="#run-the-tests"></a>
@@ -188,8 +198,9 @@ statistics that go with the test and the statistics in APA style.</p>
 <code>labels</code>. Set them once with an option and every sentence
 uses them:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>writR.labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>sbp_post <span class="op">=</span> <span class="st">"systolic pressure after 12 weeks"</span>,</span>
-<span>                         steps <span class="op">=</span> <span class="st">"daily steps"</span>, activity <span class="op">=</span> <span class="st">"physical activity"</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>writR.labels <span class="op">=</span> <span class="fu"><a href="../reference/var_labels.html">var_labels</a></span><span class="op">(</span><span class="va">clinic</span>,</span>
+<span>                                   sbp_post <span class="op">=</span> <span class="st">"systolic pressure after 12 weeks"</span>,</span>
+<span>                                   steps <span class="op">=</span> <span class="st">"daily steps"</span>, activity <span class="op">=</span> <span class="st">"physical activity"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/results_text.html">results_text</a></span><span class="op">(</span><span class="va">bp</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Systolic pressure after 12 weeks was significantly higher in control (M</span></span>
 <span><span class="co">#&gt; = 148.6, SD = 17.0) than in exercise (M = 141.0, SD = 13.6), t(118) =</span></span>
@@ -199,9 +210,13 @@ uses them:</p>
 <span><span class="co">#&gt; activity (low: Mdn = 5473.0, IQR = 4329.5; moderate: Mdn = 8227.0, IQR</span></span>
 <span><span class="co">#&gt; = 5275.0; high: Mdn = 6122.0, IQR = 4442.5), χ²(2) = 10.25, p = .006,</span></span>
 <span><span class="co">#&gt; ε² = .09, 95% CI [.02, .21].</span></span></code></pre></div>
+<p>The labels reach the figures and the tables as well:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bp</span><span class="op">)</span></span></code></pre></div>
+<p><img src="data-to-paper_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="Systolic pressure after 12 weeks by arm, with every patient shown." width="700"></p>
 <p>Tables of results are written too, one sentence per term, comparison
 or variable:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/results_text.html">results_text</a></span><span class="op">(</span><span class="fu"><a href="../reference/pairwise_test.html">pairwise_test</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">activity</span>, <span class="va">steps</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Pairwise comparisons with Dunn's test (Holm adjustment) showed</span></span>
 <span><span class="co">#&gt; significant differences between low and moderate (p = .006). The other</span></span>
@@ -226,28 +241,27 @@ or variable:</p>
 effect sizes, names the software with its version and lists the
 references. Give it several analyses and it writes one paragraph, with
 each sentence once:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">t1</span>, <span class="va">bp</span>, <span class="va">steps</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; For each variable, normality with the Shapiro-Wilk test, homogeneity of</span></span>
+<span><span class="co">#&gt; Before each test, normality with the Shapiro-Wilk test and homogeneity</span></span>
+<span><span class="co">#&gt; of variances with Levene's test centred on the median were checked</span></span>
+<span><span class="co">#&gt; (alpha = .05), and the test was chosen from these checks. For each</span></span>
+<span><span class="co">#&gt; variable, normality with the Shapiro-Wilk test, homogeneity of</span></span>
 <span><span class="co">#&gt; variances with Levene's test (median-centred) and expected cell counts</span></span>
 <span><span class="co">#&gt; were checked (alpha = .05), and the test was chosen from these checks.</span></span>
 <span><span class="co">#&gt; The difference between the levels of arm was tested with Pearson's</span></span>
 <span><span class="co">#&gt; chi-squared test with Yates' continuity correction for sex and smoker</span></span>
 <span><span class="co">#&gt; and the two-sample t-test for age, bmi and sbp_pre. Effect sizes were</span></span>
 <span><span class="co">#&gt; Hedges' g (bias-corrected standardized mean difference) and Cramer's V</span></span>
-<span><span class="co">#&gt; (bias-adjusted), with 95% confidence intervals. Normality of each group</span></span>
-<span><span class="co">#&gt; was checked with the Shapiro-Wilk test (not rejected). Homogeneity of</span></span>
-<span><span class="co">#&gt; variances was checked with Levene's test centred on the median (not</span></span>
-<span><span class="co">#&gt; rejected). Assumptions were judged at alpha = .05. Therefore, the</span></span>
-<span><span class="co">#&gt; response sbp_post was compared across the levels of arm with the</span></span>
-<span><span class="co">#&gt; two-sample t-test. The effect size was Hedges' g (bias-corrected</span></span>
-<span><span class="co">#&gt; standardized mean difference), with its 95% confidence interval.</span></span>
-<span><span class="co">#&gt; Normality of each group was checked with the Shapiro-Wilk test</span></span>
-<span><span class="co">#&gt; (rejected in at least one group). Therefore, the response steps was</span></span>
+<span><span class="co">#&gt; (bias-adjusted), with 95% confidence intervals. The response sbp_post</span></span>
+<span><span class="co">#&gt; was compared across the levels of arm with the two-sample t-test. The</span></span>
+<span><span class="co">#&gt; effect size was Hedges' g (bias-corrected standardized mean</span></span>
+<span><span class="co">#&gt; difference), with its 95% confidence interval. The response steps was</span></span>
 <span><span class="co">#&gt; compared across the levels of activity with the Kruskal-Wallis rank sum</span></span>
-<span><span class="co">#&gt; test. The effect size was rank epsilon squared, with its 95% confidence</span></span>
-<span><span class="co">#&gt; interval. Analyses were run in R (version 4.6.2) with the writR package</span></span>
-<span><span class="co">#&gt; (version 2.0.0).</span></span>
+<span><span class="co">#&gt; test, because normality was rejected in at least one group. The effect</span></span>
+<span><span class="co">#&gt; size was rank epsilon squared, with its 95% confidence interval.</span></span>
+<span><span class="co">#&gt; Analyses were run in R (version 4.6.2) with the writR package (version</span></span>
+<span><span class="co">#&gt; 2.0.0).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; References</span></span>
 <span><span class="co">#&gt; - Ben-Shachar, M. S., Ludecke, D., &amp; Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815</span></span>
@@ -270,7 +284,7 @@ figure for each one that has a plot, and the references. The format
 follows the file name: <code>.docx</code> for Word, <code>.html</code>
 or <code>.md</code>. Names given to the analyses become the
 captions.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/write_report.html">write_report</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Baseline characteristics"</span> <span class="op">=</span> <span class="va">t1</span>,</span>
 <span>  <span class="st">"Systolic pressure after 12 weeks"</span> <span class="op">=</span> <span class="va">bp</span>,</span>
@@ -287,7 +301,7 @@ change to the data writes them all again.</p>
 </h2>
 <p>In a manuscript written in R Markdown or Quarto, the same sentences
 go inline, with the symbols in italics:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="in">`r results_text(bp, markdown = TRUE)`</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="in">`r results_text(bp, markdown = TRUE)`</span></span></code></pre></div>
 <p>See <a href="reporting.html">Reporting in R Markdown and Quarto</a>
 for inline statistics and <a href="tables.html">Tables for papers</a>
 for more on tables.</p>

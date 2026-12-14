@@ -313,6 +313,34 @@ Markdown document</td>
 </table>
 </div>
 <div class="section level2">
+<h2 id="prepare-the-data">Prepare the data<a class="anchor" aria-label="anchor" href="#prepare-the-data"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Question</th>
+<th>Function</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>My repeated measures are one column per time</td>
+<td><code><a href="../reference/to_long.html">to_long()</a></code></td>
+</tr>
+<tr class="even">
+<td>My data came from SPSS, Stata or SAS with variable labels</td>
+<td><code><a href="../reference/var_labels.html">var_labels()</a></code></td>
+</tr>
+<tr class="odd">
+<td>Which rows does a test keep, after missing values?</td>
+<td><code><a href="../reference/clean_data.html">clean_data()</a></code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
 <h2 id="practise-and-teach">Practise and teach<a class="anchor" aria-label="anchor" href="#practise-and-teach"></a>
 </h2>
 <table class="table">
@@ -346,7 +374,7 @@ Markdown document</td>
 <span><span class="co">#&gt;   t(118) = 2.70, p = .008, g = 0.49, 95% CI [0.13, 0.85] </span></span>
 <span><span class="co">#&gt;   Test chosen from the assumption checks: see summary() or methods_text().</span></span>
 <span><span class="fu"><a href="../reference/table_one.html">table_one</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="st">"arm"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sbp_pre"</span>, <span class="st">"sbp_post"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;  Variable control              exercise             Test             </span></span>
+<span><span class="co">#&gt;  Variable control (n = 60)     exercise (n = 60)    Test             </span></span>
 <span><span class="co">#&gt;  age      M = 57.2, SD = 9.9   M = 59.4, SD = 8.1   Two-sample t-test</span></span>
 <span><span class="co">#&gt;  sbp_pre  M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 Two-sample t-test</span></span>
 <span><span class="co">#&gt;  sbp_post M = 148.6, SD = 17.0 M = 141.0, SD = 13.6 Two-sample t-test</span></span>

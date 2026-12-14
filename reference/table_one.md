@@ -17,6 +17,7 @@ table_one(
   type = "auto",
   digits = 1,
   p.adjust.method = "none",
+  overall = FALSE,
   markdown = FALSE,
   ...
 )
@@ -54,6 +55,10 @@ table_one(
   across the variables. Default `"none"`, as usual for a descriptive
   table; use `"holm"` when the variables answer one question together.
 
+- overall:
+
+  `TRUE` adds a column with the whole sample.
+
 - markdown:
 
   `TRUE` writes the test labels for R Markdown or Quarto.
@@ -80,7 +85,7 @@ processor. The tests are in `attr(, "tests")`.
 ``` r
 t1 <- table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "activity", "sbp_pre"))
 t1
-#>  Variable Level    control              exercise            
+#>  Variable Level    control (n = 60)     exercise (n = 60)   
 #>  age               M = 57.2, SD = 9.9   M = 59.4, SD = 8.1  
 #>  sex      female   39 (65.0%)           31 (51.7%)          
 #>           male     21 (35.0%)           29 (48.3%)          
@@ -130,7 +135,7 @@ if (requireNamespace("knitr", quietly = TRUE))
   knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
 #> 
 #> 
-#> |Variable |Level  |control            |exercise           |Test                                 |Statistic                     |p    |Effect size           |
+#> |Variable |Level  |control (n = 60)   |exercise (n = 60)  |Test                                 |Statistic                     |p    |Effect size           |
 #> |:--------|:------|:------------------|:------------------|:------------------------------------|:-----------------------------|:----|:---------------------|
 #> |age      |       |M = 57.2, SD = 9.9 |M = 59.4, SD = 8.1 |Two-sample t-test                    |$t_{~Student}$(118) = -1.37   |.173 |$g_{~Hedges}$ = -0.25 |
 #> |sex      |female |39 (65.0%)         |31 (51.7%)         |Chi-squared test (Yates' correction) |$\chi^2_{~Pearson}$(1) = 1.68 |.195 |$V_{~Cramer}$ = .10   |

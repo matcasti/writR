@@ -48,6 +48,27 @@ text and described in a methods paragraph.
   analyses in one Word, HTML or Markdown document. Variable names can be
   replaced by labels, given in the call or once with
   `options(writR.labels = ...)`.
+- [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  shows the *n* of each group in its column headers and, with
+  `overall = TRUE`, adds a column for the whole sample.
+- Labels (from `labels` or `options(writR.labels = ...)`) are used in
+  sentences, methods,
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
+  [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md),
+  the captions of
+  [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
+  and the axes of every figure.
+  [`var_labels()`](https://matcasti.github.io/writR/reference/var_labels.md)
+  collects the variable labels of data imported with haven and adds your
+  own.
+- [`to_long()`](https://matcasti.github.io/writR/reference/to_long.md)
+  turns repeated measures stored one column per time into one row per
+  time, ready for the paired tests.
+- Paired results are written as a change (“increased from pre to post”),
+  and McNemar’s test says which proportion changed and from what to
+  what.
+- A methods paragraph for several automatic tests states the assumption
+  checks once, and says why a rank-based test was chosen when it was.
 - [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
   [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md),
   [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md)

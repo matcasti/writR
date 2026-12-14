@@ -77,12 +77,26 @@ shows what is kept.
 
 ### My paired data are in wide format.
 
-writR works with long data: one row per measure. Use
-[`stats::reshape()`](https://rdrr.io/r/stats/reshape.html) or
-[`tidyr::pivot_longer()`](https://tidyr.tidyverse.org/reference/pivot_longer.html)
-first, and give the subject column as `rowid`.
+writR works with long data: one row per measure.
+[`to_long()`](https://matcasti.github.io/writR/reference/to_long.md)
+turns one column per occasion into one row per occasion, and the subject
+column goes to `rowid`:
+
+``` r
+
+set.seed(1)
+wide <- data.frame(subject = 1:20, pre = round(rnorm(20, 140, 12)),
+                   post = round(rnorm(20, 134, 12)))
+long <- to_long(wide, c(pre, post), id = subject, values_to = "sbp")
+two_sample(long, time, sbp, paired = TRUE, rowid = subject)
+#> <writR> Paired t-test 
+#>   sbp by time, n = 20 subjects
+#>   t(19) = 2.25, p = .036, g = 0.48, 95% CI [0.03, 0.93] 
+#>   Test chosen from the assumption checks: see summary() or methods_text().
+```
+
 [`clean_data()`](https://matcasti.github.io/writR/reference/clean_data.md)
-with `wide = TRUE` returns the wide version when you need it:
+with `wide = TRUE` goes the other way:
 
 ``` r
 

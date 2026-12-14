@@ -177,7 +177,7 @@ outcome and categorical variables.
 ``` r
 
 table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "sbp_pre"))
-#>  Variable Level  control              exercise            
+#>  Variable Level  control (n = 60)     exercise (n = 60)   
 #>  age             M = 57.2, SD = 9.9   M = 59.4, SD = 8.1  
 #>  sex      female 39 (65.0%)           31 (51.7%)          
 #>           male   21 (35.0%)           29 (48.3%)          

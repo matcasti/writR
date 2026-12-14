@@ -62,6 +62,14 @@ and
 | The figure of a result | [`plot()`](https://rdrr.io/r/graphics/plot.default.html) |
 | The package theme and colours, for your own figures | [`theme_writr()`](https://matcasti.github.io/writR/reference/theme_writr.md), [`writr_colors()`](https://matcasti.github.io/writR/reference/theme_writr.md) |
 
+## Prepare the data
+
+| Question | Function |
+|----|----|
+| My repeated measures are one column per time | [`to_long()`](https://matcasti.github.io/writR/reference/to_long.md) |
+| My data came from SPSS, Stata or SAS with variable labels | [`var_labels()`](https://matcasti.github.io/writR/reference/var_labels.md) |
+| Which rows does a test keep, after missing values? | [`clean_data()`](https://matcasti.github.io/writR/reference/clean_data.md) |
+
 ## Practise and teach
 
 | Question | Function |
@@ -80,7 +88,7 @@ two_sample(clinic, arm, sbp_post)
 #>   t(118) = 2.70, p = .008, g = 0.49, 95% CI [0.13, 0.85] 
 #>   Test chosen from the assumption checks: see summary() or methods_text().
 table_one(clinic, "arm", c("age", "sbp_pre", "sbp_post"))
-#>  Variable control              exercise             Test             
+#>  Variable control (n = 60)     exercise (n = 60)    Test             
 #>  age      M = 57.2, SD = 9.9   M = 59.4, SD = 8.1   Two-sample t-test
 #>  sbp_pre  M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 Two-sample t-test
 #>  sbp_post M = 148.6, SD = 17.0 M = 141.0, SD = 13.6 Two-sample t-test
