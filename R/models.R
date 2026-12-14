@@ -8,21 +8,55 @@ print.writR_reg <- function(x, ...) {
   f <- info$fit
   cat(sprintf("<writR> %s of %s\n", .reg_title(x), x$y[1L]))
   rm <- .removed_text(info$removed)
-  cat(sprintf("  n = %s%s\n", f$n, if (is.null(rm)) "" else sprintf(" (%s)", rm)))
+  grp <- if (info$kind == "lmm")
+    sprintf(" in %s", .and(sprintf("%s groups of %s", format(info$groups, big.mark = ","),
+                                   names(info$groups)))) else ""
+  cat(sprintf("  n = %s%s%s\n", f$n, grp, if (is.null(rm)) "" else sprintf(" (%s)", rm)))
   cat("  Model:", .fit_text(x, markdown = FALSE), "\n")
   tb <- data.table::data.table(term = x$x, b = .fmt_coef(x$estimate, 2),
                                CI = sprintf("[%s, %s]", .fmt_coef(x$conf.low, 2, x$estimate),
                                             .fmt_coef(x$conf.high, 2, x$estimate)),
                                SE = .fmt_coef(x$std.error, 2),
                                t = .fmt(x$statistic, 2), p = style_p(x$p.value, relation = FALSE))
+  if (info$kind == "lmm") tb[, "df" := .fmt_df(x$df)]
+  if (info$kind == "lmm") data.table::setcolorder(tb, c("term", "b", "CI", "SE", "df", "t", "p"))
   if (!is.null(x$beta) && any(!is.na(x$beta)))
     tb[, beta := ifelse(is.na(x$beta), "", .fmt(x$beta, 2))]
   if (info$kind == "nls") data.table::setnames(tb, "b", "estimate")
   data.table::setnames(tb, "CI", sprintf("%s%% CI", format(100 * x$conf.level[1L])))
   if ("beta" %in% names(tb)) data.table::setnames(tb, "beta", .sym("\u03b2", "beta"))
   print(tb, row.names = FALSE)
+  if (info$kind == "lmm") .print_lmm_parts(info)
   .print_check_line(attr(x, "assumptions"), info)
   invisible(x)
+}
+
+#' The random effects of a mixed model and the F tests of terms with more
+#' than one coefficient.
+#' @noRd
+.print_lmm_parts <- function(info) {
+  rd <- info$random
+  cat("  Random effects (SD):",
+      paste(sprintf("%s%s %s", ifelse(rd$group == "Residual", "", paste0(rd$group, ": ")),
+                    .re_name(rd$term), .fmt_coef(rd$sd, 2)), collapse = "; "), "\n")
+  cr <- info$correlations
+  if (!is.null(cr) && nrow(cr))
+    cat("  Correlation of random effects:",
+        paste(sprintf("%s: %s with %s %s", cr$group, .re_name(cr$term1), .re_name(cr$term2),
+                      .drop_zero(.fmt(cr$r, 2))), collapse = "; "), "\n")
+  av <- info$anova
+  if (!is.null(av) && any(av$df > 1))
+    cat("  Terms:", paste(sprintf("%s F(%s, %s) = %s, p %s", av$term, .fmt_df(av$df),
+                                  .fmt_df(av$df.error), .fmt(av$statistic, 2),
+                                  style_p(av$p.value)), collapse = "; "), "\n")
+  invisible()
+}
+
+#' "intercept", "slope of Days", "residual" for the terms of the random part.
+#' @noRd
+.re_name <- function(term) {
+  ifelse(term == "(Intercept)", "intercept",
+         ifelse(term == "Residual", "residual", sprintf("slope of %s", term)))
 }
 
 #' One line on the checks, under the table.
@@ -44,6 +78,7 @@ print.writR_reg <- function(x, ...) {
   info <- attr(x, "info")
   if (info$kind == "nls")
     return(sprintf("Nonlinear regression (%s)", sub("^an? ", "", .curve_name(info))))
+  if (info$kind == "lmm") return("Linear mixed model")
   if (info$degree > 1L) return("Polynomial regression")
   if (length(info$predictors) > 1L) "Multiple linear regression" else "Linear regression"
 }
@@ -60,6 +95,10 @@ print.writR_reg <- function(x, ...) {
   test <- if (is.na(f$statistic)) "" else
     sprintf("%s(%s, %s) = %s, %s, ", fsym, .fmt_df(f$df), .fmt_df(f$df.error),
             .fmt(f$statistic, 2), .p_text(f$p.value, markdown))
+  if (attr(x, "info")$kind == "lmm")
+    return(sprintf("%smarginal %s = %s, conditional %s = %s, ICC = %s", test, r2,
+                   .drop_zero(.fmt(f$r2, 2)), r2, .drop_zero(.fmt(f$r2c, 2)),
+                   .drop_zero(.fmt(f$icc, 2))))
   sprintf("%s%s = %s, adjusted %s = %s", test, r2, .drop_zero(.fmt(f$r2, 2)), r2,
           .drop_zero(.fmt(f$adj.r2, 2)))
 }
@@ -96,7 +135,8 @@ plot.writR_reg <- function(x, title = NULL, subtitle = NULL, ...) {
 .reg_curve <- function(x, n_grid = 200L) {
   info <- attr(x, "info")
   fit <- attr(x, "model")
-  d <- info$data %||% fit$model
+  lmm <- info$kind == "lmm"
+  d <- info$data %||% if (lmm) stats::model.frame(fit) else fit$model
   conf <- x$conf.level[1L]
   if (info$kind == "nls") {
     xv <- info$xvar
@@ -137,16 +177,43 @@ plot.writR_reg <- function(x, title = NULL, subtitle = NULL, ...) {
   nd <- data.frame(g$.x)
   names(nd) <- num
   if (length(fac)) nd[[fac]] <- g$.group
-  X0 <- stats::model.matrix(stats::delete.response(stats::terms(fit)), nd, xlev = fit$xlevels)
-  est <- drop(X0 %*% stats::coef(fit))
-  se <- sqrt(rowSums((X0 %*% info$vcov) * X0))
-  q <- stats::qt(1 - (1 - conf) / 2, fit$df.residual)
   resp <- all.vars(info$formula[[2L]])
   if (length(resp) != 1L || !identical(deparse(info$formula[[2L]]), resp)) return(NULL)
-  list(grid = data.frame(g, fit = est, lo = est - q * se, hi = est + q * se),
-       x = num, y = resp, group = if (length(fac)) fac, data = d,
+  if (lmm) {
+    xlev <- lapply(fac, function(v) levels(factor(d[[v]])))
+    names(xlev) <- fac
+    X0 <- stats::model.matrix(stats::delete.response(stats::terms(fit)), nd, xlev = xlev)
+    # Each point of the line with its own degrees of freedom, as the
+    # coefficients.
+    ct <- .quiet(lmerTest::contest(fit, X0, joint = FALSE, ddf = info$ddf, confint = TRUE,
+                                   level = conf))
+    grid <- data.frame(g, fit = ct[["Estimate"]], lo = ct[["lower"]], hi = ct[["upper"]])
+  } else {
+    X0 <- stats::model.matrix(stats::delete.response(stats::terms(fit)), nd, xlev = fit$xlevels)
+    est <- drop(X0 %*% stats::coef(fit))
+    se <- sqrt(rowSums((X0 %*% info$vcov) * X0))
+    q <- stats::qt(1 - (1 - conf) / 2, fit$df.residual)
+    grid <- data.frame(g, fit = est, lo = est - q * se, hi = est + q * se)
+  }
+  list(grid = grid, x = num, y = resp, group = if (length(fac)) fac, data = d,
+       lines = if (lmm && !length(fac)) .group_lines(fit, d, num, names(info$groups)[1L]),
        xlab = .lab_name(num, NULL), ylab = .lab_name(resp, NULL))
 }
+
+#' Each group's fitted line (fixed plus random effects) for the plot of a
+#' mixed model, for at most 100 groups (a systematic sample above that).
+#' @noRd
+.group_lines <- function(fit, d, xv, g) {
+  if (is.null(d[[g]]) || length(stats::fitted(fit)) != nrow(d)) return(NULL)
+  out <- data.table::data.table(.x = d[[xv]], .fit = stats::fitted(fit), .g = d[[g]])
+  ids <- unique(out$.g)
+  if (length(ids) > 100L) ids <- ids[unique(round(seq(1, length(ids), length.out = 100L)))]
+  out <- out[.g %in% ids]
+  data.table::setorder(out, .g, .x)
+  out[]
+}
+
+.g <- .x <- NULL
 
 #' The data with the fitted curve and its band. With more than 5000 rows a
 #' systematic sample of 5000 points is drawn, and the caption says so.
@@ -162,9 +229,16 @@ plot.writR_reg <- function(x, title = NULL, subtitle = NULL, ...) {
                    format(n, big.mark = ","))
   }
   pct <- format(100 * x$conf.level[1L])
+  if (!is.null(cv$lines))
+    cap <- c("Thin lines: the fitted line of each group (fixed plus random effects).", cap)
   g <- cv$grid
   if (is.null(cv$group)) {
-    p <- ggplot2::ggplot() +
+    p <- ggplot2::ggplot()
+    if (!is.null(cv$lines))
+      p <- p + ggplot2::geom_line(data = cv$lines, ggplot2::aes(.data$.x, .data$.fit,
+                                                                group = .data$.g),
+                                  colour = col[["neutral"]], alpha = 0.45, linewidth = 0.35)
+    p <- p +
       ggplot2::geom_ribbon(data = g, ggplot2::aes(.data$.x, ymin = .data$lo, ymax = .data$hi),
                            fill = col[["light"]], alpha = 0.5) +
       ggplot2::geom_point(data = d, ggplot2::aes(.data[[cv$x]], .data[[cv$y]]),
@@ -186,11 +260,14 @@ plot.writR_reg <- function(x, title = NULL, subtitle = NULL, ...) {
       ggplot2::scale_colour_manual(values = .group_cols(k)) +
       ggplot2::scale_fill_manual(values = .group_cols(k), guide = "none")
   }
-  p + ggplot2::labs(title = sprintf("Fitted %s with %s%% confidence band",
+  p + ggplot2::labs(title = sprintf("Fitted %s%s with %s%% confidence band",
                                     if (attr(x, "info")$kind == "nls" ||
-                                        attr(x, "info")$degree > 1L) "curve" else "line", pct),
+                                        attr(x, "info")$degree > 1L) "curve" else "line",
+                                    if (attr(x, "info")$kind == "lmm") " of the fixed effects"
+                                    else "", pct),
                     x = cv$xlab, y = cv$ylab, colour = if (!is.null(cv$group))
-                      .lab_name(cv$group, NULL), caption = cap)
+                      .lab_name(cv$group, NULL),
+                    caption = if (length(cap)) paste(cap, collapse = "\n"))
 }
 
 #' Coefficients with their confidence intervals: standardized when every
@@ -245,12 +322,16 @@ results_text.writR_reg <- function(x, alpha = 0.05, labels = NULL, digits = 1,
                    .fmt_coef(x$conf.high, ref = x$estimate))
     return(.as_text(c(first, sprintf("%s was %s, %s.", what, val, inf))))
   }
-  first <- sprintf("The %s of %s on %s explained %s%% of its variance, %s.",
-                   tolower(.reg_title(x)), y, .and(.lab_name(info$predictors, labels)),
-                   .fmt(100 * f$r2, digits), .fit_text(x, markdown))
-  if (is.na(f$statistic))
-    first <- sprintf("The %s of %s on %s was fitted.", tolower(.reg_title(x)), y,
-                     .and(.lab_name(info$predictors, labels)))
+  if (info$kind == "lmm") {
+    first <- .lmm_first(x, info, y, labels, digits, markdown)
+  } else {
+    first <- sprintf("The %s of %s on %s explained %s%% of its variance, %s.",
+                     tolower(.reg_title(x)), y, .and(.lab_name(info$predictors, labels)),
+                     .fmt(100 * f$r2, digits), .fit_text(x, markdown))
+    if (is.na(f$statistic))
+      first <- sprintf("The %s of %s on %s was fitted.", tolower(.reg_title(x)), y,
+                       .and(.lab_name(info$predictors, labels)))
+  }
   tm <- info$terms
   multi <- length(info$predictors) > 1L
   adj <- if (multi) ", holding the other predictors constant" else ""
@@ -278,7 +359,85 @@ results_text.writR_reg <- function(x, alpha = 0.05, labels = NULL, digits = 1,
                    grp, tm$reference[i], adj, b[i], inf[i], btxt[i])
     } else sprintf("The coefficient of %s was %s, %s%s.", x$x[i], b[i], inf[i], btxt[i]))
   }
+  if (info$kind == "lmm")
+    out <- c(out, .lmm_term_text(info, y, labels, alpha, markdown), .lmm_random_text(info, labels))
   .as_text(c(first, out))
+}
+
+#' The opening sentences on a mixed model: what was fitted, then the variance
+#' explained with the test of the fixed effects.
+#' @noRd
+.lmm_first <- function(x, info, y, labels, digits, markdown) {
+  f <- info$fit
+  r2 <- if (markdown) "*R*^2^" else .sym("R\u00b2", "R2")
+  preds <- if (length(info$predictors)) sprintf(" on %s", .and(.lab_name(info$predictors, labels)))
+           else ""
+  s1 <- sprintf("A linear mixed model of %s%s, with %s, was fitted to %s observations in %s.",
+                y, preds, .random_desc(info, labels), format(f$n, big.mark = ","),
+                .and(sprintf("%s groups of %s", format(info$groups, big.mark = ","),
+                             .lab_name(names(info$groups), labels))))
+  test <- if (is.na(f$statistic)) "" else
+    sprintf(", %s(%s, %s) = %s, %s", if (markdown) "*F*" else "F", .fmt_df(f$df),
+            .fmt_df(f$df.error), .fmt(f$statistic, 2), .p_text(f$p.value, markdown))
+  s2 <- sprintf(paste("The fixed effects explained %s%% of the variance of %s (marginal %s = %s%s)",
+                      "and fixed and random effects together %s%% (conditional %s = %s); the",
+                      "intraclass correlation was %s."),
+                .fmt(100 * f$r2, digits), y, r2, .drop_zero(.fmt(f$r2, 2)), test,
+                .fmt(100 * f$r2c, digits), r2, .drop_zero(.fmt(f$r2c, 2)),
+                .drop_zero(.fmt(f$icc, 2)))
+  c(s1, s2)
+}
+
+#' "random intercepts for subject", "random intercepts and slopes of week for
+#' subject".
+#' @noRd
+.random_desc <- function(info, labels) {
+  rd <- info$random[info$random$group != "Residual"]
+  grp <- unique(rd$group)
+  parts <- vapply(grp, function(g) {
+    tm <- rd$term[rd$group == g]
+    what <- c(if ("(Intercept)" %in% tm) "intercepts",
+              if (any(tm != "(Intercept)"))
+                sprintf("slopes of %s", .and(.lab_name(tm[tm != "(Intercept)"], labels))))
+    sprintf("random %s for %s", paste(what, collapse = " and "),
+            .lab_name(sub("\\.[0-9]+$", "", g), labels))
+  }, "")
+  .and(parts)
+}
+
+#' F tests of the terms with more than one coefficient.
+#' @noRd
+.lmm_term_text <- function(info, y, labels, alpha, markdown) {
+  av <- info$anova
+  if (is.null(av)) return(character())
+  av <- av[av$df > 1]
+  if (!nrow(av)) return(character())
+  fsym <- if (markdown) "*F*" else "F"
+  sprintf("Overall, %s %s associated with %s, %s(%s, %s) = %s, %s.",
+          .lab_name(av$term, labels),
+          ifelse(av$p.value < alpha, "was significantly", "was not significantly"), y, fsym,
+          .fmt_df(av$df), .fmt_df(av$df.error), .fmt(av$statistic, 2),
+          vapply(av$p.value, .p_text, "", markdown = markdown))
+}
+
+#' The standard deviations of the random effects, in a sentence.
+#' @noRd
+.lmm_random_text <- function(info, labels) {
+  rd <- info$random
+  cr <- info$correlations
+  res <- rd$sd[rd$group == "Residual"]
+  grp <- unique(rd$group[rd$group != "Residual"])
+  parts <- vapply(grp, function(g) {
+    r <- rd[rd$group == g]
+    sds <- sprintf("%s for the %s", .fmt_coef(r$sd, 2), .re_name(r$term))
+    c1 <- cr[cr$group == g]
+    corr <- if (nrow(c1))
+      sprintf(" (correlation %s)", .and(.drop_zero(.fmt(c1$r, 2)))) else ""
+    sprintf("%s between groups of %s%s", .and(sds), .lab_name(sub("\\.[0-9]+$", "", g), labels),
+            corr)
+  }, "")
+  sprintf("The standard deviation was %s, and that of the residuals %s.", .and(parts),
+          .fmt_coef(res, 2))
 }
 
 #' "numeric" for a numeric predictor in no other term, "factor" for a factor
@@ -312,6 +471,7 @@ methods_text.writR_reg <- function(x, software = TRUE, ...) {
   .check_dots(..., .fn = "methods_text")
   .check_flag(software, "software")
   info <- attr(x, "info")
+  if (info$kind == "lmm") return(.lmm_methods(x, info, software))
   pct <- format(100 * x$conf.level[1L])
   if (info$kind == "nls") {
     curve <- sprintf("%s (%s)", .curve_name(info), info$curve)
@@ -404,3 +564,51 @@ methods_text.writR_reg <- function(x, software = TRUE, ...) {
 }
 
 full <- es <- ci <- stats <- p <- NULL
+
+#' methods_text() of a linear mixed model.
+#' @noRd
+.lmm_methods <- function(x, info, software) {
+  pct <- format(100 * x$conf.level[1L])
+  fixed <- if (!length(info$predictors)) "an intercept only"
+           else if (info$degree > 1L)
+             sprintf("a polynomial of degree %d of %s", info$degree, .and(info$predictors))
+           else if (.is_plain_model(info)) .and(info$predictors)
+           else sprintf("the terms of %s", deparse1(lme4::nobars(info$formula)))
+  est <- if (info$REML) "restricted maximum likelihood (REML)" else "maximum likelihood"
+  s <- sprintf(paste("The response %s was modelled with a linear mixed model with %s as fixed",
+                     "effects and %s, fitted by %s with the lme4 package."),
+               info$response, fixed, .random_desc(info, NULL), est)
+  if (any(info$terms$kind %in% c("factor", "mixed")))
+    s <- c(s, "Factors entered the model as indicator variables contrasting each level with the first.")
+  kr <- info$df.method == "kenward-roger"
+  s <- c(s, sprintf(paste("Coefficients were tested with t tests, and terms and the whole set of",
+                          "fixed effects with F tests (type III), with the %s approximation to the",
+                          "degrees of freedom%s, as implemented in lmerTest;",
+                          "coefficients are reported with %s%% confidence intervals."),
+                    if (kr) "Kenward-Roger" else "Satterthwaite",
+                    if (kr) " and its small-sample correction of the standard errors" else "",
+                    pct))
+  s <- c(s, paste("The variance explained was summarized by the marginal (fixed effects) and",
+                  "conditional (fixed and random effects) R-squared, and the clustering by the",
+                  "adjusted intraclass correlation."))
+  chk <- attr(x, "assumptions")$check
+  parts <- c("normality of the residuals and of the random effects with the Shapiro-Wilk test",
+             if ("variance" %in% chk)
+               "constant variance with the studentized Breusch-Pagan test on the fitted values",
+             if ("multicollinearity" %in% chk)
+               "multicollinearity with generalized variance inflation factors",
+             "boundary (singular) fits and convergence")
+  s <- c(s, sprintf("The model was checked for %s.", .and(parts)))
+  if (!is.null(x$beta) && any(!is.na(x$beta)))
+    s <- c(s, paste("Standardized coefficients were obtained by multiplying each coefficient by",
+                    "the standard deviation of its term and dividing by that of the response;",
+                    "for factors only the response was standardized."))
+  s <- c(s, .missing_sentence(info$removed))
+  keys <- c("bates2015", "kuznetsova2017",
+            if (kr) c("kenward1997", "halekoh2014") else "satterthwaite1946",
+            "nakagawa2013", if (any(info$random$term[info$random$group != "Residual"] !=
+                                      "(Intercept)")) "johnson2014", "nakagawa2017", "shapiro",
+            if ("variance" %in% chk) c("breusch1979", "koenker1981"),
+            if ("multicollinearity" %in% chk) "fox1992")
+  .finish_methods(s, keys, software)
+}

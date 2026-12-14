@@ -1,6 +1,6 @@
 ---
 title: "Visual tour"
-description: "Every kind of writR result as a figure: groups, repeated measures, factorial designs, tables, correlations, equivalence and descriptives, in the package theme."
+description: "Every kind of writR result as a figure: groups, repeated measures, factorial designs, tables, correlations, regression and mixed models, equivalence and descriptives, in the package theme."
 ---
 
 ```{r, include = FALSE}
@@ -69,6 +69,33 @@ plot(contingency(clinic, activity, arm))
 ```{r, fig.height = 4.5}
 plot(corr_test(clinic, sbp_pre, sbp_post))
 plot(corr_matrix(clinic, c("age", "bmi", "sbp_pre", "sbp_post", "steps")))
+```
+
+## Regression and models
+
+A line, or lines by group, with its confidence band; the coefficients when
+there is no single line to draw:
+
+```{r}
+plot(linear_reg(clinic, c(sbp_pre, arm), sbp_post))
+plot(linear_reg(clinic, c(sbp_pre, age, activity), sbp_post))
+```
+
+A mixed model: the line of the fixed effects with the fitted line of each
+subject:
+
+```{r}
+plot(mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject, random = "slope"))
+```
+
+A nonlinear curve, and several models of the same data:
+
+```{r}
+treated <- Puromycin[Puromycin$state == "treated", ]
+plot(nonlinear_reg(treated, conc, rate, model = "michaelis-menten"))
+plot(compare_models(line = linear_reg(mtcars, hp, mpg),
+                    quadratic = linear_reg(mtcars, hp, mpg, degree = 2),
+                    exponential = nonlinear_reg(mtcars, hp, mpg, model = "exponential")))
 ```
 
 ## Equivalence

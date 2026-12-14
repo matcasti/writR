@@ -39,6 +39,9 @@ Imports:
     ggplot2 (>= 3.4.0),
     grDevices,
     lifecycle,
+    lme4,
+    lmerTest,
+    pbkrtest,
     stats,
     utils,
     WRS2
@@ -52,7 +55,7 @@ Suggests:
     sandwich,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Config/Needs/website: pkgdown, magick, rsvg
+Config/Needs/website: pkgdown, magick, rsvg, performance
 Encoding: UTF-8
 Language: en-GB
 LazyData: true

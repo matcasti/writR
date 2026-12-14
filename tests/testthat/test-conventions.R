@@ -116,6 +116,12 @@ contract <- function() {
     linear = list(linear_reg(clinic, c(sbp_pre, age, arm), sbp_post)),
     nonlinear = list(nonlinear_reg(Puromycin[Puromycin$state == "treated", ], conc, rate,
                                    model = "michaelis-menten")),
+    mixed = list(mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject,
+                           random = "slope")),
+    mixed_factors = list(mixed_reg(stroop, c(time, gender), score, group = subject)),
+    mixed_models = list(compare_models(
+      mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject),
+      mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject, random = "slope"))),
     models = list(compare_models(linear_reg(mtcars, hp, mpg),
                                  linear_reg(mtcars, hp, mpg, degree = 2))),
     corr_matrix = list(corr_matrix(mtcars, c("mpg", "wt", "hp"))),

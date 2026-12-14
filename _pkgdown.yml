@@ -35,7 +35,7 @@ navbar:
         href: articles/categorical.html
       - text: -------
       - text: "Regression and models"
-      - text: Linear and nonlinear regression
+      - text: Linear, mixed and nonlinear regression
         href: articles/regression.html
       - text: -------
       - text: "Reporting"
@@ -126,9 +126,10 @@ reference:
       - corr_matrix
       - contingency
   - title: "Regression and model-based inference"
-    desc: "Linear models (simple, multiple, polynomial or any formula) and nonlinear curves, with their checks, standardized and robust estimates, and the comparison of competing models."
+    desc: "Linear models (simple, multiple, polynomial or any formula), mixed models with random effects for grouped and repeated data, and nonlinear curves, with their checks, standardized and robust estimates, and the comparison of competing models."
     contents:
       - linear_reg
+      - mixed_reg
       - nonlinear_reg
       - compare_models
   - title: "Describe and tabulate"

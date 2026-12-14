@@ -84,6 +84,7 @@ statistics: Measures of effect size for some common research designs.
 \emph{Psychological Methods}, 8(4), 434-447. \doi{10.1037/1082-989X.8.4.434}
 }
 \seealso{
-\code{\link[=k_sample]{k_sample()}} and \code{\link[=rm_anova]{rm_anova()}} for one factor,
+\code{\link[=k_sample]{k_sample()}} and \code{\link[=rm_anova]{rm_anova()}} for one factor, \code{\link[=mixed_reg]{mixed_reg()}} for
+unbalanced repeated measures, numeric predictors or missing visits,
 \code{\link[=pairwise_test]{pairwise_test()}} for post-hoc comparisons within a factor.
 }

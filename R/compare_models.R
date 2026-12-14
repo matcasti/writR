@@ -1,9 +1,10 @@
 #' Compare regression models
 #'
 #' Compares two or more models of the same response, fitted to the same rows
-#' with [linear_reg()] or [nonlinear_reg()], by their information criteria
-#' and, for nested linear models, by an F test of the terms that the larger
-#' model adds.
+#' with [linear_reg()], [mixed_reg()] or [nonlinear_reg()], by their
+#' information criteria and, for nested models, by a test of what the larger
+#' model adds: an F test for linear models and a likelihood-ratio test for
+#' mixed models.
 #'
 #' **Information criteria.** For each model the table gives the AIC (Akaike,
 #' 1974) and BIC (Schwarz, 1978), each model's distance from the best
@@ -18,14 +19,25 @@
 #' improve the fit. List the models from the simplest to the most complex to
 #' test each step.
 #'
-#' @param ... Two or more results of [linear_reg()] or [nonlinear_reg()],
+#' **Mixed models.** Mixed models fitted by REML are refitted by maximum
+#' likelihood, so that all criteria compare likelihoods of the same kind (a
+#' REML likelihood depends on the fixed effects and cannot compare models
+#' that differ in them; Pinheiro & Bates, 2000). When a mixed model contains
+#' every fixed term and every random effect of the model before it, a
+#' likelihood-ratio test (Wilks, 1938) compares them. A test that adds random
+#' effects is conservative, because it tests a variance at zero, the boundary
+#' of its range; the methods text says so. The R squared column holds the
+#' marginal R squared of mixed models.
+#'
+#' @param ... Two or more results of [linear_reg()], [mixed_reg()] or
+#'   [nonlinear_reg()],
 #'   named to label them (`line = fit1, curve = fit2`).
 #'
 #' @returns A `writR_models` table (a `data.table`) with one row per model
 #'   and the columns of a [writR result][writR-result]: `x` names the model,
 #'   `estimate` is its Akaike weight, and `statistic`, `df`, `df.error` and
-#'   `p.value` hold the F test against the model before it, when the two are
-#'   nested linear models. `model` describes the model, and `n_par`, `r2`,
+#'   `p.value` hold the F test or likelihood-ratio test against the model
+#'   before it, when the two are nested linear or mixed models. `model` describes the model, and `n_par`, `r2`,
 #'   `adj.r2`, `aic`, `bic`, `delta_aic`, `delta_bic` and `weight` are added.
 #'
 #' @references
@@ -36,10 +48,17 @@
 #' Burnham, K. P., & Anderson, D. R. (2002). *Model selection and multimodel
 #' inference* (2nd ed.). Springer. \doi{10.1007/b97636}
 #'
+#' Pinheiro, J. C., & Bates, D. M. (2000). *Mixed-effects models in S and
+#' S-PLUS*. Springer. \doi{10.1007/b98882}
+#'
 #' Schwarz, G. (1978). Estimating the dimension of a model. *The Annals of
 #' Statistics*, 6(2), 461-464. \doi{10.1214/aos/1176344136}
 #'
-#' @seealso [linear_reg()], [nonlinear_reg()].
+#' Wilks, S. S. (1938). The large-sample distribution of the likelihood
+#' ratio for testing composite hypotheses. *The Annals of Mathematical
+#' Statistics*, 9(1), 60-62. \doi{10.1214/aoms/1177732360}
+#'
+#' @seealso [linear_reg()], [mixed_reg()], [nonlinear_reg()].
 #'
 #' @examples
 #' # Is a curve better than a line?
@@ -54,7 +73,8 @@ compare_models <- function(...) {
   fits <- list(...)
   if (length(fits) < 2L) stop("Give two or more models to compare.", call. = FALSE)
   if (!all(vapply(fits, inherits, NA, "writR_reg")))
-    stop("Every model must be a result of linear_reg() or nonlinear_reg().", call. = FALSE)
+    stop("Every model must be a result of linear_reg(), nonlinear_reg() or mixed_reg().",
+         call. = FALSE)
   lab <- names(fits) %||% character(length(fits))
   lab[!nzchar(lab)] <- sprintf("Model %d", which(!nzchar(lab)))
   if (anyDuplicated(lab)) stop("Give each model a different name.", call. = FALSE)
@@ -69,7 +89,9 @@ compare_models <- function(...) {
     stop(paste("The models must be fitted to the same response and the same rows; check that",
                "they use the same data and that no model left out other rows with missing values."),
          call. = FALSE)
-  fit <- lapply(info, `[[`, "fit")
+  # Mixed models fitted by REML are refitted by maximum likelihood, so that
+  # every criterion compares likelihoods of the same kind.
+  fit <- lapply(fits, .ml_fit)
   aic <- vapply(fit, `[[`, 0, "aic")
   bic <- vapply(fit, `[[`, 0, "bic")
   d_aic <- aic - min(aic)
@@ -77,21 +99,24 @@ compare_models <- function(...) {
   n <- length(yobs[[1L]])
   ftest <- lapply(seq_along(fits), function(i) {
     if (i == 1L) return(NULL)
-    .nested_f(fits[[i - 1L]], fits[[i]])
+    .nested_f(fits[[i - 1L]], fits[[i]]) %||% .nested_lrt(fits[[i - 1L]], fits[[i]],
+                                                          fit[[i - 1L]], fit[[i]])
   })
   get <- function(k) vapply(ftest, function(t) if (is.null(t)) NA_real_ else t[[k]], 0)
   res <- data.table::data.table(
     y = info[[1L]]$response, x = lab, statistic = get("statistic"), df = get("df"),
     df.error = get("df.error"), p.value = get("p.value"),
-    method = ifelse(is.na(get("statistic")), "Information criteria",
-                    "Extra sum-of-squares F test"),
+    method = vapply(ftest, function(t) if (is.null(t)) "Information criteria" else t$method, ""),
     alternative = NA_character_, estimate = w, conf.level = NA_real_, conf.low = NA_real_,
     conf.high = NA_real_, effectsize = "Akaike weight", n_obs = n,
     model = vapply(fits, .model_label, ""), n_par = vapply(fit, `[[`, 0, "n_par"),
     r2 = vapply(fit, `[[`, 0, "r2"), adj.r2 = vapply(fit, `[[`, 0, "adj.r2"), aic = aic,
     bic = bic, delta_aic = d_aic, delta_bic = bic - min(bic), weight = w)
   data.table::setattr(res, "fits", stats::setNames(fits, lab))
-  data.table::setattr(res, "info", list(kind = "models", response = info[[1L]]$response))
+  data.table::setattr(res, "info", list(
+    kind = "models", response = info[[1L]]$response,
+    refit = any(vapply(info, function(i) identical(i$kind, "lmm") && isTRUE(i$REML), NA)),
+    boundary = any(vapply(ftest, function(t) isTRUE(t$boundary), NA))))
   data.table::setattr(res, "class", c("writR_models", class(res)))
   res[]
 }
@@ -105,7 +130,66 @@ weight <- delta_aic <- NULL
   if (info$kind == "nls")
     return(if (info$model_name == "custom") info$curve
            else sub("^an? ", "", .curve_name(info)))
-  paste(f$x[f$x != "(Intercept)"], collapse = " + ")
+  fixed <- paste(f$x[f$x != "(Intercept)"], collapse = " + ")
+  if (info$kind != "lmm") return(fixed)
+  bars <- vapply(lme4::findbars(info$formula), function(b) sprintf("(%s)", deparse1(b)), "")
+  paste(c(if (nzchar(fixed)) fixed, bars), collapse = " + ")
+}
+
+#' Log-likelihood, AIC, BIC and number of parameters by maximum likelihood:
+#' as stored for linear and nonlinear models, refitted for mixed models
+#' fitted by REML.
+#' @noRd
+.ml_fit <- function(f) {
+  info <- attr(f, "info")
+  out <- info$fit
+  if (identical(info$kind, "lmm") && isTRUE(info$REML)) {
+    m <- .quiet(lme4::refitML(attr(f, "model")))
+    ll <- stats::logLik(m)
+    out$logLik <- as.numeric(ll)
+    out$aic <- stats::AIC(m)
+    out$bic <- stats::BIC(m)
+    out$n_par <- attr(ll, "df")
+  }
+  out
+}
+
+#' Likelihood-ratio test of two mixed models when one contains every fixed
+#' term and every random effect of the other; NULL otherwise. A test that
+#' adds random effects is marked, as its p value is conservative (the
+#' variance is tested at the boundary of its range).
+#' @noRd
+.nested_lrt <- function(a, b, fa, fb) {
+  if (attr(a, "info")$kind != "lmm" || attr(b, "info")$kind != "lmm") return(NULL)
+  sa <- .lmm_structure(attr(a, "model"))
+  sb <- .lmm_structure(attr(b, "model"))
+  within <- function(s, l) all(s$fixed %in% l$fixed) && all(s$random %in% l$random)
+  if (fa$n_par < fb$n_par && within(sa, sb)) {
+    small <- fa
+    big <- fb
+    rs <- sa$random
+    rb <- sb$random
+  } else if (fb$n_par < fa$n_par && within(sb, sa)) {
+    small <- fb
+    big <- fa
+    rs <- sb$random
+    rb <- sa$random
+  } else return(NULL)
+  df <- big$n_par - small$n_par
+  stat <- max(2 * (big$logLik - small$logLik), 0)
+  list(statistic = stat, df = df, df.error = NA_real_,
+       p.value = stats::pchisq(stat, df, lower.tail = FALSE), method = "Likelihood-ratio test",
+       boundary = !setequal(rs, rb))
+}
+
+#' Fixed terms and random effects ("group: term") of a mixed model.
+#' @noRd
+.lmm_structure <- function(m) {
+  cn <- lme4::getME(m, "cnms")
+  list(fixed = c(if (attr(stats::terms(m), "intercept") == 1L) "(Intercept)",
+                 attr(stats::terms(m), "term.labels")),
+       random = unlist(lapply(seq_along(cn), function(k)
+         sprintf("%s: %s", sub("\\.[0-9]+$", "", names(cn)[k]), cn[[k]]))))
 }
 
 #' Extra sum-of-squares F test of two linear models when one contains every
@@ -132,7 +216,8 @@ weight <- delta_aic <- NULL
   rb <- sum(stats::residuals(big)^2)
   stat <- ((rs - rb) / df1) / (rb / big$df.residual)
   list(statistic = stat, df = df1, df.error = big$df.residual,
-       p.value = stats::pf(stat, df1, big$df.residual, lower.tail = FALSE))
+       p.value = stats::pf(stat, df1, big$df.residual, lower.tail = FALSE),
+       method = "Extra sum-of-squares F test")
 }
 
 #' @export
@@ -161,7 +246,9 @@ print.writR_models <- function(x, ...) {
                     check.names = FALSE, stringsAsFactors = FALSE)
   names(out)[c(4L, 6L, 7L)] <- c(r2, paste0(delta, "AIC"), "Akaike weight")
   if (all(out$Test == "")) out$Test <- NULL
-  else names(out)[names(out) == "Test"] <- "F test (vs previous)"
+  else names(out)[names(out) == "Test"] <- if (all(x$method %in% c("Information criteria",
+                                                                    "Extra sum-of-squares F test")))
+    "F test (vs previous)" else "Test (vs previous)"
   out
 }
 
@@ -243,7 +330,21 @@ methods_text.writR_models <- function(x, software = TRUE, ...) {
   .check_flag(software, "software")
   s <- paste("Models were compared with the Akaike and Bayesian information criteria (AIC and",
              "BIC), and Akaike weights were computed as the relative support for each model.")
-  if (any(!is.na(x$statistic)))
+  info <- attr(x, "info")
+  keys <- c("akaike1974", "schwarz1978", "burnham2002")
+  if (isTRUE(info$refit))
+    s <- c(s, paste("Mixed models fitted by restricted maximum likelihood were refitted by",
+                    "maximum likelihood for the comparison."))
+  if (any(x$method == "Extra sum-of-squares F test"))
     s <- c(s, "Nested linear models were also compared with the extra sum-of-squares F test.")
-  .finish_methods(s, c("akaike1974", "schwarz1978", "burnham2002"), software)
+  if (any(x$method == "Likelihood-ratio test")) {
+    s <- c(s, "Nested mixed models were also compared with likelihood-ratio tests.")
+    keys <- c(keys, "wilks1938")
+    if (isTRUE(info$boundary)) {
+      s <- c(s, paste("Tests of added random effects are conservative, because the variance",
+                      "under the null hypothesis lies at the boundary of its range."))
+      keys <- c(keys, "pinheiro2000")
+    }
+  }
+  .finish_methods(s, keys, software)
 }

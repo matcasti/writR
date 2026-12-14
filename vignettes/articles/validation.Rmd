@@ -19,7 +19,8 @@ both values side by side. The references are the functions that the
 literature and the R community already rely on: **stats** (base R),
 **afex** and **emmeans** for ANOVA, **effectsize** for effect sizes and their
 intervals, **WRS2** for robust methods, **PMCMRplus** for rank-based post hoc
-tests, **sandwich**, **lmtest** and **car** for regression diagnostics.
+tests, **sandwich**, **lmtest** and **car** for regression diagnostics, and
+**lme4**, **lmerTest** and **pbkrtest** for mixed models.
 
 ```{r checks, include = FALSE}
 rows <- list()
@@ -312,6 +313,63 @@ av <- anova(lm(mpg ~ hp, mtcars), lm(mpg ~ hp + I(hp^2), mtcars))
 check("compare_models()", "Nested F", c("F", "p"),
       c(cm$statistic[2], cm$p.value[2]), c(av$F[2], av[["Pr(>F)"]][2]), "stats::anova()")
 
+## Mixed models
+sl <- mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject, random = "slope")
+lt <- lmerTest::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+cs <- coef(summary(lt))
+ci <- lmerTest::contest(lt, diag(2), joint = FALSE, confint = TRUE)
+check("mixed_reg()", "Random slopes, Satterthwaite",
+      paste(rep(c("b", "SE", "df", "t", "p", "CI low", "CI high"), each = 2), sl$x),
+      c(sl$estimate, sl$std.error, sl$df, sl$statistic, sl$p.value, sl$conf.low, sl$conf.high),
+      c(cs, ci$lower, ci$upper), "lmerTest::lmer(), contest()")
+fi <- attr(sl, "info")
+vc <- as.data.frame(lme4::VarCorr(lt))
+check("mixed_reg()", "Random slopes, model",
+      c("F", "denominator df", "AIC", "BIC", "SD intercept", "SD slope", "correlation",
+        "SD residual"),
+      c(fi$fit$statistic, fi$fit$df.error, fi$fit$aic, fi$fit$bic, fi$random$sd[1:2],
+        fi$correlations$r, fi$random$sd[3]),
+      c(anova(lt)[["F value"]], anova(lt)$DenDF, AIC(lt), BIC(lt), vc$sdcor[c(1, 2, 3, 4)]),
+      "lmerTest::anova(), lme4::VarCorr()")
+if (requireNamespace("performance", quietly = TRUE) &&
+    requireNamespace("reformulas", quietly = TRUE)) {
+  r2 <- performance::r2_nakagawa(lt)
+  check("mixed_reg()", "Variance explained", c("marginal R squared", "conditional R squared"),
+        c(fi$fit$r2, fi$fit$r2c), c(r2$R2_marginal, r2$R2_conditional),
+        "performance::r2_nakagawa()")
+}
+ri <- mixed_reg(stroop, formula = score ~ time * gender + (1 | subject))
+lr <- lmerTest::lmer(score ~ time * gender + (1 | subject), stroop)
+ar <- anova(lr, type = 3)
+check("mixed_reg()", "Random intercepts, terms",
+      paste(rep(c("F", "denominator df", "p"), each = 3), attr(ri, "info")$anova$term),
+      unlist(attr(ri, "info")$anova[, c("statistic", "df.error", "p.value")]),
+      c(ar[["F value"]], ar$DenDF, ar[["Pr(>F)"]]), "lmerTest::anova(type = 3)")
+vu <- as.numeric(lme4::VarCorr(lr)$subject)
+vf <- var(drop(model.matrix(lr) %*% lme4::fixef(lr)))
+s2 <- sigma(lr)^2
+check("mixed_reg()", "Random intercepts, variance explained",
+      c("marginal R squared", "conditional R squared", "ICC"),
+      unlist(attr(ri, "info")$fit[c("r2", "r2c", "icc")]),
+      c(vf / (vf + vu + s2), (vf + vu) / (vf + vu + s2), vu / (vu + s2)),
+      "definitions of Nakagawa et al. (2017)")
+kr <- mixed_reg(stroop, c(time, gender), score, group = subject, df.method = "kenward-roger")
+lk <- lme4::lmer(score ~ time + gender + (1 | subject), stroop)
+km <- pbkrtest::KRmodcomp(lk, lme4::lmer(score ~ time + (1 | subject), stroop))
+ak <- attr(kr, "info")$anova
+check("mixed_reg()", "Kenward-Roger",
+      c(paste("SE", kr$x), "F gender", "denominator df gender"),
+      c(kr$std.error, ak$statistic[2], ak$df.error[2]),
+      c(sqrt(diag(as.matrix(pbkrtest::vcovAdj(lk)))), km$test["Ftest", c("stat", "ddf")]),
+      "pbkrtest::vcovAdj(), KRmodcomp()")
+ia <- mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject)
+cl <- compare_models(intercepts = ia, slopes = sl)
+al <- suppressMessages(anova(lme4::lmer(Reaction ~ Days + (1 | Subject), lme4::sleepstudy), lt))
+check("compare_models()", "Likelihood-ratio test of mixed models",
+      c("AIC (ML) intercepts", "AIC (ML) slopes", "chi-squared", "p"),
+      c(cl$aic, cl$statistic[2], cl$p.value[2]),
+      c(al$AIC, al$Chisq[2], al[["Pr(>Chisq)"]][2]), "lme4::anova()")
+
 res <- do.call(rbind, rows)
 res$diff <- abs(res$writr - res$reference)
 # Agreement: equal to within 1e-8, relative to the size of the value (or
@@ -456,8 +514,18 @@ lmtest, variance inflation factors from car and Cook's distances.
 `nonlinear_reg()` is compared with `nls()` and `compare_models()` with
 `anova()`.
 
+`mixed_reg()` fits its models with lme4 and takes its tests from lmerTest and
+pbkrtest, so the comparison checks that each number reaches the right
+column: coefficients, Satterthwaite and Kenward-Roger degrees of freedom,
+confidence intervals, F tests of each term, standard deviations and
+correlations of the random effects, and the likelihood-ratio test of
+`compare_models()` after refitting by maximum likelihood. Its marginal and
+conditional R squared and ICC are computed by writR itself, from the
+variance components, and are compared with their definitions (and with
+performance where it is installed).
+
 ```{r, echo = FALSE}
-show(c("linear_reg()", "nonlinear_reg()", "compare_models()"))
+show(c("linear_reg()", "mixed_reg()", "nonlinear_reg()", "compare_models()"))
 ```
 
 The test suite repeats the HC3 and Cook's distance comparisons on a million
@@ -472,6 +540,11 @@ changes. The suite also checks what this page cannot show in a table:
 - Bootstrap intervals of robust effect sizes, with the same random seed as
   `WRS2::akp.effect()`.
 - One-sided alternatives, and paired data given in any row order.
+- Mixed models: the published R squared values for the sleep-deprivation
+  data (marginal .279, conditional .799, ICC .722), the F tests of a
+  balanced mixed design against the repeated-measures ANOVA of afex, nested
+  and crossed groups, missing visits, singular fits and a model with
+  200,000 rows.
 - The text of `results_text()`, `methods_text()` and `lablr()`, and the
   tables of `report_table()`, so that each number is printed where it
   belongs.

@@ -7,22 +7,24 @@
 compare_models(...)
 }
 \arguments{
-\item{...}{Two or more results of \code{\link[=linear_reg]{linear_reg()}} or \code{\link[=nonlinear_reg]{nonlinear_reg()}},
+\item{...}{Two or more results of \code{\link[=linear_reg]{linear_reg()}}, \code{\link[=mixed_reg]{mixed_reg()}} or
+\code{\link[=nonlinear_reg]{nonlinear_reg()}},
 named to label them (\verb{line = fit1, curve = fit2}).}
 }
 \value{
 A \code{writR_models} table (a \code{data.table}) with one row per model
 and the columns of a \link[=writR-result]{writR result}: \code{x} names the model,
 \code{estimate} is its Akaike weight, and \code{statistic}, \code{df}, \code{df.error} and
-\code{p.value} hold the F test against the model before it, when the two are
-nested linear models. \code{model} describes the model, and \code{n_par}, \code{r2},
+\code{p.value} hold the F test or likelihood-ratio test against the model
+before it, when the two are nested linear or mixed models. \code{model} describes the model, and \code{n_par}, \code{r2},
 \code{adj.r2}, \code{aic}, \code{bic}, \code{delta_aic}, \code{delta_bic} and \code{weight} are added.
 }
 \description{
 Compares two or more models of the same response, fitted to the same rows
-with \code{\link[=linear_reg]{linear_reg()}} or \code{\link[=nonlinear_reg]{nonlinear_reg()}}, by their information criteria
-and, for nested linear models, by an F test of the terms that the larger
-model adds.
+with \code{\link[=linear_reg]{linear_reg()}}, \code{\link[=mixed_reg]{mixed_reg()}} or \code{\link[=nonlinear_reg]{nonlinear_reg()}}, by their
+information criteria and, for nested models, by a test of what the larger
+model adds: an F test for linear models and a likelihood-ratio test for
+mixed models.
 }
 \details{
 \strong{Information criteria.} For each model the table gives the AIC (Akaike,
@@ -37,6 +39,16 @@ a straight line, a polynomial and a saturation curve can be compared.
 before it, the extra sum-of-squares F test asks whether the added terms
 improve the fit. List the models from the simplest to the most complex to
 test each step.
+
+\strong{Mixed models.} Mixed models fitted by REML are refitted by maximum
+likelihood, so that all criteria compare likelihoods of the same kind (a
+REML likelihood depends on the fixed effects and cannot compare models
+that differ in them; Pinheiro & Bates, 2000). When a mixed model contains
+every fixed term and every random effect of the model before it, a
+likelihood-ratio test (Wilks, 1938) compares them. A test that adds random
+effects is conservative, because it tests a variance at zero, the boundary
+of its range; the methods text says so. The R squared column holds the
+marginal R squared of mixed models.
 }
 \examples{
 # Is a curve better than a line?
@@ -55,9 +67,16 @@ Akaike, H. (1974). A new look at the statistical model identification.
 Burnham, K. P., & Anderson, D. R. (2002). \emph{Model selection and multimodel
 inference} (2nd ed.). Springer. \doi{10.1007/b97636}
 
+Pinheiro, J. C., & Bates, D. M. (2000). \emph{Mixed-effects models in S and
+S-PLUS}. Springer. \doi{10.1007/b98882}
+
 Schwarz, G. (1978). Estimating the dimension of a model. \emph{The Annals of
 Statistics}, 6(2), 461-464. \doi{10.1214/aos/1176344136}
+
+Wilks, S. S. (1938). The large-sample distribution of the likelihood
+ratio for testing composite hypotheses. \emph{The Annals of Mathematical
+Statistics}, 9(1), 60-62. \doi{10.1214/aoms/1177732360}
 }
 \seealso{
-\code{\link[=linear_reg]{linear_reg()}}, \code{\link[=nonlinear_reg]{nonlinear_reg()}}.
+\code{\link[=linear_reg]{linear_reg()}}, \code{\link[=mixed_reg]{mixed_reg()}}, \code{\link[=nonlinear_reg]{nonlinear_reg()}}.
 }

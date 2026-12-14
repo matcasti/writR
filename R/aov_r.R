@@ -42,7 +42,8 @@
 #' statistics: Measures of effect size for some common research designs.
 #' *Psychological Methods*, 8(4), 434-447. \doi{10.1037/1082-989X.8.4.434}
 #'
-#' @seealso [k_sample()] and [rm_anova()] for one factor,
+#' @seealso [k_sample()] and [rm_anova()] for one factor, [mixed_reg()] for
+#'   unbalanced repeated measures, numeric predictors or missing visits,
 #'   [pairwise_test()] for post-hoc comparisons within a factor.
 #'
 #' @examples

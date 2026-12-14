@@ -1,6 +1,6 @@
 ---
-title: "Linear and nonlinear regression"
-description: "Simple, multiple and polynomial regression and any model formula, nonlinear growth and saturation curves, and the comparison of competing models, each with its checks, text, methods and figure."
+title: "Linear, mixed and nonlinear regression"
+description: "Simple, multiple and polynomial regression and any model formula, mixed models with random effects for grouped and repeated data, nonlinear growth and saturation curves, and the comparison of competing models, each with its checks, text, methods and figure."
 ---
 
 ```{r, include = FALSE}
@@ -14,7 +14,7 @@ library(writR)
 
 Regression asks how a response changes with one or more predictors, and
 model-based inference asks which of several models describes the data best.
-writR has three functions for this, which follow the same contract as the
+writR has four functions for this, which follow the same contract as the
 tests: one row per coefficient, the checks kept with the result, and
 `results_text()`, `methods_text()`, `lablr()`, `report_table()` and `plot()`
 for the paper.
@@ -22,6 +22,7 @@ for the paper.
 | Question | Function |
 |---|---|
 | How does the response change with the predictors? Lines, several predictors, factors, polynomials, interactions, transformations | `linear_reg()` |
+| The same, when observations come in groups: repeated measures of each subject, patients within clinics | `mixed_reg()` |
 | Which curve does the response follow? Growth, saturation, decay | `nonlinear_reg()` |
 | Which of these models is better? | `compare_models()` |
 
@@ -140,6 +141,88 @@ inter
 plot(inter)
 ```
 
+## Mixed models: grouped and repeated data
+
+When the observations come in groups (several measures of each subject,
+patients treated in the same clinic), those of a group are more alike than
+those of different groups, and a regression that ignores it has standard
+errors that are too small. A linear mixed model adds random effects: each
+group gets its own intercept and, if needed, its own slope, drawn from a
+normal distribution whose standard deviation the model estimates. Unlike the
+repeated-measures ANOVA of `aov_r()`, it takes numeric predictors, groups of
+different sizes and subjects with missing visits.
+
+`mixed_reg()` takes the predictors in `x`, the response in `y` and the
+column of the groups in `group`. Here reaction time is measured on ten days
+of sleep deprivation in 18 subjects, and each subject has their own starting
+point and their own rate of change (`random = "slope"`):
+
+```{r}
+sleep <- lme4::sleepstudy
+slopes <- mixed_reg(sleep, x = Days, y = Reaction, group = Subject, random = "slope")
+slopes
+```
+
+The table reads like that of `linear_reg()`, with one difference: each
+coefficient has its own degrees of freedom, from the Satterthwaite
+approximation (or Kenward-Roger with `df.method = "kenward-roger"`, which
+also corrects the standard errors in small samples). Under it, the standard
+deviations of the random effects say how much subjects differ in their
+starting point and their slope, and the correlation between the two whether
+subjects who start slower also change faster. The model line gives the
+marginal R², the variance explained by the fixed effects, the conditional
+R², explained by fixed and random effects together, and the intraclass
+correlation (ICC), the share of the remaining variance that lies between
+subjects.
+
+```{r}
+results_text(slopes)
+plot(slopes)
+```
+
+The plot shows the line of the fixed effects, the average subject, with its
+confidence band, and the fitted line of each subject in grey.
+
+Is a random slope needed, or is a random intercept enough? `compare_models()`
+refits both models by maximum likelihood and compares them with a
+likelihood-ratio test; testing a variance at zero, the boundary of its
+range, makes the test conservative, and the methods text says so:
+
+```{r}
+intercepts <- mixed_reg(sleep, Days, Reaction, group = Subject)
+cmp_mixed <- compare_models(intercepts = intercepts, slopes = slopes)
+cmp_mixed
+methods_text(cmp_mixed)
+```
+
+Factors work as in `linear_reg()`, and terms with more than one coefficient
+get an F test of the whole term. In the Stroop data, each subject is measured
+before, during and after training:
+
+```{r}
+stroop_fit <- mixed_reg(stroop, x = c(time, gender), y = score, group = subject)
+stroop_fit
+methods_text(stroop_fit)
+```
+
+Anything else that lme4 fits goes in `formula`: nested groups
+(`(1 | school / class)`), crossed groups (`(1 | subject) + (1 | item)`, or
+`group = c(subject, item)`), uncorrelated random effects
+(`(1 + Days || Subject)`) and interactions:
+
+```{r}
+mixed_reg(stroop, formula = score ~ time * gender + (1 | subject))
+```
+
+The checks cover the residuals and the random effects of each group
+(Shapiro-Wilk), constant variance, multicollinearity, and two problems of
+mixed models: a boundary (singular) fit, where a variance is estimated as
+zero or a correlation as -1 or 1, a sign that the random part is more
+complex than the data support, and a lack of convergence. With fewer than 5
+groups, `mixed_reg()` warns that the variance between groups cannot be
+estimated well; entering the grouping column as a fixed factor in
+`linear_reg()` is then the better choice.
+
 ## Nonlinear regression
 
 Some relations follow a curve whose parameters have a meaning of their own:
@@ -219,28 +302,61 @@ and say so in the caption, while the curve and its band use every row.
 Nonlinear curves on many rows take their starting values from 5000 rows
 spread over the range of the predictor, then fit every row from there.
 
+Mixed models are fitted with the sparse matrices of lme4, so they also grow
+with the number of rows and groups rather than with their square. Above
+100,000 rows the numerical check of the gradient, which can take longer than
+the fit itself, is skipped and convergence is judged from the optimizer. A
+model with a million rows in 20,000 groups takes about 20 seconds:
+
+```{r, eval = FALSE}
+n <- 1e6
+long <- data.frame(id = rep(1:20000, each = 50), time = rep(0:49, 20000))
+long$y <- 10 + 0.3 * long$time + rnorm(20000)[long$id] + rnorm(n)
+mixed_reg(long, time, y, group = id)
+```
+
 For complex linear models, `formula` takes interactions of any order,
 splines (`splines::ns(age, 3)`) and transformations, and rank-deficient
 designs stop with the names of the terms that cannot be estimated.
 
 ## In the report
 
-The three results go into `report_table()` and `write_report()` like any
+The four results go into `report_table()` and `write_report()` like any
 other analysis:
 
 ```{r}
 report_table(fit)
 report_table(cmp)
+report_table(slopes)
 ```
 
 ## References
 
+Bates, D., Maechler, M., Bolker, B., & Walker, S. (2015). Fitting linear
+mixed-effects models using lme4. *Journal of Statistical Software*, 67(1),
+1-48.
+
 Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics.
 *Journal of the American Statistical Association*, 87(417), 178-183.
+
+Kenward, M. G., & Roger, J. H. (1997). Small sample inference for fixed
+effects from restricted maximum likelihood. *Biometrics*, 53(3), 983-997.
 
 Koenker, R. (1981). A note on studentizing a test for heteroscedasticity.
 *Journal of Econometrics*, 17(1), 107-112.
 
+Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017). lmerTest
+package: Tests in linear mixed effects models. *Journal of Statistical
+Software*, 82(13), 1-26.
+
 Long, J. S., & Ervin, L. H. (2000). Using heteroscedasticity consistent
 standard errors in the linear regression model. *The American
 Statistician*, 54(3), 217-224.
+
+Nakagawa, S., Johnson, P. C. D., & Schielzeth, H. (2017). The coefficient of
+determination R2 and intra-class correlation coefficient from generalized
+linear mixed-effects models revisited and expanded. *Journal of the Royal
+Society Interface*, 14(134), 20170213.
+
+Satterthwaite, F. E. (1946). An approximate distribution of estimates of
+variance components. *Biometrics Bulletin*, 2(6), 110-114.

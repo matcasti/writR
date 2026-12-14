@@ -71,8 +71,8 @@
 #' standard errors in the linear regression model. *The American
 #' Statistician*, 54(3), 217-224. \doi{10.1080/00031305.2000.10474549}
 #'
-#' @seealso [nonlinear_reg()] for curves that are not linear in their
-#'   parameters, [compare_models()] to choose between models, [corr_test()]
+#' @seealso [mixed_reg()] for grouped or repeated data, [nonlinear_reg()]
+#'   for curves that are not linear in their parameters, [compare_models()] to choose between models, [corr_test()]
 #'   for the association of two variables.
 #'
 #' @examples
@@ -145,7 +145,8 @@ linear_reg <- function(data, x, y, formula = NULL, type = "auto", degree = 1,
   if (type == "auto") type <- if (isFALSE(checks[check == "variance", met][1L])) "r" else "p"
   V <- if (type == "r") core$hc3 else core$vcov
   tab <- .coef_table(fit, V, conf.level)
-  info_terms <- .term_info(fit, mf, core$X)
+  info_terms <- .term_info(stats::terms(fit), names(stats::coef(fit)), mf, core$X,
+                            fit$xlevels)
   sc <- .beta_scale(core, info_terms, yv)
 
   ylab <- deparse(formula[[2L]])
@@ -284,9 +285,7 @@ beta <- beta.low <- beta.high <- check <- met <- NULL
 
 #' Names and kinds of the coefficients: "arm [exercise]", "age^2", "a x b".
 #' @noRd
-.term_info <- function(fit, mf, X = stats::model.matrix(fit)) {
-  tt <- stats::terms(fit)
-  nm <- names(stats::coef(fit))
+.term_info <- function(tt, nm, mf, X, xlev = NULL) {
   assign <- attr(X, "assign")
   labs <- attr(tt, "term.labels")
   fac <- attr(tt, "factors")
@@ -317,7 +316,7 @@ beta <- beta.low <- beta.high <- check <- met <- NULL
         lev <- substring(clean, nchar(u) + 1L)
         if (length(used) == 1L) {
           level[j] <<- lev
-          reference[j] <<- (fit$xlevels[[u]] %||% levels(factor(mf[[u]])))[1L]
+          reference[j] <<- (xlev[[u]] %||% levels(factor(mf[[u]])))[1L]
         }
         return(sprintf("%s [%s]", u, lev))
       }
@@ -377,7 +376,7 @@ beta <- beta.low <- beta.high <- check <- met <- NULL
                                          p.value = pv, met = pv > alpha,
                                          note = sprintf("df = %d", p - 1L))
   }
-  g <- .gvif(fit, core)
+  g <- .gvif(stats::terms(fit), core$X)
   if (!is.null(g)) {
     worst <- which.max(g$adj)
     rows[[length(rows) + 1L]] <- data.table::data.table(
@@ -398,13 +397,12 @@ beta <- beta.low <- beta.high <- check <- met <- NULL
 #' for models with an intercept, two or more terms and neither interactions
 #' nor powers.
 #' @noRd
-.gvif <- function(fit, core) {
-  tt <- stats::terms(fit)
+.gvif <- function(tt, X) {
   labs <- attr(tt, "term.labels")
   if (attr(tt, "intercept") != 1L || length(labs) < 2L) return(NULL)
   if (any(attr(tt, "order") > 1L) || any(grepl("^I\\(|^poly\\(|\\^", labs))) return(NULL)
-  X <- core$X[, -1L, drop = FALSE]
-  a <- attr(core$X, "assign")[-1L]
+  a <- attr(X, "assign")[-1L]
+  X <- X[, -1L, drop = FALSE]
   R <- stats::cor(X)
   dR <- det(R)
   gv <- vapply(seq_along(labs), function(k) {

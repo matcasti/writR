@@ -113,7 +113,7 @@ standard errors in the linear regression model. \emph{The American
 Statistician}, 54(3), 217-224. \doi{10.1080/00031305.2000.10474549}
 }
 \seealso{
-\code{\link[=nonlinear_reg]{nonlinear_reg()}} for curves that are not linear in their
-parameters, \code{\link[=compare_models]{compare_models()}} to choose between models, \code{\link[=corr_test]{corr_test()}}
+\code{\link[=mixed_reg]{mixed_reg()}} for grouped or repeated data, \code{\link[=nonlinear_reg]{nonlinear_reg()}}
+for curves that are not linear in their parameters, \code{\link[=compare_models]{compare_models()}} to choose between models, \code{\link[=corr_test]{corr_test()}}
 for the association of two variables.
 }

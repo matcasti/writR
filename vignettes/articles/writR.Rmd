@@ -129,6 +129,8 @@ table_one(clinic, "arm", c("age", "sex", "bmi", "activity", "steps"))
 - [Which function do I need?](function-guide.html) maps questions to
   functions.
 - [Visual tour](visual-tour.html) shows every kind of result as a figure.
+- [Linear, mixed and nonlinear regression](regression.html) covers models,
+  from a line to random effects and growth curves.
 - [Reporting in R Markdown and Quarto](reporting.html) shows how to write a
   results section that updates itself.
 - [FAQ](faq.html) answers the questions that come up most.

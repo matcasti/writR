@@ -69,6 +69,7 @@ style.p <- function(p, k = 3) {
 .fmt_df <- function(df) {
   vapply(df, function(d) {
     if (is.na(d)) return(NA_character_)
-    if (abs(d - round(d)) < 1e-8) format(round(d), scientific = FALSE) else .fmt(d, 2)
+    # A df that rounds to a whole number at two decimals is shown as one.
+    if (abs(d - round(d)) < 0.005) format(round(d), scientific = FALSE) else .fmt(d, 2)
   }, character(1))
 }

@@ -108,6 +108,21 @@ fitted with afex:
 sphericity_check(attr(res, "model"))
 ```
 
+## When a mixed model fits better
+
+`aov_r()` needs every subject measured in every condition, and treats time
+as categories. When visits are missing, the design is unbalanced or a
+predictor is numeric (days, doses), a linear mixed model is the better tool:
+it keeps every observation and gives each subject their own intercept, and
+their own slope if needed. For balanced data like these, its F test of each
+term matches the ANOVA:
+
+```{r}
+mixed_reg(stroop, formula = score ~ time * gender + (1 | subject))
+```
+
+The [regression article](regression.html) covers mixed models in full.
+
 ## Writing it up
 
 ```{r}

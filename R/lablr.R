@@ -132,7 +132,8 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
   m <- tolower(method)
   pick <- function(plain, md) if (markdown) md else plain
   if (is.na(m)) return(NULL)
-  if (grepl("regression", m)) return(pick("t", "$t$"))
+  if (grepl("regression|linear mixed model", m)) return(pick("t", "$t$"))
+  if (grepl("likelihood-ratio", m)) return(pick(.chi2(), "$\\chi^2$"))
   if (grepl("sum-of-squares f test", m)) return(pick("F", "$F$"))
   if (grepl("fisher's exact", m)) return(NULL)
   if (grepl("tost", m)) return(pick("t", "$t_{~TOST}$"))
