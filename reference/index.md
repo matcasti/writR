@@ -60,12 +60,15 @@ designs, each with an effect size and its confidence interval.
 
 ## Regression and model-based inference
 
-Linear models (simple, multiple, polynomial or any formula) and
-nonlinear curves, with their checks, standardized and robust estimates,
-and the comparison of competing models.
+Linear models (simple, multiple, polynomial or any formula), mixed
+models with random effects for grouped and repeated data, and nonlinear
+curves, with their checks, standardized and robust estimates, and the
+comparison of competing models.
 
 - [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
   : Linear regression
+- [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
+  : Linear mixed model
 - [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md)
   : Nonlinear regression
 - [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)

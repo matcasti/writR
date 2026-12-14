@@ -170,12 +170,15 @@ designs, each with an effect size and its confidence interval.
 
 ## Regression and model-based inference
 
-Linear models (simple, multiple, polynomial or any formula) and
-nonlinear curves, with their checks, standardized and robust estimates,
-and the comparison of competing models.
+Linear models (simple, multiple, polynomial or any formula), mixed
+models with random effects for grouped and repeated data, and nonlinear
+curves, with their checks, standardized and robust estimates, and the
+comparison of competing models.
 
 - [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
   : Linear regression
+- [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
+  : Linear mixed model
 - [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md)
   : Nonlinear regression
 - [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
@@ -338,10 +341,11 @@ Kept so that scripts written for version 1 still run.
   Kruskal-Wallis, Friedman and their robust versions, sphericity, and
   the post-hoc comparisons that follow.
 
-- [Linear and nonlinear
+- [Linear, mixed and nonlinear
   regression](https://matcasti.github.io/writR/articles/regression.md):
 
   Simple, multiple and polynomial regression and any model formula,
+  mixed models with random effects for grouped and repeated data,
   nonlinear growth and saturation curves, and the comparison of
   competing models, each with its checks, text, methods and figure.
 
@@ -391,8 +395,8 @@ Kept so that scripts written for version 1 still run.
   tour](https://matcasti.github.io/writR/articles/visual-tour.md):
 
   Every kind of writR result as a figure: groups, repeated measures,
-  factorial designs, tables, correlations, equivalence and descriptives,
-  in the package theme.
+  factorial designs, tables, correlations, regression and mixed models,
+  equivalence and descriptives, in the package theme.
 
 - [Get started](https://matcasti.github.io/writR/articles/writR.md):
 

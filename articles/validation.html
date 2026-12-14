@@ -62,7 +62,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Regression and models</h6></li>
-    <li><a class="dropdown-item" href="../articles/regression.html">Linear and nonlinear regression</a></li>
+    <li><a class="dropdown-item" href="../articles/regression.html">Linear, mixed and nonlinear regression</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
     <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
@@ -126,11 +126,13 @@ that the literature and the R community already rely on:
 effect sizes and their intervals, <strong>WRS2</strong> for robust
 methods, <strong>PMCMRplus</strong> for rank-based post hoc tests,
 <strong>sandwich</strong>, <strong>lmtest</strong> and
-<strong>car</strong> for regression diagnostics.</p>
+<strong>car</strong> for regression diagnostics, and
+<strong>lme4</strong>, <strong>lmerTest</strong> and
+<strong>pbkrtest</strong> for mixed models.</p>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
-<p>All <strong>180 of 180</strong> values agree with their reference.
+<p>All <strong>226 of 226</strong> values agree with their reference.
 The largest absolute difference is 1.1e-12, which is rounding error in
 the last digits of double precision arithmetic: none of them would
 change a single printed digit.</p>
@@ -222,8 +224,14 @@ change a single printed digit.</p>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/compare_models.html">compare_models()</a></code></td>
-<td align="right">2</td>
-<td align="right">2</td>
+<td align="right">6</td>
+<td align="right">6</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/mixed_reg.html">mixed_reg()</a></code></td>
+<td align="right">42</td>
+<td align="right">42</td>
 <td align="right">0</td>
 </tr>
 </tbody>
@@ -1519,14 +1527,24 @@ studentized Breusch-Pagan test of lmtest, variance inflation factors
 from car and Cook’s distances. <code><a href="../reference/nonlinear_reg.html">nonlinear_reg()</a></code> is compared
 with <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls()</a></code> and <code><a href="../reference/compare_models.html">compare_models()</a></code> with
 <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>.</p>
+<p><code><a href="../reference/mixed_reg.html">mixed_reg()</a></code> fits its models with lme4 and takes its
+tests from lmerTest and pbkrtest, so the comparison checks that each
+number reaches the right column: coefficients, Satterthwaite and
+Kenward-Roger degrees of freedom, confidence intervals, F tests of each
+term, standard deviations and correlations of the random effects, and
+the likelihood-ratio test of <code><a href="../reference/compare_models.html">compare_models()</a></code> after
+refitting by maximum likelihood. Its marginal and conditional R squared
+and ICC are computed by writR itself, from the variance components, and
+are compared with their definitions (and with performance where it is
+installed).</p>
 <table class="table">
 <colgroup>
-<col width="18%">
-<col width="18%">
-<col width="11%">
-<col width="11%">
+<col width="27%">
+<col width="19%">
 <col width="9%">
-<col width="30%">
+<col width="9%">
+<col width="7%">
+<col width="27%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Case</th>
@@ -1937,6 +1955,374 @@ with <code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">nls(
 <td align="right">0</td>
 <td align="left"></td>
 </tr>
+<tr class="odd">
+<td align="left">Random slopes, Satterthwaite</td>
+<td align="left">b (Intercept)</td>
+<td align="right">251.4051</td>
+<td align="right">251.4051</td>
+<td align="right">0</td>
+<td align="left">lmerTest::lmer(), contest()</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">b Days</td>
+<td align="right">10.46729</td>
+<td align="right">10.46729</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">SE (Intercept)</td>
+<td align="right">6.824597</td>
+<td align="right">6.824597</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">SE Days</td>
+<td align="right">1.54579</td>
+<td align="right">1.54579</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">df (Intercept)</td>
+<td align="right">16.99973</td>
+<td align="right">16.99973</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">df Days</td>
+<td align="right">16.99998</td>
+<td align="right">16.99998</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">t (Intercept)</td>
+<td align="right">36.83809</td>
+<td align="right">36.83809</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">t Days</td>
+<td align="right">6.771481</td>
+<td align="right">6.771481</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">p (Intercept)</td>
+<td align="right">1.171558e-17</td>
+<td align="right">1.171558e-17</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">p Days</td>
+<td align="right">3.263824e-06</td>
+<td align="right">3.263824e-06</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">CI low (Intercept)</td>
+<td align="right">237.0064</td>
+<td align="right">237.0064</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">CI low Days</td>
+<td align="right">7.205955</td>
+<td align="right">7.205955</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">CI high (Intercept)</td>
+<td align="right">265.8038</td>
+<td align="right">265.8038</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">CI high Days</td>
+<td align="right">13.72862</td>
+<td align="right">13.72862</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left">Random slopes, model</td>
+<td align="left">F</td>
+<td align="right">45.85296</td>
+<td align="right">45.85296</td>
+<td align="right">0</td>
+<td align="left">lmerTest::anova(), lme4::VarCorr()</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">denominator df</td>
+<td align="right">16.99998</td>
+<td align="right">16.99998</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">AIC</td>
+<td align="right">1755.628</td>
+<td align="right">1755.628</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">BIC</td>
+<td align="right">1774.786</td>
+<td align="right">1774.786</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">SD intercept</td>
+<td align="right">24.74066</td>
+<td align="right">24.74066</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">SD slope</td>
+<td align="right">5.922138</td>
+<td align="right">5.922138</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">correlation</td>
+<td align="right">0.06555124</td>
+<td align="right">0.06555124</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">SD residual</td>
+<td align="right">25.5918</td>
+<td align="right">25.5918</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left">Variance explained</td>
+<td align="left">marginal R squared</td>
+<td align="right">0.2786511</td>
+<td align="right">0.2786511</td>
+<td align="right">0</td>
+<td align="left">performance::r2_nakagawa()</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">conditional R squared</td>
+<td align="right">0.7992199</td>
+<td align="right">0.7992199</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left">Random intercepts, terms</td>
+<td align="left">F time</td>
+<td align="right">5.992616</td>
+<td align="right">5.992616</td>
+<td align="right">0</td>
+<td align="left">lmerTest::anova(type = 3)</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">F gender</td>
+<td align="right">18.77588</td>
+<td align="right">18.77588</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">F time:gender</td>
+<td align="right">41.92727</td>
+<td align="right">41.92727</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">denominator df time</td>
+<td align="right">116</td>
+<td align="right">116</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">denominator df gender</td>
+<td align="right">58</td>
+<td align="right">58</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">denominator df time:gender</td>
+<td align="right">116</td>
+<td align="right">116</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">p time</td>
+<td align="right">0.003336502</td>
+<td align="right">0.003336502</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">p gender</td>
+<td align="right">5.915176e-05</td>
+<td align="right">5.915176e-05</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">p time:gender</td>
+<td align="right">1.982218e-14</td>
+<td align="right">1.982218e-14</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left">Random intercepts, variance explained</td>
+<td align="left">marginal R squared</td>
+<td align="right">0.2736252</td>
+<td align="right">0.2736252</td>
+<td align="right">0</td>
+<td align="left">definitions of Nakagawa et al. (2017)</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">conditional R squared</td>
+<td align="right">0.8616536</td>
+<td align="right">0.8616536</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">ICC</td>
+<td align="right">0.8095386</td>
+<td align="right">0.8095386</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left">Kenward-Roger</td>
+<td align="left">SE (Intercept)</td>
+<td align="right">4.913738</td>
+<td align="right">4.913738</td>
+<td align="right">0</td>
+<td align="left">pbkrtest::vcovAdj(), KRmodcomp()</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">SE time [mid]</td>
+<td align="right">2.818357</td>
+<td align="right">2.818357</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">SE time [post]</td>
+<td align="right">2.818357</td>
+<td align="right">2.818357</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">SE gender [female]</td>
+<td align="right">6.556998</td>
+<td align="right">6.556998</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">F gender</td>
+<td align="right">18.77588</td>
+<td align="right">18.77588</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">denominator df gender</td>
+<td align="right">58</td>
+<td align="right">58</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left">Likelihood-ratio test of mixed models</td>
+<td align="left">AIC (ML) intercepts</td>
+<td align="right">1802.079</td>
+<td align="right">1802.079</td>
+<td align="right">0</td>
+<td align="left">lme4::anova()</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">AIC (ML) slopes</td>
+<td align="right">1763.939</td>
+<td align="right">1763.939</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left">chi-squared</td>
+<td align="right">42.1393</td>
+<td align="right">42.1393</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left">p</td>
+<td align="right">7.072413e-10</td>
+<td align="right">7.072413e-10</td>
+<td align="right">0</td>
+<td align="left"></td>
+</tr>
 </tbody>
 </table>
 <p>The test suite repeats the HC3 and Cook’s distance comparisons on a
@@ -1954,6 +2340,11 @@ table:</p>
 <li>Bootstrap intervals of robust effect sizes, with the same random
 seed as <code><a href="https://rdrr.io/pkg/WRS2/man/yuen.html" class="external-link">WRS2::akp.effect()</a></code>.</li>
 <li>One-sided alternatives, and paired data given in any row order.</li>
+<li>Mixed models: the published R squared values for the
+sleep-deprivation data (marginal .279, conditional .799, ICC .722), the
+F tests of a balanced mixed design against the repeated-measures ANOVA
+of afex, nested and crossed groups, missing visits, singular fits and a
+model with 200,000 rows.</li>
 <li>The text of <code><a href="../reference/results_text.html">results_text()</a></code>, <code><a href="../reference/methods_text.html">methods_text()</a></code>
 and <code><a href="../reference/lablr.html">lablr()</a></code>, and the tables of <code><a href="../reference/report_table.html">report_table()</a></code>,
 so that each number is printed where it belongs.</li>
@@ -2257,6 +2648,63 @@ so that each number is printed where it belongs.</li>
 <span><span class="va">av</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">hp</span>, <span class="va">mtcars</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">hp</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">hp</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>, <span class="va">mtcars</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">check</span><span class="op">(</span><span class="st">"compare_models()"</span>, <span class="st">"Nested F"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cm</span><span class="op">$</span><span class="va">statistic</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">cm</span><span class="op">$</span><span class="va">p.value</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">av</span><span class="op">$</span><span class="cn">F</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">av</span><span class="op">[[</span><span class="st">"Pr(&gt;F)"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="st">"stats::anova()"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">## Mixed models</span></span>
+<span><span class="va">sl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>, <span class="va">Days</span>, <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span>, random <span class="op">=</span> <span class="st">"slope"</span><span class="op">)</span></span>
+<span><span class="va">lt</span> <span class="op">&lt;-</span> <span class="fu">lmerTest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>, <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span><span class="op">)</span></span>
+<span><span class="va">cs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">lt</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ci</span> <span class="op">&lt;-</span> <span class="fu">lmerTest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lmerTest/man/contest.html" class="external-link">contest</a></span><span class="op">(</span><span class="va">lt</span>, <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, joint <span class="op">=</span> <span class="cn">FALSE</span>, confint <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu">check</span><span class="op">(</span><span class="st">"mixed_reg()"</span>, <span class="st">"Random slopes, Satterthwaite"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"SE"</span>, <span class="st">"df"</span>, <span class="st">"t"</span>, <span class="st">"p"</span>, <span class="st">"CI low"</span>, <span class="st">"CI high"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>, <span class="va">sl</span><span class="op">$</span><span class="va">x</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sl</span><span class="op">$</span><span class="va">estimate</span>, <span class="va">sl</span><span class="op">$</span><span class="va">std.error</span>, <span class="va">sl</span><span class="op">$</span><span class="va">df</span>, <span class="va">sl</span><span class="op">$</span><span class="va">statistic</span>, <span class="va">sl</span><span class="op">$</span><span class="va">p.value</span>, <span class="va">sl</span><span class="op">$</span><span class="va">conf.low</span>, <span class="va">sl</span><span class="op">$</span><span class="va">conf.high</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cs</span>, <span class="va">ci</span><span class="op">$</span><span class="va">lower</span>, <span class="va">ci</span><span class="op">$</span><span class="va">upper</span><span class="op">)</span>, <span class="st">"lmerTest::lmer(), contest()"</span><span class="op">)</span></span>
+<span><span class="va">fi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">sl</span>, <span class="st">"info"</span><span class="op">)</span></span>
+<span><span class="va">vc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">lt</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check</span><span class="op">(</span><span class="st">"mixed_reg()"</span>, <span class="st">"Random slopes, model"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"denominator df"</span>, <span class="st">"AIC"</span>, <span class="st">"BIC"</span>, <span class="st">"SD intercept"</span>, <span class="st">"SD slope"</span>, <span class="st">"correlation"</span>,</span>
+<span>        <span class="st">"SD residual"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fi</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">statistic</span>, <span class="va">fi</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">df.error</span>, <span class="va">fi</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">aic</span>, <span class="va">fi</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">bic</span>, <span class="va">fi</span><span class="op">$</span><span class="va">random</span><span class="op">$</span><span class="va">sd</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>        <span class="va">fi</span><span class="op">$</span><span class="va">correlations</span><span class="op">$</span><span class="va">r</span>, <span class="va">fi</span><span class="op">$</span><span class="va">random</span><span class="op">$</span><span class="va">sd</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">lt</span><span class="op">)</span><span class="op">[[</span><span class="st">"F value"</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">lt</span><span class="op">)</span><span class="op">$</span><span class="va">DenDF</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">lt</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">lt</span><span class="op">)</span>, <span class="va">vc</span><span class="op">$</span><span class="va">sdcor</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="st">"lmerTest::anova(), lme4::VarCorr()"</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"performance"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"reformulas"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">r2</span> <span class="op">&lt;-</span> <span class="fu">performance</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/performance/reference/r2_nakagawa.html" class="external-link">r2_nakagawa</a></span><span class="op">(</span><span class="va">lt</span><span class="op">)</span></span>
+<span>  <span class="fu">check</span><span class="op">(</span><span class="st">"mixed_reg()"</span>, <span class="st">"Variance explained"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"marginal R squared"</span>, <span class="st">"conditional R squared"</span><span class="op">)</span>,</span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">fi</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">r2</span>, <span class="va">fi</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">r2c</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">r2</span><span class="op">$</span><span class="va">R2_marginal</span>, <span class="va">r2</span><span class="op">$</span><span class="va">R2_conditional</span><span class="op">)</span>,</span>
+<span>        <span class="st">"performance::r2_nakagawa()"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">ri</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">stroop</span>, formula <span class="op">=</span> <span class="va">score</span> <span class="op">~</span> <span class="va">time</span> <span class="op">*</span> <span class="va">gender</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">lr</span> <span class="op">&lt;-</span> <span class="fu">lmerTest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">score</span> <span class="op">~</span> <span class="va">time</span> <span class="op">*</span> <span class="va">gender</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span>, <span class="va">stroop</span><span class="op">)</span></span>
+<span><span class="va">ar</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">lr</span>, type <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu">check</span><span class="op">(</span><span class="st">"mixed_reg()"</span>, <span class="st">"Random intercepts, terms"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"F"</span>, <span class="st">"denominator df"</span>, <span class="st">"p"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ri</span>, <span class="st">"info"</span><span class="op">)</span><span class="op">$</span><span class="va">anova</span><span class="op">$</span><span class="va">term</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ri</span>, <span class="st">"info"</span><span class="op">)</span><span class="op">$</span><span class="va">anova</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"statistic"</span>, <span class="st">"df.error"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ar</span><span class="op">[[</span><span class="st">"F value"</span><span class="op">]</span><span class="op">]</span>, <span class="va">ar</span><span class="op">$</span><span class="va">DenDF</span>, <span class="va">ar</span><span class="op">[[</span><span class="st">"Pr(&gt;F)"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="st">"lmerTest::anova(type = 3)"</span><span class="op">)</span></span>
+<span><span class="va">vu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr</a></span><span class="op">(</span><span class="va">lr</span><span class="op">)</span><span class="op">$</span><span class="va">subject</span><span class="op">)</span></span>
+<span><span class="va">vf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">var</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/drop.html" class="external-link">drop</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/model.matrix.html" class="external-link">model.matrix</a></span><span class="op">(</span><span class="va">lr</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/fixed.effects.html" class="external-link">fixef</a></span><span class="op">(</span><span class="va">lr</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">s2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma</a></span><span class="op">(</span><span class="va">lr</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span></span>
+<span><span class="fu">check</span><span class="op">(</span><span class="st">"mixed_reg()"</span>, <span class="st">"Random intercepts, variance explained"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"marginal R squared"</span>, <span class="st">"conditional R squared"</span>, <span class="st">"ICC"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">ri</span>, <span class="st">"info"</span><span class="op">)</span><span class="op">$</span><span class="va">fit</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"r2"</span>, <span class="st">"r2c"</span>, <span class="st">"icc"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">vf</span> <span class="op">/</span> <span class="op">(</span><span class="va">vf</span> <span class="op">+</span> <span class="va">vu</span> <span class="op">+</span> <span class="va">s2</span><span class="op">)</span>, <span class="op">(</span><span class="va">vf</span> <span class="op">+</span> <span class="va">vu</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">vf</span> <span class="op">+</span> <span class="va">vu</span> <span class="op">+</span> <span class="va">s2</span><span class="op">)</span>, <span class="va">vu</span> <span class="op">/</span> <span class="op">(</span><span class="va">vu</span> <span class="op">+</span> <span class="va">s2</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>      <span class="st">"definitions of Nakagawa et al. (2017)"</span><span class="op">)</span></span>
+<span><span class="va">kr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">stroop</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">gender</span><span class="op">)</span>, <span class="va">score</span>, group <span class="op">=</span> <span class="va">subject</span>, df.method <span class="op">=</span> <span class="st">"kenward-roger"</span><span class="op">)</span></span>
+<span><span class="va">lk</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">score</span> <span class="op">~</span> <span class="va">time</span> <span class="op">+</span> <span class="va">gender</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span>, <span class="va">stroop</span><span class="op">)</span></span>
+<span><span class="va">km</span> <span class="op">&lt;-</span> <span class="fu">pbkrtest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pbkrtest/man/kr__modcomp.html" class="external-link">KRmodcomp</a></span><span class="op">(</span><span class="va">lk</span>, <span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">score</span> <span class="op">~</span> <span class="va">time</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span>, <span class="va">stroop</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ak</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">kr</span>, <span class="st">"info"</span><span class="op">)</span><span class="op">$</span><span class="va">anova</span></span>
+<span><span class="fu">check</span><span class="op">(</span><span class="st">"mixed_reg()"</span>, <span class="st">"Kenward-Roger"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"SE"</span>, <span class="va">kr</span><span class="op">$</span><span class="va">x</span><span class="op">)</span>, <span class="st">"F gender"</span>, <span class="st">"denominator df gender"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">kr</span><span class="op">$</span><span class="va">std.error</span>, <span class="va">ak</span><span class="op">$</span><span class="va">statistic</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">ak</span><span class="op">$</span><span class="va">df.error</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">as.matrix</a></span><span class="op">(</span><span class="fu">pbkrtest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/pbkrtest/man/kr-vcovAdj.html" class="external-link">vcovAdj</a></span><span class="op">(</span><span class="va">lk</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="va">km</span><span class="op">$</span><span class="va">test</span><span class="op">[</span><span class="st">"Ftest"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"stat"</span>, <span class="st">"ddf"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="st">"pbkrtest::vcovAdj(), KRmodcomp()"</span><span class="op">)</span></span>
+<span><span class="va">ia</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>, <span class="va">Days</span>, <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span><span class="op">)</span></span>
+<span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span>intercepts <span class="op">=</span> <span class="va">ia</span>, slopes <span class="op">=</span> <span class="va">sl</span><span class="op">)</span></span>
+<span><span class="va">al</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/message.html" class="external-link">suppressMessages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>, <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span><span class="op">)</span>, <span class="va">lt</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">check</span><span class="op">(</span><span class="st">"compare_models()"</span>, <span class="st">"Likelihood-ratio test of mixed models"</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"AIC (ML) intercepts"</span>, <span class="st">"AIC (ML) slopes"</span>, <span class="st">"chi-squared"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">cl</span><span class="op">$</span><span class="va">aic</span>, <span class="va">cl</span><span class="op">$</span><span class="va">statistic</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">cl</span><span class="op">$</span><span class="va">p.value</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">al</span><span class="op">$</span><span class="va">AIC</span>, <span class="va">al</span><span class="op">$</span><span class="va">Chisq</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">al</span><span class="op">[[</span><span class="st">"Pr(&gt;Chisq)"</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="st">"lme4::anova()"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">rows</span><span class="op">)</span></span>
 <span><span class="va">res</span><span class="op">$</span><span class="va">diff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">writr</span> <span class="op">-</span> <span class="va">res</span><span class="op">$</span><span class="va">reference</span><span class="op">)</span></span>

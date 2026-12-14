@@ -63,6 +63,8 @@ Quarto](https://matcasti.github.io/writR/articles/reporting.md).
 | Fisher’s exact test (2 x 2) | odds ratio |
 | McNemar | Cohen’s *g* |
 | Correlations | the coefficient itself |
+| Linear and mixed regression | the coefficient *b* and the standardized coefficient β; R² (marginal and conditional R² and the ICC for mixed models) |
+| Comparison of models | Akaike weight |
 
 All come with a confidence interval, computed with effectsize or WRS2.
 
@@ -74,6 +76,19 @@ data, a subject with a missing measure is dropped from every condition,
 because the test needs complete pairs;
 [`clean_data()`](https://matcasti.github.io/writR/reference/clean_data.md)
 shows what is kept.
+
+### My repeated measures have missing visits, or time is a number.
+
+The repeated-measures tests and
+[`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md) need
+every subject measured in every condition, so a subject with a missing
+visit is dropped. A linear mixed model keeps every observation, takes
+numeric predictors (days, doses, age) and groups of any size:
+`mixed_reg(data, x = time, y = score, group = subject)` gives each
+subject their own intercept, and `random = "slope"` their own slope as
+well. The [regression
+article](https://matcasti.github.io/writR/articles/regression.md) shows
+it in full.
 
 ### My paired data are in wide format.
 

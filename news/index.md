@@ -66,15 +66,29 @@ text and described in a methods paragraph.
     (Cook’s distance), and with `type = "auto"` switches to HC3
     heteroscedasticity-consistent standard errors when the variance is
     not constant.
+  - [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
+    fits linear mixed models for grouped and repeated data (lme4):
+    random intercepts, or intercepts and slopes, for one or more
+    grouping columns, or any lme4 formula (nested, crossed and
+    uncorrelated random effects). Coefficients, terms and the whole
+    model are tested with Satterthwaite or Kenward-Roger degrees of
+    freedom (lmerTest, pbkrtest); it reports the marginal and
+    conditional R squared, the ICC and the standard deviations and
+    correlations of the random effects, and checks the normality of the
+    residuals and random effects, constant variance, multicollinearity,
+    boundary (singular) fits and convergence. Its plot shows the line of
+    the fixed effects with the fitted line of each group.
   - [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md)
     fits logistic, Gompertz, Michaelis-Menten, asymptotic, exponential
     and power curves with automatic starting values, or any curve given
     as a formula with its starting values, and reports each parameter
     with what it means.
   - [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
-    compares models of the same rows by AIC, BIC and Akaike weights, and
-    nested linear models with the extra sum-of-squares F test.
-  - All three print, plot (the fitted line or curve with its confidence
+    compares models of the same rows by AIC, BIC and Akaike weights,
+    nested linear models with the extra sum-of-squares F test and nested
+    mixed models with a likelihood-ratio test (refitting REML fits by
+    maximum likelihood).
+  - All four print, plot (the fitted line or curve with its confidence
     band, lines by group, or the coefficients), and go into
     [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),
     [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md),
@@ -82,8 +96,10 @@ text and described in a methods paragraph.
     [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
     and
     [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md).
-    They work from the QR decomposition of the model, with no matrix of
-    size n by n, so a million rows take seconds.
+    None forms a matrix of size n by n: the linear and nonlinear models
+    work from their QR decomposition and the mixed models from the
+    sparse matrices of lme4, so a million rows take seconds (about 20
+    for a mixed model with 20,000 groups).
 - The package is spell-checked in British English (`Language: en-GB`,
   with the names and terms in `inst/WORDLIST`).
 - [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)

@@ -62,7 +62,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Regression and models</h6></li>
-    <li><a class="dropdown-item" href="../articles/regression.html">Linear and nonlinear regression</a></li>
+    <li><a class="dropdown-item" href="../articles/regression.html">Linear, mixed and nonlinear regression</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
     <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
@@ -227,6 +227,15 @@ fit</td>
 <td>Correlations</td>
 <td>the coefficient itself</td>
 </tr>
+<tr class="odd">
+<td>Linear and mixed regression</td>
+<td>the coefficient <em>b</em> and the standardized coefficient β; R²
+(marginal and conditional R² and the ICC for mixed models)</td>
+</tr>
+<tr class="even">
+<td>Comparison of models</td>
+<td>Akaike weight</td>
+</tr>
 </tbody>
 </table>
 <p>All come with a confidence interval, computed with effectsize or
@@ -240,6 +249,18 @@ observations actually used is printed with the result (<code>n</code>).
 For paired data, a subject with a missing measure is dropped from every
 condition, because the test needs complete pairs;
 <code><a href="../reference/clean_data.html">clean_data()</a></code> shows what is kept.</p>
+</div>
+<div class="section level3">
+<h3 id="my-repeated-measures-have-missing-visits-or-time-is-a-number-">My repeated measures have missing visits, or time is a number.<a class="anchor" aria-label="anchor" href="#my-repeated-measures-have-missing-visits-or-time-is-a-number-"></a>
+</h3>
+<p>The repeated-measures tests and <code><a href="../reference/aov_r.html">aov_r()</a></code> need every
+subject measured in every condition, so a subject with a missing visit
+is dropped. A linear mixed model keeps every observation, takes numeric
+predictors (days, doses, age) and groups of any size:
+<code>mixed_reg(data, x = time, y = score, group = subject)</code> gives
+each subject their own intercept, and <code>random = "slope"</code>
+their own slope as well. The <a href="regression.html">regression
+article</a> shows it in full.</p>
 </div>
 <div class="section level3">
 <h3 id="my-paired-data-are-in-wide-format-">My paired data are in wide format.<a class="anchor" aria-label="anchor" href="#my-paired-data-are-in-wide-format-"></a>

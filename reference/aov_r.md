@@ -115,6 +115,8 @@ statistics: Measures of effect size for some common research designs.
 and
 [`rm_anova()`](https://matcasti.github.io/writR/reference/rm_anova.md)
 for one factor,
+[`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
+for unbalanced repeated measures, numeric predictors or missing visits,
 [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md)
 for post-hoc comparisons within a factor.
 

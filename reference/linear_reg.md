@@ -129,6 +129,8 @@ Statistician*, 54(3), 217-224.
 
 ## See also
 
+[`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
+for grouped or repeated data,
 [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md)
 for curves that are not linear in their parameters,
 [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)

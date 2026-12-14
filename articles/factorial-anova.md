@@ -183,6 +183,49 @@ sphericity_check(attr(res, "model"))
 #> [1] "none"
 ```
 
+## When a mixed model fits better
+
+[`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md) needs
+every subject measured in every condition, and treats time as
+categories. When visits are missing, the design is unbalanced or a
+predictor is numeric (days, doses), a linear mixed model is the better
+tool: it keeps every observation and gives each subject their own
+intercept, and their own slope if needed. For balanced data like these,
+its F test of each term matches the ANOVA:
+
+``` r
+
+mixed_reg(stroop, formula = score ~ time * gender + (1 | subject))
+#> Warning: the 'findbars' function has moved to the reformulas package. Please
+#> update your imports, or ask an upstream package maintainer to do so.
+#> <writR> Linear mixed model of score
+#>   n = 180 in 60 groups of subject
+#>   Model: F(5, 129.72) = 22.92, p < .001, marginal R² = .27, conditional R² = .86, ICC = .81 
+#>                           term      b           95% CI     SE     df      t
+#>                         <char> <char>           <char> <char> <char> <char>
+#>                    (Intercept) 149.63 [139.74, 159.51]   4.96  75.30  30.15
+#>                     time [mid]  13.26    [7.19, 19.32]   3.06    116   4.33
+#>                    time [post]  27.01   [20.94, 33.07]   3.06    116   8.82
+#>                gender [female]  -9.88   [-23.86, 4.10]   7.02  75.30  -1.41
+#>   time [mid] × gender [female] -16.15  [-24.73, -7.57]   4.33    116  -3.73
+#>  time [post] × gender [female] -39.45 [-48.03, -30.87]   4.33    116  -9.11
+#>       p
+#>  <char>
+#>  < .001
+#>  < .001
+#>  < .001
+#>    .163
+#>  < .001
+#>  < .001
+#>   Random effects (SD): subject: intercept 24.45; residual 11.86 
+#>   Terms: time F(2, 116) = 5.99, p = .003; gender F(1, 58) = 18.78, p < .001; time:gender F(2, 116) = 41.93, p < .001 
+#>   Checks: all met.
+```
+
+The [regression
+article](https://matcasti.github.io/writR/articles/regression.md) covers
+mixed models in full.
+
 ## Writing it up
 
 ``` r

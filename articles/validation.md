@@ -13,11 +13,12 @@ that the literature and the R community already rely on: **stats** (base
 R), **afex** and **emmeans** for ANOVA, **effectsize** for effect sizes
 and their intervals, **WRS2** for robust methods, **PMCMRplus** for
 rank-based post hoc tests, **sandwich**, **lmtest** and **car** for
-regression diagnostics.
+regression diagnostics, and **lme4**, **lmerTest** and **pbkrtest** for
+mixed models.
 
 ## Summary
 
-All **180 of 180** values agree with their reference. The largest
+All **226 of 226** values agree with their reference. The largest
 absolute difference is 1.1e-12, which is rounding error in the last
 digits of double precision arithmetic: none of them would change a
 single printed digit.
@@ -37,7 +38,8 @@ single printed digit.
 | [`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md) | 7 | 7 | 1.1e-12 |
 | [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md) | 36 | 36 | 2.8e-14 |
 | [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md) | 12 | 12 | 0 |
-| [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md) | 2 | 2 | 0 |
+| [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md) | 6 | 6 | 0 |
+| [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md) | 42 | 42 | 0 |
 
 Each section below lists the values that were compared. The difference
 is the absolute difference between the two numbers; `0` means they are
@@ -293,6 +295,18 @@ is compared with [`nls()`](https://rdrr.io/r/stats/nls.html) and
 [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
 with [`anova()`](https://rdrr.io/r/stats/anova.html).
 
+[`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
+fits its models with lme4 and takes its tests from lmerTest and
+pbkrtest, so the comparison checks that each number reaches the right
+column: coefficients, Satterthwaite and Kenward-Roger degrees of
+freedom, confidence intervals, F tests of each term, standard deviations
+and correlations of the random effects, and the likelihood-ratio test of
+[`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
+after refitting by maximum likelihood. Its marginal and conditional R
+squared and ICC are computed by writR itself, from the variance
+components, and are compared with their definitions (and with
+performance where it is installed).
+
 | Case | Quantity | writR | Reference | Difference | Compared with |
 |:---|:---|---:|---:|---:|:---|
 | Coefficients | b (Intercept) | 34.00288 | 34.00288 | 0 | stats::lm(), summary(), confint() |
@@ -345,6 +359,52 @@ with [`anova()`](https://rdrr.io/r/stats/anova.html).
 |  | estimate scal | 11.40521 | 11.40521 | 0 |  |
 | Nested F | F | 18.27261 | 18.27261 | 0 | stats::anova() |
 |  | p | 0.000188924 | 0.000188924 | 0 |  |
+| Random slopes, Satterthwaite | b (Intercept) | 251.4051 | 251.4051 | 0 | lmerTest::lmer(), contest() |
+|  | b Days | 10.46729 | 10.46729 | 0 |  |
+|  | SE (Intercept) | 6.824597 | 6.824597 | 0 |  |
+|  | SE Days | 1.54579 | 1.54579 | 0 |  |
+|  | df (Intercept) | 16.99973 | 16.99973 | 0 |  |
+|  | df Days | 16.99998 | 16.99998 | 0 |  |
+|  | t (Intercept) | 36.83809 | 36.83809 | 0 |  |
+|  | t Days | 6.771481 | 6.771481 | 0 |  |
+|  | p (Intercept) | 1.171558e-17 | 1.171558e-17 | 0 |  |
+|  | p Days | 3.263824e-06 | 3.263824e-06 | 0 |  |
+|  | CI low (Intercept) | 237.0064 | 237.0064 | 0 |  |
+|  | CI low Days | 7.205955 | 7.205955 | 0 |  |
+|  | CI high (Intercept) | 265.8038 | 265.8038 | 0 |  |
+|  | CI high Days | 13.72862 | 13.72862 | 0 |  |
+| Random slopes, model | F | 45.85296 | 45.85296 | 0 | lmerTest::anova(), lme4::VarCorr() |
+|  | denominator df | 16.99998 | 16.99998 | 0 |  |
+|  | AIC | 1755.628 | 1755.628 | 0 |  |
+|  | BIC | 1774.786 | 1774.786 | 0 |  |
+|  | SD intercept | 24.74066 | 24.74066 | 0 |  |
+|  | SD slope | 5.922138 | 5.922138 | 0 |  |
+|  | correlation | 0.06555124 | 0.06555124 | 0 |  |
+|  | SD residual | 25.5918 | 25.5918 | 0 |  |
+| Variance explained | marginal R squared | 0.2786511 | 0.2786511 | 0 | performance::r2_nakagawa() |
+|  | conditional R squared | 0.7992199 | 0.7992199 | 0 |  |
+| Random intercepts, terms | F time | 5.992616 | 5.992616 | 0 | lmerTest::anova(type = 3) |
+|  | F gender | 18.77588 | 18.77588 | 0 |  |
+|  | F time:gender | 41.92727 | 41.92727 | 0 |  |
+|  | denominator df time | 116 | 116 | 0 |  |
+|  | denominator df gender | 58 | 58 | 0 |  |
+|  | denominator df time:gender | 116 | 116 | 0 |  |
+|  | p time | 0.003336502 | 0.003336502 | 0 |  |
+|  | p gender | 5.915176e-05 | 5.915176e-05 | 0 |  |
+|  | p time:gender | 1.982218e-14 | 1.982218e-14 | 0 |  |
+| Random intercepts, variance explained | marginal R squared | 0.2736252 | 0.2736252 | 0 | definitions of Nakagawa et al. (2017) |
+|  | conditional R squared | 0.8616536 | 0.8616536 | 0 |  |
+|  | ICC | 0.8095386 | 0.8095386 | 0 |  |
+| Kenward-Roger | SE (Intercept) | 4.913738 | 4.913738 | 0 | pbkrtest::vcovAdj(), KRmodcomp() |
+|  | SE time \[mid\] | 2.818357 | 2.818357 | 0 |  |
+|  | SE time \[post\] | 2.818357 | 2.818357 | 0 |  |
+|  | SE gender \[female\] | 6.556998 | 6.556998 | 0 |  |
+|  | F gender | 18.77588 | 18.77588 | 0 |  |
+|  | denominator df gender | 58 | 58 | 0 |  |
+| Likelihood-ratio test of mixed models | AIC (ML) intercepts | 1802.079 | 1802.079 | 0 | lme4::anova() |
+|  | AIC (ML) slopes | 1763.939 | 1763.939 | 0 |  |
+|  | chi-squared | 42.1393 | 42.1393 | 0 |  |
+|  | p | 7.072413e-10 | 7.072413e-10 | 0 |  |
 
 The test suite repeats the HC3 and Cook’s distance comparisons on a
 million rows, to show that the fast computation stays exact at that
@@ -360,6 +420,11 @@ table:
 - Bootstrap intervals of robust effect sizes, with the same random seed
   as [`WRS2::akp.effect()`](https://rdrr.io/pkg/WRS2/man/yuen.html).
 - One-sided alternatives, and paired data given in any row order.
+- Mixed models: the published R squared values for the sleep-deprivation
+  data (marginal .279, conditional .799, ICC .722), the F tests of a
+  balanced mixed design against the repeated-measures ANOVA of afex,
+  nested and crossed groups, missing visits, singular fits and a model
+  with 200,000 rows.
 - The text of
   [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),
   [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
@@ -671,6 +736,63 @@ cm <- compare_models(line = m1, quadratic = m2)
 av <- anova(lm(mpg ~ hp, mtcars), lm(mpg ~ hp + I(hp^2), mtcars))
 check("compare_models()", "Nested F", c("F", "p"),
       c(cm$statistic[2], cm$p.value[2]), c(av$F[2], av[["Pr(>F)"]][2]), "stats::anova()")
+
+## Mixed models
+sl <- mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject, random = "slope")
+lt <- lmerTest::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+cs <- coef(summary(lt))
+ci <- lmerTest::contest(lt, diag(2), joint = FALSE, confint = TRUE)
+check("mixed_reg()", "Random slopes, Satterthwaite",
+      paste(rep(c("b", "SE", "df", "t", "p", "CI low", "CI high"), each = 2), sl$x),
+      c(sl$estimate, sl$std.error, sl$df, sl$statistic, sl$p.value, sl$conf.low, sl$conf.high),
+      c(cs, ci$lower, ci$upper), "lmerTest::lmer(), contest()")
+fi <- attr(sl, "info")
+vc <- as.data.frame(lme4::VarCorr(lt))
+check("mixed_reg()", "Random slopes, model",
+      c("F", "denominator df", "AIC", "BIC", "SD intercept", "SD slope", "correlation",
+        "SD residual"),
+      c(fi$fit$statistic, fi$fit$df.error, fi$fit$aic, fi$fit$bic, fi$random$sd[1:2],
+        fi$correlations$r, fi$random$sd[3]),
+      c(anova(lt)[["F value"]], anova(lt)$DenDF, AIC(lt), BIC(lt), vc$sdcor[c(1, 2, 3, 4)]),
+      "lmerTest::anova(), lme4::VarCorr()")
+if (requireNamespace("performance", quietly = TRUE) &&
+    requireNamespace("reformulas", quietly = TRUE)) {
+  r2 <- performance::r2_nakagawa(lt)
+  check("mixed_reg()", "Variance explained", c("marginal R squared", "conditional R squared"),
+        c(fi$fit$r2, fi$fit$r2c), c(r2$R2_marginal, r2$R2_conditional),
+        "performance::r2_nakagawa()")
+}
+ri <- mixed_reg(stroop, formula = score ~ time * gender + (1 | subject))
+lr <- lmerTest::lmer(score ~ time * gender + (1 | subject), stroop)
+ar <- anova(lr, type = 3)
+check("mixed_reg()", "Random intercepts, terms",
+      paste(rep(c("F", "denominator df", "p"), each = 3), attr(ri, "info")$anova$term),
+      unlist(attr(ri, "info")$anova[, c("statistic", "df.error", "p.value")]),
+      c(ar[["F value"]], ar$DenDF, ar[["Pr(>F)"]]), "lmerTest::anova(type = 3)")
+vu <- as.numeric(lme4::VarCorr(lr)$subject)
+vf <- var(drop(model.matrix(lr) %*% lme4::fixef(lr)))
+s2 <- sigma(lr)^2
+check("mixed_reg()", "Random intercepts, variance explained",
+      c("marginal R squared", "conditional R squared", "ICC"),
+      unlist(attr(ri, "info")$fit[c("r2", "r2c", "icc")]),
+      c(vf / (vf + vu + s2), (vf + vu) / (vf + vu + s2), vu / (vu + s2)),
+      "definitions of Nakagawa et al. (2017)")
+kr <- mixed_reg(stroop, c(time, gender), score, group = subject, df.method = "kenward-roger")
+lk <- lme4::lmer(score ~ time + gender + (1 | subject), stroop)
+km <- pbkrtest::KRmodcomp(lk, lme4::lmer(score ~ time + (1 | subject), stroop))
+ak <- attr(kr, "info")$anova
+check("mixed_reg()", "Kenward-Roger",
+      c(paste("SE", kr$x), "F gender", "denominator df gender"),
+      c(kr$std.error, ak$statistic[2], ak$df.error[2]),
+      c(sqrt(diag(as.matrix(pbkrtest::vcovAdj(lk)))), km$test["Ftest", c("stat", "ddf")]),
+      "pbkrtest::vcovAdj(), KRmodcomp()")
+ia <- mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject)
+cl <- compare_models(intercepts = ia, slopes = sl)
+al <- suppressMessages(anova(lme4::lmer(Reaction ~ Days + (1 | Subject), lme4::sleepstudy), lt))
+check("compare_models()", "Likelihood-ratio test of mixed models",
+      c("AIC (ML) intercepts", "AIC (ML) slopes", "chi-squared", "p"),
+      c(cl$aic, cl$statistic[2], cl$p.value[2]),
+      c(al$AIC, al$Chisq[2], al[["Pr(>Chisq)"]][2]), "lme4::anova()")
 
 res <- do.call(rbind, rows)
 res$diff <- abs(res$writr - res$reference)

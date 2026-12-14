@@ -38,6 +38,7 @@ and
 |----|----|
 | How does a response change with one or more predictors (numeric or factors)? | [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md) |
 | Is the relation curved? Polynomials, interactions, any model formula | `linear_reg(degree = 2)`, `linear_reg(formula = )` |
+| Repeated measures or grouped data (patients in clinics) with numeric predictors, unbalanced designs or missing visits? | [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md) |
 | Which growth, saturation or decay curve do the data follow? | [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md) |
 | Which of several models describes the data best? | [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md) |
 

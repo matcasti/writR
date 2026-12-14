@@ -208,6 +208,9 @@ table_one(clinic, "arm", c("age", "sex", "bmi", "activity", "steps"))
 - [Visual
   tour](https://matcasti.github.io/writR/articles/visual-tour.md) shows
   every kind of result as a figure.
+- [Linear, mixed and nonlinear
+  regression](https://matcasti.github.io/writR/articles/regression.md)
+  covers models, from a line to random effects and growth curves.
 - [Reporting in R Markdown and
   Quarto](https://matcasti.github.io/writR/articles/reporting.md) shows
   how to write a results section that updates itself.

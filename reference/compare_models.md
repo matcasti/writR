@@ -2,11 +2,13 @@
 
 Compares two or more models of the same response, fitted to the same
 rows with
-[`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
+[`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md),
+[`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
 or
 [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md),
-by their information criteria and, for nested linear models, by an F
-test of the terms that the larger model adds.
+by their information criteria and, for nested models, by a test of what
+the larger model adds: an F test for linear models and a
+likelihood-ratio test for mixed models.
 
 ## Usage
 
@@ -19,7 +21,8 @@ compare_models(...)
 - ...:
 
   Two or more results of
-  [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
+  [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md),
+  [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
   or
   [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md),
   named to label them (`line = fit1, curve = fit2`).
@@ -30,10 +33,10 @@ A `writR_models` table (a `data.table`) with one row per model and the
 columns of a [writR
 result](https://matcasti.github.io/writR/reference/writR-result.md): `x`
 names the model, `estimate` is its Akaike weight, and `statistic`, `df`,
-`df.error` and `p.value` hold the F test against the model before it,
-when the two are nested linear models. `model` describes the model, and
-`n_par`, `r2`, `adj.r2`, `aic`, `bic`, `delta_aic`, `delta_bic` and
-`weight` are added.
+`df.error` and `p.value` hold the F test or likelihood-ratio test
+against the model before it, when the two are nested linear or mixed
+models. `model` describes the model, and `n_par`, `r2`, `adj.r2`, `aic`,
+`bic`, `delta_aic`, `delta_bic` and `weight` are added.
 
 ## Details
 
@@ -51,6 +54,16 @@ before it, the extra sum-of-squares F test asks whether the added terms
 improve the fit. List the models from the simplest to the most complex
 to test each step.
 
+**Mixed models.** Mixed models fitted by REML are refitted by maximum
+likelihood, so that all criteria compare likelihoods of the same kind (a
+REML likelihood depends on the fixed effects and cannot compare models
+that differ in them; Pinheiro & Bates, 2000). When a mixed model
+contains every fixed term and every random effect of the model before
+it, a likelihood-ratio test (Wilks, 1938) compares them. A test that
+adds random effects is conservative, because it tests a variance at
+zero, the boundary of its range; the methods text says so. The R squared
+column holds the marginal R squared of mixed models.
+
 ## References
 
 Akaike, H. (1974). A new look at the statistical model identification.
@@ -61,13 +74,22 @@ Burnham, K. P., & Anderson, D. R. (2002). *Model selection and
 multimodel inference* (2nd ed.). Springer.
 [doi:10.1007/b97636](https://doi.org/10.1007/b97636)
 
+Pinheiro, J. C., & Bates, D. M. (2000). *Mixed-effects models in S and
+S-PLUS*. Springer. [doi:10.1007/b98882](https://doi.org/10.1007/b98882)
+
 Schwarz, G. (1978). Estimating the dimension of a model. *The Annals of
 Statistics*, 6(2), 461-464.
 [doi:10.1214/aos/1176344136](https://doi.org/10.1214/aos/1176344136)
 
+Wilks, S. S. (1938). The large-sample distribution of the likelihood
+ratio for testing composite hypotheses. *The Annals of Mathematical
+Statistics*, 9(1), 60-62.
+[doi:10.1214/aoms/1177732360](https://doi.org/10.1214/aoms/1177732360)
+
 ## See also
 
 [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md),
+[`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md),
 [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md).
 
 ## Examples

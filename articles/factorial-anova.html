@@ -62,7 +62,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Regression and models</h6></li>
-    <li><a class="dropdown-item" href="../articles/regression.html">Linear and nonlinear regression</a></li>
+    <li><a class="dropdown-item" href="../articles/regression.html">Linear, mixed and nonlinear regression</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
     <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
@@ -270,9 +270,47 @@ epsilons for a model fitted with afex:</p>
 <span><span class="co">#&gt; [1] "none"</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="when-a-mixed-model-fits-better">When a mixed model fits better<a class="anchor" aria-label="anchor" href="#when-a-mixed-model-fits-better"></a>
+</h2>
+<p><code><a href="../reference/aov_r.html">aov_r()</a></code> needs every subject measured in every condition,
+and treats time as categories. When visits are missing, the design is
+unbalanced or a predictor is numeric (days, doses), a linear mixed model
+is the better tool: it keeps every observation and gives each subject
+their own intercept, and their own slope if needed. For balanced data
+like these, its F test of each term matches the ANOVA:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">stroop</span>, formula <span class="op">=</span> <span class="va">score</span> <span class="op">~</span> <span class="va">time</span> <span class="op">*</span> <span class="va">gender</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: the 'findbars' function has moved to the reformulas package. Please</span></span>
+<span><span class="co">#&gt; update your imports, or ask an upstream package maintainer to do so.</span></span>
+<span><span class="co">#&gt; &lt;writR&gt; Linear mixed model of score</span></span>
+<span><span class="co">#&gt;   n = 180 in 60 groups of subject</span></span>
+<span><span class="co">#&gt;   Model: F(5, 129.72) = 22.92, p &lt; .001, marginal R² = .27, conditional R² = .86, ICC = .81 </span></span>
+<span><span class="co">#&gt;                           term      b           95% CI     SE     df      t</span></span>
+<span><span class="co">#&gt;                         &lt;char&gt; &lt;char&gt;           &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt;</span></span>
+<span><span class="co">#&gt;                    (Intercept) 149.63 [139.74, 159.51]   4.96  75.30  30.15</span></span>
+<span><span class="co">#&gt;                     time [mid]  13.26    [7.19, 19.32]   3.06    116   4.33</span></span>
+<span><span class="co">#&gt;                    time [post]  27.01   [20.94, 33.07]   3.06    116   8.82</span></span>
+<span><span class="co">#&gt;                gender [female]  -9.88   [-23.86, 4.10]   7.02  75.30  -1.41</span></span>
+<span><span class="co">#&gt;   time [mid] × gender [female] -16.15  [-24.73, -7.57]   4.33    116  -3.73</span></span>
+<span><span class="co">#&gt;  time [post] × gender [female] -39.45 [-48.03, -30.87]   4.33    116  -9.11</span></span>
+<span><span class="co">#&gt;       p</span></span>
+<span><span class="co">#&gt;  &lt;char&gt;</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;    .163</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;   Random effects (SD): subject: intercept 24.45; residual 11.86 </span></span>
+<span><span class="co">#&gt;   Terms: time F(2, 116) = 5.99, p = .003; gender F(1, 58) = 18.78, p &lt; .001; time:gender F(2, 116) = 41.93, p &lt; .001 </span></span>
+<span><span class="co">#&gt;   Checks: all met.</span></span></code></pre></div>
+<p>The <a href="regression.html">regression article</a> covers mixed
+models in full.</p>
+</div>
+<div class="section level2">
 <h2 id="writing-it-up">Writing it up<a class="anchor" aria-label="anchor" href="#writing-it-up"></a>
 </h2>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">ph</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; The response score was analysed with an analysis of variance (ANOVA)</span></span>
 <span><span class="co">#&gt; with type 3 sums of squares and between-subject factor gender and</span></span>

@@ -62,10 +62,11 @@
   Kruskal-Wallis, Friedman and their robust versions, sphericity, and
   the post-hoc comparisons that follow.
 
-- [Linear and nonlinear
+- [Linear, mixed and nonlinear
   regression](https://matcasti.github.io/writR/articles/regression.md):
 
   Simple, multiple and polynomial regression and any model formula,
+  mixed models with random effects for grouped and repeated data,
   nonlinear growth and saturation curves, and the comparison of
   competing models, each with its checks, text, methods and figure.
 
@@ -115,8 +116,8 @@
   tour](https://matcasti.github.io/writR/articles/visual-tour.md):
 
   Every kind of writR result as a figure: groups, repeated measures,
-  factorial designs, tables, correlations, equivalence and descriptives,
-  in the package theme.
+  factorial designs, tables, correlations, regression and mixed models,
+  equivalence and descriptives, in the package theme.
 
 - [Get started](https://matcasti.github.io/writR/articles/writR.md):
 

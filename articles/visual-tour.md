@@ -90,6 +90,56 @@ plot(corr_matrix(clinic, c("age", "bmi", "sbp_pre", "sbp_post", "steps")))
 
 ![](visual-tour_files/figure-html/unnamed-chunk-9-2.svg)
 
+## Regression and models
+
+A line, or lines by group, with its confidence band; the coefficients
+when there is no single line to draw:
+
+``` r
+
+plot(linear_reg(clinic, c(sbp_pre, arm), sbp_post))
+```
+
+![](visual-tour_files/figure-html/unnamed-chunk-10-1.svg)
+
+``` r
+
+plot(linear_reg(clinic, c(sbp_pre, age, activity), sbp_post))
+```
+
+![](visual-tour_files/figure-html/unnamed-chunk-10-2.svg)
+
+A mixed model: the line of the fixed effects with the fitted line of
+each subject:
+
+``` r
+
+plot(mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject, random = "slope"))
+#> Warning: the 'findbars' function has moved to the reformulas package. Please
+#> update your imports, or ask an upstream package maintainer to do so.
+```
+
+![](visual-tour_files/figure-html/unnamed-chunk-11-1.svg)
+
+A nonlinear curve, and several models of the same data:
+
+``` r
+
+treated <- Puromycin[Puromycin$state == "treated", ]
+plot(nonlinear_reg(treated, conc, rate, model = "michaelis-menten"))
+```
+
+![](visual-tour_files/figure-html/unnamed-chunk-12-1.svg)
+
+``` r
+
+plot(compare_models(line = linear_reg(mtcars, hp, mpg),
+                    quadratic = linear_reg(mtcars, hp, mpg, degree = 2),
+                    exponential = nonlinear_reg(mtcars, hp, mpg, model = "exponential")))
+```
+
+![](visual-tour_files/figure-html/unnamed-chunk-12-2.svg)
+
 ## Equivalence
 
 ``` r
@@ -97,7 +147,7 @@ plot(corr_matrix(clinic, c("age", "bmi", "sbp_pre", "sbp_post", "steps")))
 plot(equivalence_test(clinic, arm, age, bounds = 5))
 ```
 
-![](visual-tour_files/figure-html/unnamed-chunk-10-1.svg)
+![](visual-tour_files/figure-html/unnamed-chunk-13-1.svg)
 
 ## Descriptives
 
@@ -106,7 +156,7 @@ plot(equivalence_test(clinic, arm, age, bounds = 5))
 plot(desc_table(clinic, c("age", "bmi", "sbp_pre"), by = "arm"))
 ```
 
-![](visual-tour_files/figure-html/unnamed-chunk-11-1.svg)
+![](visual-tour_files/figure-html/unnamed-chunk-14-1.svg)
 
 ## Changing a figure
 
@@ -124,7 +174,7 @@ plot(two_sample(clinic, arm, sbp_post)) +
   labs(x = NULL, y = "Systolic pressure after 12 weeks (mmHg)")
 ```
 
-![](visual-tour_files/figure-html/unnamed-chunk-12-1.svg)
+![](visual-tour_files/figure-html/unnamed-chunk-15-1.svg)
 
 and used in your own figures:
 
@@ -136,7 +186,7 @@ ggplot(clinic, aes(sbp_pre, sbp_post, colour = arm)) +
   theme_writr()
 ```
 
-![](visual-tour_files/figure-html/unnamed-chunk-13-1.svg)
+![](visual-tour_files/figure-html/unnamed-chunk-16-1.svg)
 
 To change the colours of every writR figure at once, set the option
 `writR.colors` with the names you want to replace:
@@ -147,7 +197,7 @@ options(writR.colors = list(groups1 = "#1B7837", groups2 = "#762A83"))
 plot(two_sample(clinic, arm, sbp_post))
 ```
 
-![](visual-tour_files/figure-html/unnamed-chunk-14-1.svg)
+![](visual-tour_files/figure-html/unnamed-chunk-17-1.svg)
 
 ``` r
 

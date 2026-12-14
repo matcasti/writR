@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Linear and nonlinear regression • writR</title>
+<title>Linear, mixed and nonlinear regression • writR</title>
 <!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
 <link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
@@ -15,9 +15,9 @@
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Linear and nonlinear regression">
-<meta name="description" content="Simple, multiple and polynomial regression and any model formula, nonlinear growth and saturation curves, and the comparison of competing models, each with its checks, text, methods and figure.">
-<meta property="og:description" content="Simple, multiple and polynomial regression and any model formula, nonlinear growth and saturation curves, and the comparison of competing models, each with its checks, text, methods and figure.">
+<meta property="og:title" content="Linear, mixed and nonlinear regression">
+<meta name="description" content="Simple, multiple and polynomial regression and any model formula, mixed models with random effects for grouped and repeated data, nonlinear growth and saturation curves, and the comparison of competing models, each with its checks, text, methods and figure.">
+<meta property="og:description" content="Simple, multiple and polynomial regression and any model formula, mixed models with random effects for grouped and repeated data, nonlinear growth and saturation curves, and the comparison of competing models, each with its checks, text, methods and figure.">
 <meta property="og:image" content="https://matcasti.github.io/writR/reference/figures/logo.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@matias_science">
@@ -62,7 +62,7 @@
     <li><a class="dropdown-item" href="../articles/categorical.html">Categorical data</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Regression and models</h6></li>
-    <li><a class="dropdown-item" href="../articles/regression.html">Linear and nonlinear regression</a></li>
+    <li><a class="dropdown-item" href="../articles/regression.html">Linear, mixed and nonlinear regression</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Reporting</h6></li>
     <li><a class="dropdown-item" href="../articles/data-to-paper.html">From data to paper</a></li>
@@ -103,7 +103,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-      <img src="../logo.png" class="logo" alt=""><h1>Linear and nonlinear regression</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Linear, mixed and nonlinear regression</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/matcasti/writR/blob/main/vignettes/articles/regression.Rmd" class="external-link"><code>vignettes/articles/regression.Rmd</code></a></small>
@@ -114,7 +114,7 @@
     
 <p>Regression asks how a response changes with one or more predictors,
 and model-based inference asks which of several models describes the
-data best. writR has three functions for this, which follow the same
+data best. writR has four functions for this, which follow the same
 contract as the tests: one row per coefficient, the checks kept with the
 result, and <code><a href="../reference/results_text.html">results_text()</a></code>, <code><a href="../reference/methods_text.html">methods_text()</a></code>,
 <code><a href="../reference/lablr.html">lablr()</a></code>, <code><a href="../reference/report_table.html">report_table()</a></code> and
@@ -135,10 +135,15 @@ predictors, factors, polynomials, interactions, transformations</td>
 <td><code><a href="../reference/linear_reg.html">linear_reg()</a></code></td>
 </tr>
 <tr class="even">
+<td>The same, when observations come in groups: repeated measures of
+each subject, patients within clinics</td>
+<td><code><a href="../reference/mixed_reg.html">mixed_reg()</a></code></td>
+</tr>
+<tr class="odd">
 <td>Which curve does the response follow? Growth, saturation, decay</td>
 <td><code><a href="../reference/nonlinear_reg.html">nonlinear_reg()</a></code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Which of these models is better?</td>
 <td><code><a href="../reference/compare_models.html">compare_models()</a></code></td>
 </tr>
@@ -339,6 +344,194 @@ one factor, the plot draws one line per level:</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="mixed-models-grouped-and-repeated-data">Mixed models: grouped and repeated data<a class="anchor" aria-label="anchor" href="#mixed-models-grouped-and-repeated-data"></a>
+</h2>
+<p>When the observations come in groups (several measures of each
+subject, patients treated in the same clinic), those of a group are more
+alike than those of different groups, and a regression that ignores it
+has standard errors that are too small. A linear mixed model adds random
+effects: each group gets its own intercept and, if needed, its own
+slope, drawn from a normal distribution whose standard deviation the
+model estimates. Unlike the repeated-measures ANOVA of
+<code><a href="../reference/aov_r.html">aov_r()</a></code>, it takes numeric predictors, groups of different
+sizes and subjects with missing visits.</p>
+<p><code><a href="../reference/mixed_reg.html">mixed_reg()</a></code> takes the predictors in <code>x</code>, the
+response in <code>y</code> and the column of the groups in
+<code>group</code>. Here reaction time is measured on ten days of sleep
+deprivation in 18 subjects, and each subject has their own starting
+point and their own rate of change (<code>random = "slope"</code>):</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sleep</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span></span>
+<span><span class="va">slopes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">sleep</span>, x <span class="op">=</span> <span class="va">Days</span>, y <span class="op">=</span> <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span>, random <span class="op">=</span> <span class="st">"slope"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: the 'findbars' function has moved to the reformulas package. Please</span></span>
+<span><span class="co">#&gt; update your imports, or ask an upstream package maintainer to do so.</span></span>
+<span><span class="va">slopes</span></span>
+<span><span class="co">#&gt; &lt;writR&gt; Linear mixed model of Reaction</span></span>
+<span><span class="co">#&gt;   n = 180 in 18 groups of Subject</span></span>
+<span><span class="co">#&gt;   Model: F(1, 17) = 45.85, p &lt; .001, marginal R² = .28, conditional R² = .80, ICC = .72 </span></span>
+<span><span class="co">#&gt;         term      b           95% CI     SE     df      t      p      β</span></span>
+<span><span class="co">#&gt;       &lt;char&gt; &lt;char&gt;           &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt;</span></span>
+<span><span class="co">#&gt;  (Intercept) 251.41 [237.01, 265.80]   6.82     17  36.84 &lt; .001       </span></span>
+<span><span class="co">#&gt;         Days  10.47    [7.21, 13.73]   1.55     17   6.77 &lt; .001   0.54</span></span>
+<span><span class="co">#&gt;   Random effects (SD): Subject: intercept 24.74; Subject: slope of Days 5.92; residual 25.59 </span></span>
+<span><span class="co">#&gt;   Correlation of random effects: Subject: intercept with slope of Days .07 </span></span>
+<span><span class="co">#&gt;   Checks: not met: normality and variance.</span></span></code></pre></div>
+<p>The table reads like that of <code><a href="../reference/linear_reg.html">linear_reg()</a></code>, with one
+difference: each coefficient has its own degrees of freedom, from the
+Satterthwaite approximation (or Kenward-Roger with
+<code>df.method = "kenward-roger"</code>, which also corrects the
+standard errors in small samples). Under it, the standard deviations of
+the random effects say how much subjects differ in their starting point
+and their slope, and the correlation between the two whether subjects
+who start slower also change faster. The model line gives the marginal
+R², the variance explained by the fixed effects, the conditional R²,
+explained by fixed and random effects together, and the intraclass
+correlation (ICC), the share of the remaining variance that lies between
+subjects.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/results_text.html">results_text</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">)</span></span>
+<span><span class="co">#&gt; A linear mixed model of Reaction on Days, with random intercepts and</span></span>
+<span><span class="co">#&gt; slopes of Days for Subject, was fitted to 180 observations in 18 groups</span></span>
+<span><span class="co">#&gt; of Subject. The fixed effects explained 27.9% of the variance of</span></span>
+<span><span class="co">#&gt; Reaction (marginal R² = .28, F(1, 17) = 45.85, p &lt; .001) and fixed and</span></span>
+<span><span class="co">#&gt; random effects together 79.9% (conditional R² = .80); the intraclass</span></span>
+<span><span class="co">#&gt; correlation was .72. Reaction increased by 10.47 per unit of Days (b =</span></span>
+<span><span class="co">#&gt; 10.47, 95% CI [7.21, 13.73], t(17) = 6.77, p &lt; .001, β = 0.54). The</span></span>
+<span><span class="co">#&gt; standard deviation was 24.74 for the intercept and 5.92 for the slope</span></span>
+<span><span class="co">#&gt; of Days between groups of Subject (correlation .07), and that of the</span></span>
+<span><span class="co">#&gt; residuals 25.59.</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">)</span></span></code></pre></div>
+<p><img src="regression_files/figure-html/unnamed-chunk-12-1.svg" class="r-plt" alt="" width="100%"></p>
+<p>The plot shows the line of the fixed effects, the average subject,
+with its confidence band, and the fitted line of each subject in
+grey.</p>
+<p>Is a random slope needed, or is a random intercept enough?
+<code><a href="../reference/compare_models.html">compare_models()</a></code> refits both models by maximum likelihood
+and compares them with a likelihood-ratio test; testing a variance at
+zero, the boundary of its range, makes the test conservative, and the
+methods text says so:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">intercepts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">sleep</span>, <span class="va">Days</span>, <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span><span class="op">)</span></span>
+<span><span class="va">cmp_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span>intercepts <span class="op">=</span> <span class="va">intercepts</span>, slopes <span class="op">=</span> <span class="va">slopes</span><span class="op">)</span></span>
+<span><span class="va">cmp_mixed</span></span>
+<span><span class="co">#&gt; &lt;writR&gt; Comparison of 2 models of Reaction (n = 180)</span></span>
+<span><span class="co">#&gt;  Model      Terms                       Parameters R²  AIC    ΔAIC </span></span>
+<span><span class="co">#&gt;  intercepts Days + (1 | Subject)        4          .28 1802.1 38.14</span></span>
+<span><span class="co">#&gt;  slopes     Days + (1 + Days | Subject) 6          .28 1763.9 0.00 </span></span>
+<span><span class="co">#&gt;  Akaike weight BIC    Test (vs previous)     </span></span>
+<span><span class="co">#&gt;  &lt; .01         1814.9                        </span></span>
+<span><span class="co">#&gt;  1.00          1783.1 χ²(2) = 42.14, p &lt; .001</span></span>
+<span><span class="co">#&gt;   Lowest AIC: slopes.</span></span>
+<span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="va">cmp_mixed</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Models were compared with the Akaike and Bayesian information criteria</span></span>
+<span><span class="co">#&gt; (AIC and BIC), and Akaike weights were computed as the relative support</span></span>
+<span><span class="co">#&gt; for each model. Mixed models fitted by restricted maximum likelihood</span></span>
+<span><span class="co">#&gt; were refitted by maximum likelihood for the comparison. Nested mixed</span></span>
+<span><span class="co">#&gt; models were also compared with likelihood-ratio tests. Tests of added</span></span>
+<span><span class="co">#&gt; random effects are conservative, because the variance under the null</span></span>
+<span><span class="co">#&gt; hypothesis lies at the boundary of its range. Analyses were run in R</span></span>
+<span><span class="co">#&gt; (version 4.6.2) with the writR package (version 2.0.0).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; References</span></span>
+<span><span class="co">#&gt; - Akaike, H. (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control, 19(6), 716-723. https://doi.org/10.1109/TAC.1974.1100705</span></span>
+<span><span class="co">#&gt; - Burnham, K. P., &amp; Anderson, D. R. (2002). Model selection and multimodel inference: A practical information-theoretic approach (2nd ed.). Springer. https://doi.org/10.1007/b97636</span></span>
+<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838</span></span>
+<span><span class="co">#&gt; - Pinheiro, J. C., &amp; Bates, D. M. (2000). Mixed-effects models in S and S-PLUS. Springer. https://doi.org/10.1007/b98882</span></span>
+<span><span class="co">#&gt; - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/</span></span>
+<span><span class="co">#&gt; - Schwarz, G. (1978). Estimating the dimension of a model. The Annals of Statistics, 6(2), 461-464. https://doi.org/10.1214/aos/1176344136</span></span>
+<span><span class="co">#&gt; - Wilks, S. S. (1938). The large-sample distribution of the likelihood ratio for testing composite hypotheses. The Annals of Mathematical Statistics, 9(1), 60-62. https://doi.org/10.1214/aoms/1177732360</span></span></code></pre></div>
+<p>Factors work as in <code><a href="../reference/linear_reg.html">linear_reg()</a></code>, and terms with more
+than one coefficient get an F test of the whole term. In the Stroop
+data, each subject is measured before, during and after training:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">stroop_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">stroop</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">gender</span><span class="op">)</span>, y <span class="op">=</span> <span class="va">score</span>, group <span class="op">=</span> <span class="va">subject</span><span class="op">)</span></span>
+<span><span class="va">stroop_fit</span></span>
+<span><span class="co">#&gt; &lt;writR&gt; Linear mixed model of score</span></span>
+<span><span class="co">#&gt;   n = 180 in 60 groups of subject</span></span>
+<span><span class="co">#&gt;   Model: F(3, 87.47) = 8.62, p &lt; .001, marginal R² = .21, conditional R² = .77, ICC = .70 </span></span>
+<span><span class="co">#&gt;             term      b           95% CI     SE     df      t      p      β</span></span>
+<span><span class="co">#&gt;           &lt;char&gt; &lt;char&gt;           &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt;</span></span>
+<span><span class="co">#&gt;      (Intercept) 158.89 [149.10, 168.69]   4.91  72.63  32.34 &lt; .001       </span></span>
+<span><span class="co">#&gt;       time [mid]   5.18   [-0.40, 10.76]   2.82    118   1.84   .068   0.16</span></span>
+<span><span class="co">#&gt;      time [post]   7.28    [1.70, 12.86]   2.82    118   2.58   .011   0.23</span></span>
+<span><span class="co">#&gt;  gender [female] -28.41 [-41.54, -15.29]   6.56     58  -4.33 &lt; .001  -0.90</span></span>
+<span><span class="co">#&gt;   Random effects (SD): subject: intercept 23.78; residual 15.44 </span></span>
+<span><span class="co">#&gt;   Terms: time F(2, 118) = 3.54, p = .032; gender F(1, 58) = 18.78, p &lt; .001 </span></span>
+<span><span class="co">#&gt;   Checks: all met.</span></span>
+<span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="va">stroop_fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; The response score was modelled with a linear mixed model with time and</span></span>
+<span><span class="co">#&gt; gender as fixed effects and random intercepts for subject, fitted by</span></span>
+<span><span class="co">#&gt; restricted maximum likelihood (REML) with the lme4 package. Factors</span></span>
+<span><span class="co">#&gt; entered the model as indicator variables contrasting each level with</span></span>
+<span><span class="co">#&gt; the first. Coefficients were tested with t tests, and terms and the</span></span>
+<span><span class="co">#&gt; whole set of fixed effects with F tests (type III), with the</span></span>
+<span><span class="co">#&gt; Satterthwaite approximation to the degrees of freedom, as implemented</span></span>
+<span><span class="co">#&gt; in lmerTest; coefficients are reported with 95% confidence intervals.</span></span>
+<span><span class="co">#&gt; The variance explained was summarized by the marginal (fixed effects)</span></span>
+<span><span class="co">#&gt; and conditional (fixed and random effects) R-squared, and the</span></span>
+<span><span class="co">#&gt; clustering by the adjusted intraclass correlation. The model was</span></span>
+<span><span class="co">#&gt; checked for normality of the residuals and of the random effects with</span></span>
+<span><span class="co">#&gt; the Shapiro-Wilk test, constant variance with the studentized</span></span>
+<span><span class="co">#&gt; Breusch-Pagan test on the fitted values, multicollinearity with</span></span>
+<span><span class="co">#&gt; generalized variance inflation factors and boundary (singular) fits and</span></span>
+<span><span class="co">#&gt; convergence. Standardized coefficients were obtained by multiplying</span></span>
+<span><span class="co">#&gt; each coefficient by the standard deviation of its term and dividing by</span></span>
+<span><span class="co">#&gt; that of the response; for factors only the response was standardized.</span></span>
+<span><span class="co">#&gt; Analyses were run in R (version 4.6.2) with the writR package (version</span></span>
+<span><span class="co">#&gt; 2.0.0).</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; References</span></span>
+<span><span class="co">#&gt; - Bates, D., Mächler, M., Bolker, B., &amp; Walker, S. (2015). Fitting linear mixed-effects models using lme4. Journal of Statistical Software, 67(1), 1-48. https://doi.org/10.18637/jss.v067.i01</span></span>
+<span><span class="co">#&gt; - Breusch, T. S., &amp; Pagan, A. R. (1979). A simple test for heteroscedasticity and random coefficient variation. Econometrica, 47(5), 1287-1294. https://doi.org/10.2307/1911963</span></span>
+<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838</span></span>
+<span><span class="co">#&gt; - Fox, J., &amp; Monette, G. (1992). Generalized collinearity diagnostics. Journal of the American Statistical Association, 87(417), 178-183. https://doi.org/10.1080/01621459.1992.10475190</span></span>
+<span><span class="co">#&gt; - Koenker, R. (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics, 17(1), 107-112. https://doi.org/10.1016/0304-4076(81)90062-2</span></span>
+<span><span class="co">#&gt; - Kuznetsova, A., Brockhoff, P. B., &amp; Christensen, R. H. B. (2017). lmerTest package: Tests in linear mixed effects models. Journal of Statistical Software, 82(13), 1-26. https://doi.org/10.18637/jss.v082.i13</span></span>
+<span><span class="co">#&gt; - Nakagawa, S., &amp; Schielzeth, H. (2013). A general and simple method for obtaining R2 from generalized linear mixed-effects models. Methods in Ecology and Evolution, 4(2), 133-142. https://doi.org/10.1111/j.2041-210x.2012.00261.x</span></span>
+<span><span class="co">#&gt; - Nakagawa, S., Johnson, P. C. D., &amp; Schielzeth, H. (2017). The coefficient of determination R2 and intra-class correlation coefficient from generalized linear mixed-effects models revisited and expanded. Journal of the Royal Society Interface, 14(134), 20170213. https://doi.org/10.1098/rsif.2017.0213</span></span>
+<span><span class="co">#&gt; - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/</span></span>
+<span><span class="co">#&gt; - Satterthwaite, F. E. (1946). An approximate distribution of estimates of variance components. Biometrics Bulletin, 2(6), 110-114. https://doi.org/10.2307/3002019</span></span>
+<span><span class="co">#&gt; - Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591</span></span></code></pre></div>
+<p>Anything else that lme4 fits goes in <code>formula</code>: nested
+groups (<code>(1 | school / class)</code>), crossed groups
+(<code>(1 | subject) + (1 | item)</code>, or
+<code>group = c(subject, item)</code>), uncorrelated random effects
+(<code>(1 + Days || Subject)</code>) and interactions:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">stroop</span>, formula <span class="op">=</span> <span class="va">score</span> <span class="op">~</span> <span class="va">time</span> <span class="op">*</span> <span class="va">gender</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;writR&gt; Linear mixed model of score</span></span>
+<span><span class="co">#&gt;   n = 180 in 60 groups of subject</span></span>
+<span><span class="co">#&gt;   Model: F(5, 129.72) = 22.92, p &lt; .001, marginal R² = .27, conditional R² = .86, ICC = .81 </span></span>
+<span><span class="co">#&gt;                           term      b           95% CI     SE     df      t</span></span>
+<span><span class="co">#&gt;                         &lt;char&gt; &lt;char&gt;           &lt;char&gt; &lt;char&gt; &lt;char&gt; &lt;char&gt;</span></span>
+<span><span class="co">#&gt;                    (Intercept) 149.63 [139.74, 159.51]   4.96  75.30  30.15</span></span>
+<span><span class="co">#&gt;                     time [mid]  13.26    [7.19, 19.32]   3.06    116   4.33</span></span>
+<span><span class="co">#&gt;                    time [post]  27.01   [20.94, 33.07]   3.06    116   8.82</span></span>
+<span><span class="co">#&gt;                gender [female]  -9.88   [-23.86, 4.10]   7.02  75.30  -1.41</span></span>
+<span><span class="co">#&gt;   time [mid] × gender [female] -16.15  [-24.73, -7.57]   4.33    116  -3.73</span></span>
+<span><span class="co">#&gt;  time [post] × gender [female] -39.45 [-48.03, -30.87]   4.33    116  -9.11</span></span>
+<span><span class="co">#&gt;       p</span></span>
+<span><span class="co">#&gt;  &lt;char&gt;</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;    .163</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;  &lt; .001</span></span>
+<span><span class="co">#&gt;   Random effects (SD): subject: intercept 24.45; residual 11.86 </span></span>
+<span><span class="co">#&gt;   Terms: time F(2, 116) = 5.99, p = .003; gender F(1, 58) = 18.78, p &lt; .001; time:gender F(2, 116) = 41.93, p &lt; .001 </span></span>
+<span><span class="co">#&gt;   Checks: all met.</span></span></code></pre></div>
+<p>The checks cover the residuals and the random effects of each group
+(Shapiro-Wilk), constant variance, multicollinearity, and two problems
+of mixed models: a boundary (singular) fit, where a variance is
+estimated as zero or a correlation as -1 or 1, a sign that the random
+part is more complex than the data support, and a lack of convergence.
+With fewer than 5 groups, <code><a href="../reference/mixed_reg.html">mixed_reg()</a></code> warns that the
+variance between groups cannot be estimated well; entering the grouping
+column as a fixed factor in <code><a href="../reference/linear_reg.html">linear_reg()</a></code> is then the better
+choice.</p>
+</div>
+<div class="section level2">
 <h2 id="nonlinear-regression">Nonlinear regression<a class="anchor" aria-label="anchor" href="#nonlinear-regression"></a>
 </h2>
 <p>Some relations follow a curve whose parameters have a meaning of
@@ -392,7 +585,7 @@ themselves:</p>
 </table>
 <p>The rate of an enzymatic reaction by the concentration of its
 substrate:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">treated</span> <span class="op">&lt;-</span> <span class="va">Puromycin</span><span class="op">[</span><span class="va">Puromycin</span><span class="op">$</span><span class="va">state</span> <span class="op">==</span> <span class="st">"treated"</span>, <span class="op">]</span></span>
 <span><span class="va">mm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/nonlinear_reg.html">nonlinear_reg</a></span><span class="op">(</span><span class="va">treated</span>, x <span class="op">=</span> <span class="va">conc</span>, y <span class="op">=</span> <span class="va">rate</span>, model <span class="op">=</span> <span class="st">"michaelis-menten"</span><span class="op">)</span></span>
 <span><span class="va">mm</span></span>
@@ -411,7 +604,7 @@ substrate:</p>
 <span><span class="co">#&gt; half the asymptote, was 0.064, 95% CI [0.046, 0.083], t(10) = 7.74, p &lt;</span></span>
 <span><span class="co">#&gt; .001.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">mm</span><span class="op">)</span></span></code></pre></div>
-<p><img src="regression_files/figure-html/unnamed-chunk-11-1.svg" class="r-plt" alt="" width="100%"></p>
+<p><img src="regression_files/figure-html/unnamed-chunk-16-1.svg" class="r-plt" alt="" width="100%"></p>
 <p>The <code>description</code> column says what each parameter means,
 and the text uses it. The residuals are checked for normality and
 constant variance, and HC3 standard errors, computed from the gradient
@@ -419,7 +612,7 @@ of the curve, replace the usual ones when the variance is not
 constant.</p>
 <p>For any other curve, give a <code>formula</code> whose parameters are
 not columns of the data, and their starting values:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/nonlinear_reg.html">nonlinear_reg</a></span><span class="op">(</span><span class="va">treated</span>, formula <span class="op">=</span> <span class="va">rate</span> <span class="op">~</span> <span class="va">Vm</span> <span class="op">*</span> <span class="va">conc</span> <span class="op">/</span> <span class="op">(</span><span class="va">K</span> <span class="op">+</span> <span class="va">conc</span><span class="op">)</span>,</span>
 <span>              start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Vm <span class="op">=</span> <span class="fl">200</span>, K <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Nonlinear regression (nonlinear curve) of rate</span></span>
@@ -440,7 +633,7 @@ of the same rows by their AIC and BIC, the distance of each from the
 best, and the Akaike weight of each (its relative support, from 0 to 1).
 When a linear model adds terms to the one before it, an F test says
 whether the added terms improve the fit:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span></span>
 <span>  line <span class="op">=</span> <span class="fu"><a href="../reference/linear_reg.html">linear_reg</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="va">hp</span>, <span class="va">mpg</span><span class="op">)</span>,</span>
 <span>  quadratic <span class="op">=</span> <span class="fu"><a href="../reference/linear_reg.html">linear_reg</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="va">hp</span>, <span class="va">mpg</span>, degree <span class="op">=</span> <span class="fl">2</span><span class="op">)</span>,</span>
@@ -462,7 +655,7 @@ whether the added terms improve the fit:</p>
 <span><span class="co">#&gt; (Akaike weight = .95), followed by exponential (ΔAIC = 6.02). Quadratic</span></span>
 <span><span class="co">#&gt; fitted significantly better than line, F(1, 29) = 18.27, p &lt; .001.</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span></span></code></pre></div>
-<p><img src="regression_files/figure-html/unnamed-chunk-13-1.svg" class="r-plt" alt="" width="100%"></p>
+<p><img src="regression_files/figure-html/unnamed-chunk-18-1.svg" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="large-data-and-complex-models">Large data and complex models<a class="anchor" aria-label="anchor" href="#large-data-and-complex-models"></a>
@@ -472,7 +665,7 @@ the QR decomposition that the model already holds, without any matrix of
 size <em>n</em> by <em>n</em>, so the time grows in proportion to the
 number of rows. A model with a million rows and several predictors, all
 its checks and HC3 standard errors takes a few seconds:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1e6</span></span>
 <span><span class="va">big</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, x2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, g <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="va">letters</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="va">n</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">big</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">big</span><span class="op">$</span><span class="va">x1</span> <span class="op">-</span> <span class="va">big</span><span class="op">$</span><span class="va">x2</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">big</span><span class="op">$</span><span class="va">g</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
@@ -482,6 +675,17 @@ points, and say so in the caption, while the curve and its band use
 every row. Nonlinear curves on many rows take their starting values from
 5000 rows spread over the range of the predictor, then fit every row
 from there.</p>
+<p>Mixed models are fitted with the sparse matrices of lme4, so they
+also grow with the number of rows and groups rather than with their
+square. Above 100,000 rows the numerical check of the gradient, which
+can take longer than the fit itself, is skipped and convergence is
+judged from the optimizer. A model with a million rows in 20,000 groups
+takes about 20 seconds:</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1e6</span></span>
+<span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">20000</span>, each <span class="op">=</span> <span class="fl">50</span><span class="op">)</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">49</span>, <span class="fl">20000</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">long</span><span class="op">$</span><span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">10</span> <span class="op">+</span> <span class="fl">0.3</span> <span class="op">*</span> <span class="va">long</span><span class="op">$</span><span class="va">time</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">20000</span><span class="op">)</span><span class="op">[</span><span class="va">long</span><span class="op">$</span><span class="va">id</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">long</span>, <span class="va">time</span>, <span class="va">y</span>, group <span class="op">=</span> <span class="va">id</span><span class="op">)</span></span></code></pre></div>
 <p>For complex linear models, <code>formula</code> takes interactions of
 any order, splines (<code>splines::ns(age, 3)</code>) and
 transformations, and rank-deficient designs stop with the names of the
@@ -490,9 +694,9 @@ terms that cannot be estimated.</p>
 <div class="section level2">
 <h2 id="in-the-report">In the report<a class="anchor" aria-label="anchor" href="#in-the-report"></a>
 </h2>
-<p>The three results go into <code><a href="../reference/report_table.html">report_table()</a></code> and
+<p>The four results go into <code><a href="../reference/report_table.html">report_table()</a></code> and
 <code><a href="../reference/write_report.html">write_report()</a></code> like any other analysis:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/report_table.html">report_table</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Effect         Test              Statistic      p      Effect size</span></span>
 <span><span class="co">#&gt;  (Intercept)    Linear regression t(116) = -2.24 .027   b = -17.99 </span></span>
@@ -512,20 +716,42 @@ terms that cannot be estimated.</p>
 <span><span class="co">#&gt;  F test (vs previous)      </span></span>
 <span><span class="co">#&gt;                            </span></span>
 <span><span class="co">#&gt;  F(1, 29) = 18.27, p &lt; .001</span></span>
-<span><span class="co">#&gt; </span></span></code></pre></div>
+<span><span class="co">#&gt; </span></span>
+<span><span class="fu"><a href="../reference/report_table.html">report_table</a></span><span class="op">(</span><span class="va">slopes</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  Effect      Test                                  Statistic     p     </span></span>
+<span><span class="co">#&gt;  (Intercept) Linear mixed model (Satterthwaite df) t(17) = 36.84 &lt; .001</span></span>
+<span><span class="co">#&gt;  Days        Linear mixed model (Satterthwaite df) t(17) = 6.77  &lt; .001</span></span>
+<span><span class="co">#&gt;  Effect size CI              </span></span>
+<span><span class="co">#&gt;  b = 251.41  [237.01, 265.80]</span></span>
+<span><span class="co">#&gt;  b = 10.47   [7.21, 13.73]</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
+<p>Bates, D., Maechler, M., Bolker, B., &amp; Walker, S. (2015). Fitting
+linear mixed-effects models using lme4. <em>Journal of Statistical
+Software</em>, 67(1), 1-48.</p>
 <p>Fox, J., &amp; Monette, G. (1992). Generalized collinearity
 diagnostics. <em>Journal of the American Statistical Association</em>,
 87(417), 178-183.</p>
+<p>Kenward, M. G., &amp; Roger, J. H. (1997). Small sample inference for
+fixed effects from restricted maximum likelihood. <em>Biometrics</em>,
+53(3), 983-997.</p>
 <p>Koenker, R. (1981). A note on studentizing a test for
 heteroscedasticity. <em>Journal of Econometrics</em>, 17(1),
 107-112.</p>
+<p>Kuznetsova, A., Brockhoff, P. B., &amp; Christensen, R. H. B. (2017).
+lmerTest package: Tests in linear mixed effects models. <em>Journal of
+Statistical Software</em>, 82(13), 1-26.</p>
 <p>Long, J. S., &amp; Ervin, L. H. (2000). Using heteroscedasticity
 consistent standard errors in the linear regression model. <em>The
 American Statistician</em>, 54(3), 217-224.</p>
+<p>Nakagawa, S., Johnson, P. C. D., &amp; Schielzeth, H. (2017). The
+coefficient of determination R2 and intra-class correlation coefficient
+from generalized linear mixed-effects models revisited and expanded.
+<em>Journal of the Royal Society Interface</em>, 14(134), 20170213.</p>
+<p>Satterthwaite, F. E. (1946). An approximate distribution of estimates
+of variance components. <em>Biometrics Bulletin</em>, 2(6), 110-114.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
