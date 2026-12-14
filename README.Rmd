@@ -42,6 +42,9 @@ references.
   (`methods_text()`), tables for papers (`desc_table()`, `table_one()`,
   `report_table()`), figures (`plot()`) and all of them in one Word, HTML or
   Markdown document (`write_report()`).
+- **Prepare the data**: repeated measures from one column per time to one
+  row per time (`to_long()`) and variable labels from SPSS, Stata or SAS
+  files (`var_labels()`).
 - **Teach**: data with a known truth (`simulate_groups()`,
   `simulate_correlation()`) and a simulated trial (`clinic`).
 

@@ -108,6 +108,8 @@ plot.writR_corr <- function(x, title = NULL, subtitle = NULL, ...) {
     ggplot2::scale_fill_gradient2(low = col[["accent"]], mid = "white", high = col[["main"]],
                                   limits = c(-1, 1), name = .es_symbol(x$effectsize[1L],
                                                                        FALSE)$symbol) +
+    ggplot2::scale_x_discrete(labels = function(v) .lab_name(v, NULL)) +
+    ggplot2::scale_y_discrete(labels = function(v) .lab_name(v, NULL)) +
     ggplot2::labs(x = NULL, y = NULL,
                   title = title %||% x$method[1L],
                   subtitle = subtitle %||% sprintf("* p < .05 after %s adjustment",

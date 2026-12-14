@@ -16,12 +16,22 @@ function, and every number in the text comes from the data.
 ## 1. Describe the sample
 
 The first table of a paper compares the arms at baseline. Name the columns
-with or without quotes, or as a range:
+with or without quotes, or as a range. Each column header carries its *n*,
+and `overall = TRUE` adds the whole sample:
 
 ```{r}
-t1 <- table_one(clinic, arm, c(age, sex, bmi, smoker, sbp_pre))
+t1 <- table_one(clinic, arm, c(age, sex, bmi, smoker, sbp_pre), overall = TRUE)
 t1
 ```
+
+Data imported from SPSS, Stata or SAS with haven keep their variable labels
+as attributes. `var_labels()` collects them, and takes more labels of your
+own, so that tables, sentences and figures use the words of the paper (see
+step 3).
+
+When the repeated measures of each subject sit in one column per time,
+`to_long()` puts them in one row per time, ready for `two_sample()` or
+`k_sample()` with `paired = TRUE`.
 
 ## 2. Run the tests
 
@@ -60,10 +70,17 @@ Variable names are replaced by the words of the paper with `labels`. Set
 them once with an option and every sentence uses them:
 
 ```{r}
-options(writR.labels = c(sbp_post = "systolic pressure after 12 weeks",
-                         steps = "daily steps", activity = "physical activity"))
+options(writR.labels = var_labels(clinic,
+                                   sbp_post = "systolic pressure after 12 weeks",
+                                   steps = "daily steps", activity = "physical activity"))
 results_text(bp)
 results_text(steps)
+```
+
+The labels reach the figures and the tables as well:
+
+```{r, fig.alt = "Systolic pressure after 12 weeks by arm, with every patient shown."}
+plot(bp)
 ```
 
 Tables of results are written too, one sentence per term, comparison or

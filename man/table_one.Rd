@@ -11,6 +11,7 @@ table_one(
   type = "auto",
   digits = 1,
   p.adjust.method = "none",
+  overall = FALSE,
   markdown = FALSE,
   ...
 )
@@ -33,6 +34,8 @@ Defaults to every column except \code{x} and \code{rowid}.}
 \item{p.adjust.method}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}} across the variables.
 Default \code{"none"}, as usual for a descriptive table; use \code{"holm"} when the
 variables answer one question together.}
+
+\item{overall}{\code{TRUE} adds a column with the whole sample.}
 
 \item{markdown}{\code{TRUE} writes the test labels for R Markdown or Quarto.}
 

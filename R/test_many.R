@@ -105,6 +105,7 @@ print.writR_many <- function(x, ...) {
 #'
 #' @inheritParams test_many
 #' @param x The grouping variable, with or without quotes.
+#' @param overall `TRUE` adds a column with the whole sample.
 #' @param digits Decimals of the descriptive statistics. Default `1`.
 #' @param markdown `TRUE` writes the test labels for R Markdown or Quarto.
 #'
@@ -125,7 +126,7 @@ print.writR_many <- function(x, ...) {
 #'   knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
 #' @export
 table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
-                      p.adjust.method = "none", markdown = FALSE, ...) {
+                      p.adjust.method = "none", overall = FALSE, markdown = FALSE, ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   if (missing(x)) stop("`x` must name the grouping column.", call. = FALSE)
   env <- parent.frame()
@@ -133,6 +134,7 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
   vars <- .select_cols(substitute(vars), data, env, "vars")
   .check_columns(data, x, "x")
   .check_flag(markdown, "markdown")
+  .check_flag(overall, "overall")
   vars <- vars %||% setdiff(names(data), x)
   d <- data[!is.na(data[[x]]), , drop = FALSE]
   desc <- do.call(desc_table, list(d, vars, by = x, type = type, digits = digits))
@@ -147,12 +149,24 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
     hit <- desc$group == g
     wide[[g]] <- desc$text[hit][match(wkey, key[hit])]
   }
+  if (overall) {
+    all <- do.call(desc_table, list(d, vars, type = type, digits = digits))
+    akey <- paste(all$variable, all$level, sep = "\r")
+    wide[["Overall"]] <- all$text[match(wkey, akey)]
+  }
+  cols <- c(groups, if (overall) "Overall")
+  # Column headers carry the size of each group: "control (n = 60)".
+  sizes <- c(vapply(groups, function(g) sum(d[[x]] == g, na.rm = TRUE), 0L),
+             if (overall) nrow(d))
+  heads <- sprintf("%s (n = %d)", cols, sizes)
   first <- !duplicated(wide$variable)
   m <- match(wide$variable, tests$variable)
   p <- if (p.adjust.method == "none") tests$p.value else tests$p.adjusted
-  out <- data.frame(Variable = ifelse(first, wide$variable, ""),
+  body <- as.data.frame(wide)[, cols, drop = FALSE]
+  names(body) <- heads
+  out <- data.frame(Variable = ifelse(first, .lab_name(wide$variable, NULL), ""),
                     Level = ifelse(is.na(wide$level), "", wide$level),
-                    as.data.frame(wide)[, groups, drop = FALSE],
+                    body,
                     Test = ifelse(first, .test_name(tests$method[m]), ""),
                     Statistic = ifelse(first, lab$stats[m], ""),
                     p = ifelse(first, style_p(p[m], relation = FALSE), ""),
@@ -197,10 +211,12 @@ report_table <- function(x, markdown = FALSE, ...) {
     return(.report_rows(tab, ifelse(nzchar(nm), nm, vapply(x, .effect_label, "")), markdown))
   }
   if (inherits(x, "writR")) return(.report_rows(as.data.frame(x), .effect_label(x), markdown))
-  if (inherits(x, "writR_aov")) return(.report_rows(x, x$x, markdown))
-  if (inherits(x, "writR_many")) return(.report_rows(x, x$variable, markdown, adjusted = TRUE))
+  if (inherits(x, "writR_aov")) return(.report_rows(x, .lab_name(x$x, NULL), markdown))
+  if (inherits(x, "writR_many"))
+    return(.report_rows(x, .lab_name(x$variable, NULL), markdown, adjusted = TRUE))
   if (inherits(x, "writR_corr"))
-    return(.report_rows(x, paste(x$x, "and", x$y), markdown, adjusted = TRUE))
+    return(.report_rows(x, paste(.lab_name(x$x, NULL), "and", .lab_name(x$y, NULL)), markdown,
+                        adjusted = TRUE))
   if (inherits(x, c("writR_pairs", "writR_pairwise")))
     return(.report_rows(x, paste(x$group1, "vs", x$group2), markdown, adjusted = TRUE))
   stop("`x` must be a writR result, a table of results or a list of writR results.",
@@ -210,9 +226,11 @@ report_table <- function(x, markdown = FALSE, ...) {
 #' What a single result tested, in a few words.
 #' @noRd
 .effect_label <- function(r) {
-  if (is.na(r$x)) r$y else if (is.na(r$y)) r$x
-  else if (identical(attr(r, "info")$kind, "corr")) paste(r$x, "and", r$y)
-  else paste(r$y, "by", r$x)
+  x <- .lab_name(r$x, NULL)
+  y <- .lab_name(r$y, NULL)
+  if (is.na(r$x)) y else if (is.na(r$y)) x
+  else if (identical(attr(r, "info")$kind, "corr")) paste(x, "and", y)
+  else paste(y, "by", x)
 }
 
 #' Formatted rows of a table of results.

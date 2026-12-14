@@ -147,7 +147,7 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
 #' @noRd
 .report_caption <- function(o) {
   if (inherits(o, "writR")) return(.cap(.effect_label(o)))
-  if (inherits(o, "writR_aov")) return(sprintf("ANOVA for %s", o$y[1L]))
+  if (inherits(o, "writR_aov")) return(sprintf("ANOVA for %s", .lab_name(o$y[1L], NULL)))
   if (inherits(o, c("writR_pairwise", "writR_pairs"))) return("Pairwise comparisons")
   if (inherits(o, "writR_corr")) return("Correlations")
   if (inherits(o, "writR_many")) return("Tests by variable")
@@ -161,7 +161,7 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
   if (inherits(o, "writR_report")) return(as.data.frame(unclass(o), check.names = FALSE,
                                                          stringsAsFactors = FALSE))
   if (inherits(o, "writR_desc")) {
-    d <- data.frame(Variable = o$variable, Level = ifelse(is.na(o$level), "", o$level),
+    d <- data.frame(Variable = .lab_name(o$variable, NULL), Level = ifelse(is.na(o$level), "", o$level),
                     Group = o$group, n = o$n, Summary = o$text,
                     check.names = FALSE, stringsAsFactors = FALSE)
     if (is.null(attr(o, "info")$by)) d$Group <- NULL

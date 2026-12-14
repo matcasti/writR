@@ -65,6 +65,14 @@ prints in APA style and works with `lablr()`, `plot()`, `report_table()`,
 | The figure of a result | `plot()` |
 | The package theme and colours, for your own figures | `theme_writr()`, `writr_colors()` |
 
+## Prepare the data
+
+| Question | Function |
+|---|---|
+| My repeated measures are one column per time | `to_long()` |
+| My data came from SPSS, Stata or SAS with variable labels | `var_labels()` |
+| Which rows does a test keep, after missing values? | `clean_data()` |
+
 ## Practise and teach
 
 | Question | Function |

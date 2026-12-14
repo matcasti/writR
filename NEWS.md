@@ -30,6 +30,18 @@ described in a methods paragraph.
   tables, figures and references of several analyses in one Word, HTML or
   Markdown document. Variable names can be replaced by labels, given in the
   call or once with `options(writR.labels = ...)`.
+* `table_one()` shows the *n* of each group in its column headers and, with
+  `overall = TRUE`, adds a column for the whole sample.
+* Labels (from `labels` or `options(writR.labels = ...)`) are used in
+  sentences, methods, `table_one()`, `report_table()`, the captions of
+  `write_report()` and the axes of every figure. `var_labels()` collects the
+  variable labels of data imported with haven and adds your own.
+* `to_long()` turns repeated measures stored one column per time into one row
+  per time, ready for the paired tests.
+* Paired results are written as a change ("increased from pre to post"), and
+  McNemar's test says which proportion changed and from what to what.
+* A methods paragraph for several automatic tests states the assumption
+  checks once, and says why a rank-based test was chosen when it was.
 * `table_one()`, `test_many()`, `desc_table()` and `corr_matrix()` take
   column names with or without quotes, in `c()` or as a range (`age:bmi`).
 * Every result says how many rows (or subjects, for repeated measures) were

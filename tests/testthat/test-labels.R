@@ -1,0 +1,66 @@
+test_that("to_long turns one column per time into one row per time", {
+  w <- data.frame(subject = 1:4, pre = c(10, 12, 9, 11), post = c(8, 11, 9, 10))
+  l <- to_long(w, c(pre, post), id = subject)
+  expect_named(l, c("subject", "time", "value"))
+  expect_equal(nrow(l), 8L)
+  expect_s3_class(l$time, "factor")
+  expect_identical(levels(l$time), c("pre", "post"))
+  expect_equal(l$value[l$subject == 2], c(12, 11))
+  expect_identical(to_long(w, pre:post, id = "subject"), l)
+  a <- to_long(w[, -1], c("pre", "post"), names_to = "when", values_to = "sbp")
+  expect_named(a, c("id", "when", "sbp"))
+  expect_equal(a$id, rep(1:4, 2))
+  r <- two_sample(l, time, value, paired = TRUE, rowid = subject)
+  expect_match(results_text(r), "decreased|did not change")
+  expect_error(to_long(w, pre, id = subject), "at least two")
+  expect_error(to_long(data.frame(id = 1, pre = 1, post = 2), c(pre, post)), "column `id`")
+  expect_error(to_long(rbind(w, w), c(pre, post), id = subject), "one row per subject")
+  expect_error(to_long(w, c(pre, post), id = subject, values_to = "subject"), "subject")
+  expect_error(to_long(1:3, c(pre, post)), "data frame")
+})
+
+test_that("var_labels reads label attributes and takes extra labels", {
+  d <- data.frame(sbp = 1:3, arm = c("a", "b", "a"), age = 4:6)
+  attr(d$sbp, "label") <- "Systolic blood pressure"
+  expect_identical(var_labels(d), c(sbp = "Systolic blood pressure"))
+  v <- var_labels(d, arm = "Group", sbp = "SBP")
+  expect_identical(v[["sbp"]], "SBP")
+  expect_identical(v[["arm"]], "Group")
+  expect_length(var_labels(data.frame(x = 1)), 0L)
+  expect_error(var_labels(d, "Group"), "name = \"label\"")
+  expect_error(var_labels(1:3), "data frame")
+})
+
+test_that("labels reach table_one, report tables and plots", {
+  old <- options(writR.labels = c(age = "Age (years)", arm = "Group", sbp_post = "SBP after"))
+  on.exit(options(old))
+  t1 <- table_one(clinic, arm, c(age, sex), overall = TRUE)
+  expect_identical(t1$Variable[1], "Age (years)")
+  expect_true("Overall (n = 120)" %in% names(t1))
+  r <- report_table(two_sample(clinic, arm, sbp_post))
+  expect_identical(r$Effect, "SBP after by Group")
+  p <- plot(two_sample(clinic, arm, sbp_post))
+  expect_identical(p$labels$y, "SBP after")
+  expect_identical(p$labels$x, "Group")
+})
+
+test_that("table_one adds the overall column only when asked", {
+  t0 <- table_one(clinic, arm, c(age, sex))
+  t1 <- table_one(clinic, arm, c(age, sex), overall = TRUE)
+  expect_false(any(grepl("^Overall", names(t0))))
+  expect_identical(ncol(t1), ncol(t0) + 1L)
+  expect_true(all(nzchar(t1[["Overall (n = 120)"]][t1$Level != "" | t1$Variable == "Age"])))
+})
+
+test_that("paired and McNemar results are written as a change", {
+  m <- results_text(contingency(approval, first, second, paired = TRUE))
+  expect_match(m, "^The proportion of .* in first to .* in second")
+  k <- results_text(rm_anova(stroop, time, score, rowid = subject))
+  expect_match(k, "changed significantly|did not change significantly")
+})
+
+test_that("methods_text states the checks once for a list of auto-chosen tests", {
+  m <- methods_text(list(two_sample(clinic, arm, age), two_sample(clinic, arm, steps)))
+  expect_identical(lengths(regmatches(m$text, gregexpr("Shapiro-Wilk", m$text))), 1L)
+  expect_match(m$text, "the test was chosen from these checks")
+})

@@ -151,8 +151,11 @@ reference:
       - stroop
       - approval
       - simulate
-  - title: "Helpers"
+  - title: "Prepare the data"
+    desc: "Reshape wide data, take variable labels from imported files and drop incomplete rows."
     contents:
+      - to_long
+      - var_labels
       - clean_data
   - title: "Deprecated"
     desc: "Kept so that scripts written for version 1 still run."

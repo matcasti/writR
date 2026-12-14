@@ -39,20 +39,35 @@ methods_text.default <- function(x, software = TRUE, ...) {
 methods_text.writR <- function(x, software = TRUE, ...) {
   .check_dots(..., .fn = "methods_text")
   .check_flag(software, "software")
+  m <- .methods_writR(x)
+  .finish_methods(m$s, m$keys, software)
+}
+
+#' The sentences and reference keys of one result. With `merged = TRUE` the
+#' assumption checks are left to a shared sentence (see methods_text.list),
+#' and the test sentence ends with the reason for the choice.
+#' @noRd
+.methods_writR <- function(x, merged = FALSE) {
   info <- attr(x, "info") %||% list()
   checks <- attr(x, "assumptions")
   s <- character()
   keys <- character()
+  auto <- identical(info$selection, "auto") && length(checks) && nrow(checks)
 
-  if (identical(info$selection, "auto") && length(checks) && nrow(checks)) {
+  if (auto && !merged) {
     s <- c(s, .checks_sentence(checks, info))
     keys <- c(keys, .check_keys(checks))
   }
   if (identical(info$kind, "equivalence")) {
     s <- c(s, .equivalence_sentence(x, info), .missing_sentence(info$removed))
-    return(.finish_methods(s, c("schuirmann", "lakens"), software))
+    return(list(s = s, keys = c(keys, "schuirmann", "lakens")))
   }
-  s <- c(s, .test_sentence(x, info), .missing_sentence(info$removed))
+  if (auto && merged) {
+    ts <- .test_sentence(x, utils::modifyList(info, list(selection = "user")))
+    why <- .check_reason(checks, info)
+    if (nzchar(why)) ts <- sub("\\.( |$)", paste0(", ", why, ".\\1"), ts)
+    s <- c(s, ts, .missing_sentence(info$removed))
+  } else s <- c(s, .test_sentence(x, info), .missing_sentence(info$removed))
   keys <- c(keys, .method_keys(x$method, info))
   if (!is.null(info$correction) && !is.na(info$mauchly["p.value"])) {
     s <- c(s, .correction_sentence(info$correction, info$sphericity %||% "auto"))
@@ -64,7 +79,36 @@ methods_text.writR <- function(x, software = TRUE, ...) {
                                                       format(100 * x$conf.level)) else ""))
     keys <- c(keys, .es_keys(x$effectsize))
   }
-  .finish_methods(s, keys, software)
+  list(s = s, keys = keys)
+}
+
+#' Why the assumption checks led away from the parametric test, as a clause
+#' ("because normality was rejected in at least one group"), or "".
+#' @noRd
+.check_reason <- function(checks, info) {
+  nm <- checks[check == "normality"]
+  if (nrow(nm) && !all(nm$met))
+    return(sprintf("because normality was rejected %s",
+                   if (identical(info$kind, "corr")) "for at least one variable"
+                   else if (grepl("^difference", nm$group[1L])) "for the paired differences"
+                   else if (nrow(nm) == 1L) "for the data" else "in at least one group"))
+  vr <- checks[check == "variance"]
+  if (nrow(vr) && !all(vr$met)) return("because the variances differed")
+  ex <- checks[check == "expected counts"]
+  if (nrow(ex) && !all(ex$met)) return("because some expected counts were below 5")
+  ""
+}
+
+#' The shared sentence on the checks behind every automatic choice of a list.
+#' @noRd
+.merged_checks_sentence <- function(checks) {
+  parts <- c(if (any(checks$check == "normality")) "normality with the Shapiro-Wilk test",
+             if (any(grepl("Levene", checks$test)))
+               "homogeneity of variances with Levene's test centred on the median",
+             if (any(checks$check == "sphericity")) "sphericity with Mauchly's test",
+             if (any(checks$check == "expected counts")) "expected cell counts")
+  sprintf(paste("Before each test, %s %s checked (alpha = .05), and the test was chosen",
+                "from these checks."), .and(parts), if (length(parts) > 1L) "were" else "was")
 }
 
 #' @rdname methods_text
@@ -179,14 +223,41 @@ methods_text.list <- function(x, software = TRUE, ...) {
   .check_dots(..., .fn = "methods_text")
   .check_flag(software, "software")
   if (!length(x)) stop("The list is empty.", call. = FALSE)
-  parts <- lapply(x, methods_text, software = FALSE)
-  # Sentences that several analyses share (the same check, the same effect
-  # size) are written once.
-  s <- unique(unlist(lapply(parts, function(m)
-    regmatches(m$text, gregexpr("[^.!?]+(?:\\.(?=\\d)[^.!?]*)*[.!?]", m$text, perl = TRUE))[[1L]])))
-  s <- trimws(s)
-  out <- .finish_methods(s, character(), software)
-  out$references <- sort(unique(c(unlist(lapply(parts, `[[`, "references")), out$references)))
+  # Results whose test was chosen from the checks share one sentence on the
+  # checks; each says why its test was chosen.
+  auto <- vapply(x, function(r) inherits(r, "writR") &&
+                   identical(attr(r, "info")$selection, "auto") &&
+                   NROW(attr(r, "assumptions")) > 0L, NA)
+  merged <- if (sum(auto) > 1L) which(auto) else integer()
+  head <- character()
+  keys <- character()
+  if (length(merged)) {
+    checks <- data.table::rbindlist(lapply(x[merged], attr, "assumptions"))
+    head <- .merged_checks_sentence(checks)
+    keys <- c(if (any(checks$check == "normality")) "shapiro",
+              if (any(grepl("Levene", checks$test))) "brown_forsythe",
+              if (any(checks$check == "sphericity")) "mauchly",
+              if (any(checks$check == "expected counts")) "cochran")
+  }
+  split_sentences <- function(txt)
+    trimws(regmatches(txt, gregexpr("[^.!?]+(?:\\.(?=\\d)[^.!?]*)*[.!?]", txt, perl = TRUE))[[1L]])
+  body <- character()
+  refs <- character()
+  for (i in seq_along(x)) {
+    if (i %in% merged) {
+      m <- .methods_writR(x[[i]], merged = TRUE)
+      body <- c(body, m$s)
+      keys <- c(keys, m$keys)
+    } else {
+      m <- methods_text(x[[i]], software = FALSE)
+      body <- c(body, split_sentences(m$text))
+      refs <- c(refs, m$references)
+    }
+  }
+  # Sentences that several analyses share (the same effect size) are written
+  # once.
+  out <- .finish_methods(unique(c(head, body)), keys, software)
+  out$references <- sort(unique(c(refs, out$references)))
   out
 }
 

@@ -269,7 +269,15 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
       vals <- split(d[[x$y]], d[[x$x]])[lv]
       desc <- vapply(vals, .desc_text, "", type = type, digits = digits, markdown = markdown)
       cen <- vapply(vals, .centre, 0, type = type)
-      prep <- if (isTRUE(info$paired)) "for" else "in"
+      if (isTRUE(info$paired)) {
+        # Repeated measures read as a change from the first level to the second.
+        dir <- if (cen[2L] > cen[1L]) "increased" else "decreased"
+        return(if (sig) sprintf("%s %s significantly from %s (%s) to %s (%s), %s.",
+                                Y, dir, lv[1L], desc[1L], lv[2L], desc[2L], lab)
+               else sprintf("%s did not change significantly from %s (%s) to %s (%s), %s.",
+                            Y, lv[1L], desc[1L], lv[2L], desc[2L], lab))
+      }
+      prep <- "in"
       if (sig) {
         hi <- which.max(cen)
         lo <- 3L - hi
@@ -285,8 +293,9 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
       vals <- split(d[[x$y]], d[[x$x]])[lv]
       desc <- vapply(vals, .desc_text, "", type = type, digits = digits, markdown = markdown)
       groups <- paste(sprintf("%s: %s", lv, desc), collapse = "; ")
-      sprintf("%s %s across the levels of %s (%s), %s.", Y,
-              if (sig) "differed significantly" else "did not differ significantly",
+      verb <- if (isTRUE(info$paired)) c("changed significantly", "did not change significantly")
+              else c("differed significantly", "did not differ significantly")
+      sprintf("%s %s across the levels of %s (%s), %s.", Y, if (sig) verb[1L] else verb[2L],
               g, groups, lab)
     },
     corr = {
@@ -299,9 +308,18 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
         sprintf("The proportions of %s %s the expected proportions, %s.", g,
                 if (sig) "differed significantly from" else "did not differ significantly from",
                 lab)
-      else if (isTRUE(info$paired))
-        sprintf("The proportions %s from %s to %s, %s.",
-                if (sig) "changed significantly" else "did not change significantly", g, y, lab)
+      else if (isTRUE(info$paired)) {
+        tb <- d
+        verb <- if (sig) "changed significantly" else "did not change significantly"
+        if (is.table(tb) && length(dim(tb)) == 2L && nrow(tb) == 2L && ncol(tb) == 2L &&
+            identical(rownames(tb), colnames(tb))) {
+          pc <- function(v) sprintf("%s%%", formatC(100 * v, digits = digits, format = "f"))
+          return(sprintf("The proportion of %s %s from %s in %s to %s in %s, %s.",
+                         rownames(tb)[1L], verb, pc(sum(tb[1L, ]) / sum(tb)), g,
+                         pc(sum(tb[, 1L]) / sum(tb)), y, lab))
+        }
+        sprintf("The proportions %s from %s to %s, %s.", verb, g, y, lab)
+      }
       else sprintf("%s %s associated with %s, %s.", G,
                    if (sig) "was significantly" else "was not significantly", y, lab)
     },

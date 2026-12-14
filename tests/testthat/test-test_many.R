@@ -16,7 +16,7 @@ test_that("test_many runs the right test for each variable", {
 test_that("table_one has a column per group and one test per variable", {
   t1 <- table_one(clinic, "arm", c("age", "sex", "activity"))
   expect_s3_class(t1, "writR_report")
-  expect_true(all(c("control", "exercise", "Test", "p", "Effect size") %in% names(t1)))
+  expect_true(all(c("control (n = 60)", "exercise (n = 60)", "Test", "p", "Effect size") %in% names(t1)))
   expect_equal(t1$Level[t1$Level != ""], c("female", "male", "low", "moderate", "high"))
   expect_equal(sum(t1$Test != ""), 3)
   expect_output(print(t1), "exercise")

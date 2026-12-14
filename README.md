@@ -30,6 +30,9 @@ with references.
   (`methods_text()`), tables for papers (`desc_table()`, `table_one()`,
   `report_table()`), figures (`plot()`) and all of them in one Word,
   HTML or Markdown document (`write_report()`).
+- **Prepare the data**: repeated measures from one column per time to
+  one row per time (`to_long()`) and variable labels from SPSS, Stata or
+  SAS files (`var_labels()`).
 - **Teach**: data with a known truth (`simulate_groups()`,
   `simulate_correlation()`) and a simulated trial (`clinic`).
 
@@ -100,7 +103,7 @@ The first table of a paper, with a test for each variable:
 
 ``` r
 table_one(clinic, arm, c(age, sex, bmi, activity, steps))
-#>  Variable Level    control                    exercise                  
+#>  Variable Level    control (n = 60)           exercise (n = 60)         
 #>  age               M = 57.2, SD = 9.9         M = 59.4, SD = 8.1        
 #>  sex      female   39 (65.0%)                 31 (51.7%)                
 #>           male     21 (35.0%)                 29 (48.3%)                

@@ -139,8 +139,9 @@ plot.writR_desc <- function(x, title = NULL, subtitle = NULL, ...) {
     ggplot2::geom_linerange(ggplot2::aes(ymin = .data$lo, ymax = .data$hi),
                             colour = col[["light"]], linewidth = 2.5) +
     ggplot2::geom_point(colour = col[["main"]], size = 3) +
-    ggplot2::facet_wrap(~ variable, scales = "free_y") +
-    ggplot2::labs(x = attr(x, "info")$by, y = paste("Mean", .sym("\u00b1", "+/-"), "SD"),
+    ggplot2::facet_wrap(~ variable, scales = "free_y",
+                        labeller = ggplot2::as_labeller(function(v) .lab_name(v, NULL))) +
+    ggplot2::labs(x = .lab_name(attr(x, "info")$by, NULL), y = paste("Mean", .sym("\u00b1", "+/-"), "SD"),
                   title = title %||% "Descriptive statistics", subtitle = subtitle) +
     .writr_theme()
 }

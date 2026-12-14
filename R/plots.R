@@ -130,7 +130,7 @@ plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
     ggplot2::annotate("text", x = info$test_value, y = Inf, vjust = 1.5, hjust = -0.05,
                       label = paste("test value", format(info$test_value)),
                       colour = col[["accent"]], size = 3.2) +
-    ggplot2::labs(x = x$y, y = "Count")
+    ggplot2::labs(x = .lab_name(x$y, NULL), y = "Count")
 }
 
 #' Scatter plot with the fitted line (Pearson, percentage bend) or a
@@ -148,7 +148,7 @@ plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
   ggplot2::ggplot(d, ggplot2::aes(.data$a, .data$b)) +
     smooth +
     ggplot2::geom_point(colour = col[["points"]], alpha = 0.8, size = 2) +
-    ggplot2::labs(x = x$x, y = x$y)
+    ggplot2::labs(x = .lab_name(x$x, NULL), y = .lab_name(x$y, NULL))
 }
 
 #' The equivalence plot: the confidence interval of the difference against
@@ -198,7 +198,7 @@ plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
                         colour = col[["line"]], stroke = 1) +
     ggplot2::scale_fill_manual(values = pal, guide = "none") +
     ggplot2::scale_colour_manual(values = pal, guide = "none") +
-    ggplot2::labs(x = x$x, y = x$y)
+    ggplot2::labs(x = .lab_name(x$x, NULL), y = .lab_name(x$y, NULL))
 }
 
 #' Bars of counts for categorical tests.
@@ -212,12 +212,12 @@ plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
     return(ggplot2::ggplot(dd, ggplot2::aes(x = .data$level, y = .data$n)) +
              ggplot2::geom_col(fill = col[["main"]], width = 0.6) +
              ggplot2::geom_text(ggplot2::aes(label = .data$n), vjust = -0.4, size = 3.5) +
-             ggplot2::labs(x = x$x, y = "Count"))
+             ggplot2::labs(x = .lab_name(x$x, NULL), y = "Count"))
   }
   dd <- as.data.frame(tab, stringsAsFactors = TRUE)
   names(dd) <- c("a", "b", "n")
-  lab_a <- if (isTRUE(info$paired)) paste(x$x, "(first)") else x$x
-  lab_b <- if (isTRUE(info$paired)) paste(x$y, "(second)") else x$y
+  lab_a <- if (isTRUE(info$paired)) paste(.lab_name(x$x, NULL), "(first)") else .lab_name(x$x, NULL)
+  lab_b <- if (isTRUE(info$paired)) paste(.lab_name(x$y, NULL), "(second)") else .lab_name(x$y, NULL)
   ggplot2::ggplot(dd, ggplot2::aes(x = .data$a, y = .data$n, fill = .data$b)) +
     ggplot2::geom_col(position = "fill", width = 0.6) +
     ggplot2::geom_text(ggplot2::aes(label = .data$n), position = ggplot2::position_fill(vjust = 0.5),
@@ -267,6 +267,7 @@ plot.writR_aov <- function(x, title = NULL, subtitle = NULL, ...) {
   p + ggplot2::labs(title = title %||% "Cell means with 95% confidence intervals",
                     subtitle = subtitle %||% paste(sprintf("%s: %s", x$x, lablr(x)$full),
                                                    collapse = "\n"),
-                    x = n[1L], y = y) +
+                    x = .lab_name(n[1L], NULL), y = .lab_name(y, NULL),
+                    colour = if (length(fac) >= 2L) .lab_name(n[2L], NULL)) +
     .writr_theme()
 }

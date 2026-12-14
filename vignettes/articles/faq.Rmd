@@ -77,9 +77,19 @@ test needs complete pairs; `clean_data()` shows what is kept.
 
 ### My paired data are in wide format.
 
-writR works with long data: one row per measure. Use `stats::reshape()` or
-`tidyr::pivot_longer()` first, and give the subject column as `rowid`.
-`clean_data()` with `wide = TRUE` returns the wide version when you need it:
+writR works with long data: one row per measure. `to_long()` turns one
+column per occasion into one row per occasion, and the subject column goes
+to `rowid`:
+
+```{r}
+set.seed(1)
+wide <- data.frame(subject = 1:20, pre = round(rnorm(20, 140, 12)),
+                   post = round(rnorm(20, 134, 12)))
+long <- to_long(wide, c(pre, post), id = subject, values_to = "sbp")
+two_sample(long, time, sbp, paired = TRUE, rowid = subject)
+```
+
+`clean_data()` with `wide = TRUE` goes the other way:
 
 ```{r}
 head(clean_data(stroop, time, score, rowid = subject, paired = TRUE, wide = TRUE))
