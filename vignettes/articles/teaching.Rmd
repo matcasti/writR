@@ -1,0 +1,128 @@
+---
+title: "Teaching with simulated data"
+description: "Data with a known truth for classes and practicals: see when each test works and when it fails, estimate error rates and power, and check the automatic choice of a test."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+Real data are the best teachers, but they have one flaw in class: nobody
+knows the right answer. With simulated data the answer is known, so students
+can run a test and then check what it found against the truth that made the
+data.
+
+| Function | What it makes | The truth that comes with it |
+|---|---|---|
+| `simulate_groups()` | groups or repeated measures with a set standardized difference | the mean of each group, `attr(x, "truth")` |
+| `simulate_correlation()` | two variables with a set correlation | the correlation you asked for |
+| `clinic` | a whole two-arm trial, ready to describe and test | exercise lowers systolic pressure by about 6 mmHg more than usual care |
+
+The `seed` argument makes the data reproducible, so every student gets the
+same numbers, without changing the random numbers of the rest of the session.
+
+## Exercise 1: an effect you know
+
+Two groups half a standard deviation apart:
+
+```{r}
+d <- simulate_groups(n = 40, effect = 0.5, seed = 1)
+attr(d, "truth")$means
+res <- two_sample(d, group, y)
+res
+plot(res)
+```
+
+Questions for students: does the confidence interval of *g* contain 0.5? Run
+it with `seed = 2`, `3`, `4`... How often does it?
+
+## Exercise 2: when the *t* test is the wrong tool
+
+The same difference, with skewed errors:
+
+```{r}
+s <- simulate_groups(n = 40, effect = 0.5, distribution = "skewed", seed = 1)
+two_sample(s, group, y)
+summary(two_sample(s, group, y))
+```
+
+The checks reject normality, so writR moves to the Wilcoxon test. Compare the
+three families on the same data:
+
+```{r}
+two_sample(s, group, y, type = "p")
+two_sample(s, group, y, type = "np")
+two_sample(s, group, y, type = "r")
+```
+
+## Exercise 3: error rates and power by simulation
+
+With `effect = 0` the null hypothesis is true, and the share of significant
+results estimates the type I error rate. With an effect, it estimates power.
+A few hundred repetitions take seconds:
+
+```{r}
+reject <- function(effect, distribution, type, reps = 300) {
+  p <- vapply(seq_len(reps), function(i) {
+    d <- simulate_groups(n = 20, effect = effect, distribution = distribution)
+    two_sample(d, group, y, type = type)$p.value
+  }, numeric(1))
+  mean(p < 0.05)
+}
+set.seed(10)
+rates <- expand.grid(distribution = c("normal", "heavy"), type = c("p", "np"),
+                     stringsAsFactors = FALSE)
+rates$type_I <- mapply(reject, 0, rates$distribution, rates$type)
+rates$power  <- mapply(reject, 0.8, rates$distribution, rates$type)
+rates
+```
+
+With normal data both tests keep close to their 5% error rate and have
+similar power; with heavy tails the *t* test loses power that the rank test
+keeps. The robust test (`type = "r"`) can join the comparison too; it is
+slower, because its effect size is bootstrapped.
+
+## Exercise 4: repeated measures
+
+```{r}
+r <- simulate_groups(n = 25, k = 3, effect = 0.3, paired = TRUE, rho = 0.7, seed = 5)
+k_sample(r, group, y, rowid = subject, paired = TRUE)
+pairwise_test(r, group, y, rowid = subject, paired = TRUE)
+```
+
+Lower `rho` and the same effect becomes harder to detect: a good way to show
+why repeated measures are efficient.
+
+## Exercise 5: correlation and its pitfalls
+
+```{r, fig.height = 4.5}
+m <- simulate_correlation(n = 50, rho = 0.7, distribution = "monotonic", seed = 3)
+corr_test(m, x, y, type = "p")
+corr_test(m, x, y, type = "np")
+plot(corr_test(m, x, y, type = "np"))
+```
+
+The relation is perfectly ordered but not straight, so Spearman's rho sees it
+more fully than Pearson's *r*. With `distribution = "outliers"`, a few points
+can create or hide a correlation; the percentage bend correlation
+(`type = "r"`) resists them.
+
+## Exercise 6: a whole study
+
+The `clinic` trial has everything a first analysis needs: baseline
+characteristics to compare, a primary outcome, a skewed secondary outcome and
+categorical variables.
+
+```{r}
+table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "sbp_pre"))
+clinic$change <- clinic$sbp_post - clinic$sbp_pre
+two_sample(clinic, arm, change)
+```
+
+Students can then write the methods and results sections with
+`methods_text()` and `lablr()` and compare them with what writR wrote.

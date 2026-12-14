@@ -1,0 +1,121 @@
+---
+title: "Get started"
+description: "From a data frame to a result you can paste in a paper: the test chosen from the data, the numbers in APA style, a plot and a methods paragraph with references."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+writR runs the inferential tests that most papers in the health and social
+sciences need, and writes their results the way a journal expects them. It
+checks the assumptions of each test, picks the test that suits the data
+(or runs the one you ask for), and gives you four things from a single
+result: the numbers in APA style, a plot, a table and a methods paragraph with
+its references.
+
+## Installation
+
+``` r
+install.packages("writR")                    # CRAN release
+# install.packages("remotes")
+remotes::install_github("matcasti/writR")    # development version
+```
+
+## One function, the right test
+
+`autest()` looks at the data and runs the test that fits. Give it the data, the
+grouping column and the response; names can go with or without quotes.
+
+```{r}
+res <- autest(ToothGrowth, x = supp, y = len)
+res
+```
+
+The lengths are not normal in one of the groups, so writR ran a Wilcoxon rank
+sum test instead of a *t* test, and reported the rank-biserial correlation as
+the effect size. `summary()` shows the checks behind that choice:
+
+```{r}
+summary(res)
+```
+
+The same call works for one group, two or more groups, paired designs
+(`rowid` names the subject) and categorical variables. The
+[guide to choosing a test](choosing-a-test.html) shows the whole decision.
+
+## The result in APA style
+
+`lablr()` turns a result into text. Each part is available on its own, and
+`markdown = TRUE` gives the italics and symbols that R Markdown and Quarto
+render:
+
+```{r}
+lab <- lablr(res)
+lab$full
+lab$p
+lablr(res, markdown = TRUE)$full
+```
+
+In an R Markdown or Quarto document you write the sentence and let writR fill
+in the numbers:
+
+``` markdown
+Tooth length did not differ by supplement (`r knitr::inline_expr("lablr(res, markdown = TRUE)$full")`).
+```
+
+Tooth length did not differ by supplement
+(`r lablr(res, markdown = TRUE)$full`).
+
+## A plot
+
+Every result has a `plot()` method, drawn with ggplot2 in the package theme,
+with the test written in the subtitle:
+
+```{r}
+plot(res)
+```
+
+## A methods paragraph with references
+
+`methods_text()` describes what was done, including the checks that led to
+the test, and lists the references for everything it mentions:
+
+```{r}
+methods_text(res)
+```
+
+## Choosing the test yourself
+
+Every test function has a `type` argument: `"p"` for parametric, `"np"` for
+nonparametric, `"r"` for robust (trimmed means) and `"auto"` to let writR
+decide. When you have planned your analysis in advance, name it:
+
+```{r}
+two_sample(ToothGrowth, supp, len, type = "p")
+two_sample(ToothGrowth, supp, len, type = "r")
+```
+
+## Several variables at once
+
+`table_one()` describes each variable by group and adds the test of each one,
+in the layout of the first table of most clinical papers. The `clinic` data
+are a simulated trial that ship with the package:
+
+```{r}
+table_one(clinic, "arm", c("age", "sex", "bmi", "activity", "steps"))
+```
+
+## Where to go next
+
+- [Which function do I need?](function-guide.html) maps questions to
+  functions.
+- [Visual tour](visual-tour.html) shows every kind of result as a figure.
+- [Reporting in R Markdown and Quarto](reporting.html) shows how to write a
+  results section that updates itself.
+- [FAQ](faq.html) answers the questions that come up most.

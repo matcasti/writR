@@ -1,3 +1,12 @@
+test_that("errors name the argument and suggest the closest name", {
+  expect_error(two_sample(clinic, arm, sbpost), "Did you mean \"sbp_post\"")
+  expect_error(two_sample(clinic, arm, sbp_post, type = "pp"), "Did you mean \"p\"")
+  expect_equal(two_sample(clinic, arm, sbp_post, type = "parametric")$method,
+               two_sample(clinic, arm, sbp_post, type = "p")$method)
+  expect_match(k_sample(iris, Species, Sepal.Length, type = "Nonparametric")$method, "Kruskal")
+  expect_error(corr_test(mtcars, wt, mpg, rank.method = "kendal"), "Did you mean \"kendall\"")
+})
+
 test_that("every test returns the same result contract", {
   results <- list(
     one_sample(ToothGrowth, len, test.value = 20),

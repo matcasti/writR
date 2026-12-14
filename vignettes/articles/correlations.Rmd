@@ -1,0 +1,92 @@
+---
+title: "Correlations"
+description: "Pearson, Spearman, Kendall and the percentage bend correlation, with confidence intervals, a correlation matrix with adjusted p values, and figures for both."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4.5, message = FALSE
+)
+library(writR)
+```
+
+## Two variables
+
+`corr_test()` tests the correlation between two numeric variables. Does the
+systolic pressure at baseline relate to age in the `clinic` trial?
+
+```{r}
+res <- corr_test(clinic, age, sbp_pre)
+res
+plot(res)
+```
+
+With `type = "auto"`, Pearson's *r* is used when both variables look normal
+(Shapiro-Wilk) and Spearman's rho otherwise. Each type has its own interval:
+
+| `type` | Coefficient | Test | Confidence interval |
+|---|---|---|---|
+| `"p"` | Pearson's *r* | *t* test | Fisher's *z* |
+| `"np"` | Spearman's rho (`rank.method = "spearman"`) | exact or AS 89 | Fisher's *z* with the Bonett-Wright standard error |
+| `"np"` | Kendall's tau (`rank.method = "kendall"`) | exact or normal approximation | Fisher's *z* with the Fieller standard error |
+| `"r"` | percentage bend *r* | *t* test | percentile bootstrap |
+
+```{r}
+corr_test(clinic, bmi, steps, type = "np")
+corr_test(clinic, bmi, steps, type = "np", rank.method = "kendall")
+```
+
+## When outliers pull the line
+
+A handful of extreme points can make or break a Pearson correlation. The
+percentage bend correlation (Wilcox, 1994) down-weights them. With simulated
+data where the true correlation is 0.5 but a few points are wild:
+
+```{r}
+d <- simulate_correlation(n = 60, rho = 0.5, distribution = "outliers", seed = 4)
+corr_test(d, x, y, type = "p")
+corr_test(d, x, y, type = "r", nboot = 999)
+```
+
+The bootstrap interval of the robust coefficient changes slightly from run to
+run; `set.seed()` makes it reproducible.
+
+## Many variables
+
+`corr_matrix()` runs every pair with one kind of coefficient, and adjusts the
+*p* values for the number of pairs (Holm's method by default):
+
+```{r}
+cm <- corr_matrix(clinic, c("age", "bmi", "sbp_pre", "sbp_post", "steps"))
+cm
+plot(cm)
+```
+
+The figure marks with an asterisk the pairs whose adjusted *p* value is below
+.05.
+
+## Writing it up
+
+```{r}
+lablr(res)$full
+methods_text(res)$text
+report_table(cm)
+```
+
+## References
+
+Bonett, D. G., & Wright, T. A. (2000). Sample size requirements for
+estimating Pearson, Kendall and Spearman correlations. *Psychometrika*,
+65(1), 23-28. <https://doi.org/10.1007/BF02294183>
+
+Kendall, M. G. (1938). A new measure of rank correlation. *Biometrika*,
+30(1-2), 81-93. <https://doi.org/10.1093/biomet/30.1-2.81>
+
+Spearman, C. (1904). The proof and measurement of association between two
+things. *The American Journal of Psychology*, 15(1), 72-101.
+<https://doi.org/10.2307/1412159>
+
+Wilcox, R. R. (1994). The percentage bend correlation coefficient.
+*Psychometrika*, 59(4), 601-616. <https://doi.org/10.1007/BF02294395>

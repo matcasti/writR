@@ -138,7 +138,7 @@ is_var.equal <- function(y, x, alpha = 0.05, test = "levene", center = stats::me
     if (all(dev == 0))
       return(list(test = "Levene", statistic = NA_real_, df = NA_real_, p.value = 1))
     a <- stats::anova(stats::lm(dev ~ x))
-    centre <- if (identical(center, stats::median) || identical(center, median)) "median" else "mean"
+    centre <- if (identical(center, stats::median)) "median" else "mean"
     list(test = paste0("Levene's test (centred on the ", centre, ")"),
          statistic = a[["F value"]][1L], df = c(a$Df[1L], a$Df[2L]), p.value = a[["Pr(>F)"]][1L])
   } else if (first == "b") {

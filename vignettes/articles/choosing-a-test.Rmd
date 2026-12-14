@@ -1,0 +1,104 @@
+---
+title: "How writR chooses a test"
+description: "The checks behind type = \"auto\": normality, equal variances, sphericity and expected counts, what each one decides, and how to report the choice honestly."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(writR)
+```
+
+Every test function in writR has a `type` argument. With `type = "auto"`, the
+default, writR runs the usual checks of the parametric test and falls back to
+a rank-based test when they fail. This page shows each decision, so you know
+what will happen before you run it, and how to report it.
+
+## The decision, step by step
+
+| Your data | Check | If it holds | If it fails |
+|---|---|---|---|
+| One numeric variable | Shapiro-Wilk on the values | one-sample *t* test | Wilcoxon signed-rank test |
+| Two independent groups | Shapiro-Wilk in each group | Levene's test decides Student's or Welch's *t* | Wilcoxon rank-sum (Mann-Whitney) |
+| Two paired measures | Shapiro-Wilk on the differences | paired *t* test | Wilcoxon signed-rank test |
+| Three or more independent groups | Shapiro-Wilk in each group | Levene's test decides Fisher's or Welch's ANOVA | Kruskal-Wallis |
+| Three or more repeated measures | Shapiro-Wilk in each condition | repeated-measures ANOVA, corrected if Mauchly's test rejects sphericity | Friedman |
+| Two numeric variables | Shapiro-Wilk on each | Pearson's *r* | Spearman's rho |
+| Two categorical variables | expected counts (Cochran's rule) | Pearson's chi-squared | Fisher's exact test |
+| One categorical variable, measured twice | | McNemar's test | |
+
+Levene's test is centred on the median (the Brown-Forsythe version), which
+is far less fooled by skewed data than the original. Bartlett's test is not
+used because it is itself sensitive to non-normality.
+
+`autest()` adds one more step at the start: it looks at the response and the
+grouping column and calls `one_sample()`, `two_sample()`, `k_sample()` or
+`contingency()`.
+
+## See the checks
+
+`check_assumptions()` runs the checks without the test:
+
+```{r}
+check_assumptions(ToothGrowth, supp, len)
+```
+
+and `summary()` of any result shows the checks that led to it:
+
+```{r}
+res <- autest(iris, Species, Sepal.Width)
+summary(res)
+```
+
+## Reporting the choice
+
+`methods_text()` says which checks were run and what they found, and lists
+their references, so a reader can follow the choice:
+
+```{r}
+methods_text(res)
+```
+
+When you name the test yourself (`type = "p"`, `"np"` or `"r"`), writR does
+not run the checks and the paragraph says only which test you used.
+
+## Should you let the data choose?
+
+Choosing the test from the same data is common and journals accept it, but it
+has a cost: the error rates of the two-step procedure are not exactly those of
+either test, and the checks have little power in small samples and too much
+in large ones. Three good practices:
+
+- **Plan the test when you can.** If a protocol or a preregistration names the
+  test, use that `type`, and report the checks as description only.
+- **Look at the data.** `plot()` shows every point; a Shapiro-Wilk *p* value
+  is not a substitute for a look.
+- **Prefer a robust test when in doubt.** `type = "r"` compares trimmed means,
+  keeps most of the power of the *t* test with normal data and loses little
+  with skewed data or outliers (Wilcox, 2017).
+
+```{r}
+two_sample(ToothGrowth, supp, len, type = "r")
+```
+
+## The significance level of the checks
+
+The checks are judged at alpha = .05, the level most papers report. The
+lower-level helpers take another level if you need one:
+
+```{r}
+is_normal(ToothGrowth$len, alpha = 0.01)
+is_var_equal(ToothGrowth$len, ToothGrowth$supp)
+```
+
+## References
+
+Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of
+variances. *Journal of the American Statistical Association*, 69(346),
+364-367. <https://doi.org/10.1080/01621459.1974.10482955>
+
+Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for
+normality (complete samples). *Biometrika*, 52(3-4), 591-611.
+<https://doi.org/10.1093/biomet/52.3-4.591>
+
+Wilcox, R. R. (2017). *Introduction to robust estimation and hypothesis
+testing* (4th ed.). Academic Press.

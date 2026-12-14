@@ -1,3 +1,153 @@
-url: https://matcasti.github.io/writR
+url: https://matcasti.github.io/writR/
+
+navbar:
+  structure:
+    left:  [intro, articles, reference, faq]
+    right: [search, news, github, lightswitch]
+  components:
+    articles:
+      icon: fa fa-fw fa-book
+      text: Articles
+      menu:
+      - text: Visual tour
+        href: articles/visual-tour.html
+      - text: Which function do I need?
+        href: articles/function-guide.html
+      - text: How writR chooses a test
+        href: articles/choosing-a-test.html
+      - text: -------
+      - text: "Comparing groups"
+      - text: One and two groups
+        href: articles/two-groups.html
+      - text: Three or more groups
+        href: articles/k-groups.html
+      - text: Factorial and mixed ANOVA
+        href: articles/factorial-anova.html
+      - text: Equivalence tests
+        href: articles/equivalence.html
+      - text: -------
+      - text: "Relating variables"
+      - text: Correlations
+        href: articles/correlations.html
+      - text: Categorical data
+        href: articles/categorical.html
+      - text: -------
+      - text: "Reporting"
+      - text: Tables for papers
+        href: articles/tables.html
+      - text: Reporting in R Markdown and Quarto
+        href: articles/reporting.html
+      - text: -------
+      - text: "Teaching and development"
+      - text: Teaching with simulated data
+        href: articles/teaching.html
+      - text: Style guide for contributors
+        href: articles/style-guide.html
+    reference:
+      icon: fab fa-r-project
+      text: Documentation
+      href: reference/index.html
+    faq:
+      icon: fas fa-question-circle
+      text: FAQ
+      href: articles/faq.html
+    news:
+      icon: fas fa-history
+      href: news/index.html
+
+footer:
+  structure:
+    left: developed_by
+    right: package
+
 template:
   bootstrap: 5
+  bslib:
+    primary: "#2E5C85"
+    secondary: "#5E7183"
+    success: "#2F7D5B"
+    info: "#3D7BB0"
+    warning: "#B7791F"
+    danger: "#B0413E"
+    body-color: "#1E2A36"
+    link-color: "#2E5C85"
+    navbar-bg: "#1B3247"
+    code-color: "#24496B"
+    border-radius: "0.5rem"
+    headings-font-weight: 650
+  light-switch: true
+  opengraph:
+    image:
+      src: man/figures/logo.png
+    twitter:
+      creator: "@matias_science"
+      card: summary_large_image
+  includes:
+    in_header: |
+      <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+      <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+      <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script>
+
+reference:
+  - title: "About the package"
+    contents:
+      - writR-package
+      - writR-result
+  - title: "Choose the test for me"
+    desc: "Check the assumptions and run the test that fits the data."
+    contents:
+      - autest
+      - check_assumptions
+  - title: "Compare groups"
+    desc: "One group, two groups, several groups, repeated measures and factorial designs, each with an effect size and its confidence interval."
+    contents:
+      - one_sample
+      - two_sample
+      - k_sample
+      - rm_anova
+      - aov_r
+      - equivalence_test
+  - title: "Post-hoc comparisons"
+    contents:
+      - pairwise_test
+      - pairs_two_sample
+  - title: "Relate variables"
+    contents:
+      - corr_test
+      - corr_matrix
+      - contingency
+  - title: "Describe and tabulate"
+    desc: "Descriptive tables, the first table of a paper, many tests at once and any result as a table."
+    contents:
+      - desc_table
+      - table_one
+      - test_many
+      - report_table
+      - cent_disp
+  - title: "Write and draw"
+    desc: "Results in APA style, methods paragraphs with references, and figures."
+    contents:
+      - lablr
+      - style_p
+      - methods_text
+      - plot.writR
+      - theme_writr
+  - title: "Assumption checks"
+    contents:
+      - is_normal
+      - is_var_equal
+      - sphericity_check
+  - title: "Data and simulation"
+    desc: "Data sets for examples and teaching, and data with a known truth."
+    contents:
+      - clinic
+      - stroop
+      - approval
+      - simulate
+  - title: "Helpers"
+    contents:
+      - clean_data
+  - title: "Deprecated"
+    desc: "Kept so that scripts written for version 1 still run."
+    contents:
+      - sphericity

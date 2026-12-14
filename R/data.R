@@ -59,7 +59,7 @@
 #'   \item{activity}{Physical activity at baseline: `low`, `moderate` or `high`.}
 #'   \item{sbp_pre, sbp_post}{Systolic blood pressure (mmHg) before and after
 #'     the 12 weeks.}
-#'   \item{steps}{Daily steps at the end of the programme (right-skewed).}
+#'   \item{steps}{Daily steps at the end of the programme (right-skewed, higher with more reported activity and in the exercise arm).}
 #' }
 #' @source Simulated for writR.
 #' @seealso [table_one()], [two_sample()], [equivalence_test()],

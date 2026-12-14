@@ -40,3 +40,16 @@ test_that("rm_anova checks its arguments", {
   expect_error(rm_anova(stroop, time), "must both be given")
   expect_error(rm_anova(stroop, time, score, rowid = subject, sphericity = "yes"), "sphericity")
 })
+
+test_that("version 1 sphericity arguments still work, with a deprecation warning", {
+  expect_warning(r <- rm_anova(stroop, time, score, rowid = subject, adjust = "GG"),
+                 "deprecated")
+  expect_equal(attr(r, "info")$correction, "GG")
+  expect_warning(r <- rm_anova(stroop, time, score, rowid = subject, adjust = "huynh"),
+                 "deprecated")
+  expect_equal(attr(r, "info")$correction, "HF")
+  expect_warning(k <- k_sample(stroop, time, score, rowid = subject, paired = TRUE,
+                               type = "p", is_spherical = TRUE), "deprecated")
+  expect_equal(attr(k, "info")$correction, "none")
+  expect_warning(one_sample(ToothGrowth, len, markdown = TRUE), "lablr")
+})

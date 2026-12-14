@@ -1,0 +1,114 @@
+---
+title: "Visual tour"
+description: "Every kind of writR result as a figure: groups, repeated measures, factorial designs, tables, correlations, equivalence and descriptives, in the package theme."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+Every result in writR has a `plot()` method. The figures show the data, not
+only the summaries, and put the test in the subtitle, so a figure can go in a
+paper or a slide as it is. They are ggplot2 objects, so anything can be
+changed with the usual `+`.
+
+## One group against a value
+
+```{r}
+plot(one_sample(clinic, sbp_pre, test.value = 140))
+```
+
+## Two groups
+
+```{r}
+plot(two_sample(clinic, arm, sbp_post))
+```
+
+## Paired measures
+
+Lines join the two measures of each person:
+
+```{r}
+plot(two_sample(subset(stroop, time != "mid"), time, score,
+                rowid = subject, paired = TRUE))
+```
+
+## Three or more groups
+
+```{r}
+plot(k_sample(clinic, activity, steps))
+```
+
+## Repeated measures
+
+```{r}
+plot(k_sample(stroop, time, score, rowid = subject, paired = TRUE))
+```
+
+## Factorial designs
+
+Cell means with 95% confidence intervals:
+
+```{r}
+plot(aov_r(stroop, score, between = gender, within = time, rowid = subject))
+```
+
+## Contingency tables
+
+```{r}
+plot(contingency(clinic, activity, arm))
+```
+
+## Correlations
+
+```{r, fig.height = 4.5}
+plot(corr_test(clinic, sbp_pre, sbp_post))
+plot(corr_matrix(clinic, c("age", "bmi", "sbp_pre", "sbp_post", "steps")))
+```
+
+## Equivalence
+
+```{r, fig.height = 3}
+plot(equivalence_test(clinic, arm, age, bounds = 5))
+```
+
+## Descriptives
+
+```{r}
+plot(desc_table(clinic, c("age", "bmi", "sbp_pre"), by = "arm"))
+```
+
+## Changing a figure
+
+The figures use `theme_writr()` and the colours of `writr_colors()`. Both can
+be replaced:
+
+```{r}
+library(ggplot2)
+plot(two_sample(clinic, arm, sbp_post)) +
+  theme_minimal() +
+  labs(x = NULL, y = "Systolic pressure after 12 weeks (mmHg)")
+```
+
+and used in your own figures:
+
+```{r}
+ggplot(clinic, aes(sbp_pre, sbp_post, colour = arm)) +
+  geom_point() +
+  scale_colour_manual(values = unname(writr_colors()[c("groups1", "groups2")])) +
+  theme_writr()
+```
+
+To change the colours of every writR figure at once, set the option
+`writR.colors` with the names you want to replace:
+
+```{r}
+options(writR.colors = list(groups1 = "#1B7837", groups2 = "#762A83"))
+plot(two_sample(clinic, arm, sbp_post))
+options(writR.colors = NULL)
+```

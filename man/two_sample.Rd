@@ -33,7 +33,8 @@ missing values).}
 values are paired by their order within each level of \code{x}.}
 
 \item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
-(non-parametric) or \code{"r"} (robust).}
+(non-parametric) or \code{"r"} (robust). Longer spellings such as
+\code{"parametric"} are accepted.}
 
 \item{paired}{\code{TRUE} for repeated measures (the same subjects in both
 levels). Default \code{FALSE}.}

@@ -1,0 +1,84 @@
+---
+title: "Equivalence tests"
+description: "Showing that a difference is too small to matter: two one-sided tests (TOST) with bounds in raw units or in standard deviations, for independent, paired and one-sample designs."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 3.2, message = FALSE
+)
+library(writR)
+```
+
+A non-significant test does not show that two groups are alike: it may only
+mean that the study was too small to see a difference. To claim that groups
+are equivalent you must say how large a difference would matter, and then
+show that the difference is smaller than that. This is what an equivalence
+test does.
+
+## Two one-sided tests
+
+`equivalence_test()` runs two one-sided *t* tests (Schuirmann, 1987): one
+against the lower bound and one against the upper bound. Equivalence is shown
+when both reject, which is the same as the 90% confidence interval of the
+difference lying inside the bounds (for alpha = .05).
+
+Were the two arms of the `clinic` trial similar in age at baseline, within
+5 years?
+
+```{r}
+res <- equivalence_test(clinic, arm, age, bounds = 5)
+res
+plot(res)
+```
+
+The shaded band is the region of equivalence; the point and bar are the
+difference and its 90% interval.
+
+## Bounds in standard deviations
+
+When there is no natural unit, the bounds can be a standardized difference,
+`bounds.type = "d"`. A bound of 0.3 means 0.3 standard deviations:
+
+```{r}
+equivalence_test(clinic, arm, bmi, bounds = 0.3, bounds.type = "d")
+```
+
+Bounds can be asymmetric (`bounds = c(-2, 4)`) when a difference in one
+direction matters more than in the other.
+
+## Paired and one-sample designs
+
+```{r}
+pre_post <- subset(stroop, time != "mid")
+equivalence_test(pre_post, time, score, rowid = subject, paired = TRUE,
+                 bounds = 0.2, bounds.type = "d")
+equivalence_test(clinic, y = bmi, test.value = 28, bounds = 1)
+```
+
+## Choosing the bounds
+
+The bounds are the heart of the test and must be set before seeing the data,
+from what is known about the outcome: the smallest change a patient would
+notice, a regulatory margin, or the smallest effect your theory cares about
+(Lakens, 2017). Report them, and why you chose them.
+
+## Writing it up
+
+```{r}
+lablr(res)$full
+methods_text(res)$text
+```
+
+## References
+
+Lakens, D. (2017). Equivalence tests: A practical primer for t tests,
+correlations, and meta-analyses. *Social Psychological and Personality
+Science*, 8(4), 355-362. <https://doi.org/10.1177/1948550617697177>
+
+Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure
+and the power approach for assessing the equivalence of average
+bioavailability. *Journal of Pharmacokinetics and Biopharmaceutics*, 15(6),
+657-680. <https://doi.org/10.1007/BF01068419>

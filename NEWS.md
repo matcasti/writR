@@ -1,0 +1,78 @@
+# writR 2.0.0
+
+A rewrite of the package. Every test now returns the same kind of result,
+checks its assumptions, reports an effect size with a two-sided confidence
+interval and can be printed, plotted, tabulated, written as text and
+described in a methods paragraph.
+
+## New features
+
+* `autest()` chooses the test from the data: one-sample, two-sample, k-sample
+  or contingency, parametric or rank-based, from the assumption checks.
+  `check_assumptions()` runs the checks on their own.
+* Correlations: `corr_test()` (Pearson, Spearman, Kendall and the percentage
+  bend correlation, each with its confidence interval) and `corr_matrix()`
+  (every pair, with adjusted p values and a heat map).
+* Equivalence tests: `equivalence_test()` runs two one-sided tests (TOST) for
+  independent, paired and one-sample designs, with bounds in raw units or in
+  standard deviations.
+* Tables for papers: `desc_table()` (descriptives by group), `table_one()`
+  (the first table of a clinical paper, with a test per variable),
+  `test_many()` (the same comparison for many outcomes, with one correction
+  for multiplicity) and `report_table()` (any result as a table).
+* `methods_text()` writes the statistical analysis paragraph of any result,
+  naming the checks behind an automatic choice, the test, the effect size,
+  the correction for multiplicity and the software, with the references of
+  each.
+* `plot()` methods for every result: groups with every point, paired data
+  with a line per subject, cell means of factorial designs, contingency
+  tables, correlations, correlation matrices, equivalence tests and
+  descriptives, in a steel-blue theme (`theme_writr()`, `writr_colors()`)
+  that can be replaced with options.
+* Robust tests on trimmed means for one sample (Tukey-McLaughlin), two
+  samples (Yuen) and k samples (with `WRS2`), with robust effect sizes.
+* Post-hoc tests matched to the omnibus test in `pairwise_test()`:
+  Games-Howell, Dunn, paired t tests, Durbin-Conover and Wilcox's linear
+  contrasts, written in closed form and checked against `PMCMRplus`.
+* Simulated data for teaching: `simulate_groups()` and
+  `simulate_correlation()` make data with a known truth and normal, skewed,
+  heavy-tailed or contaminated errors. A new data set, `clinic`, is a
+  simulated two-arm trial.
+* `summary()` of a result shows the checks behind it; `as.data.frame()` turns
+  it into one row.
+* Misspelled arguments give a warning with the closest name, and errors for
+  unknown columns or choices suggest the closest one. `type` accepts the full
+  words `"parametric"`, `"nonparametric"` and `"robust"`.
+* `options(writR.ascii = TRUE)` writes Greek letters as names, for pdfLaTeX
+  and the `pdf()` device.
+* A website with articles on choosing a test, each kind of design, tables,
+  reporting in R Markdown and Quarto, teaching, a visual tour, a guide to
+  the functions, an FAQ and a style guide for contributors.
+
+## Breaking changes
+
+* Results are `writR` objects (lists with the fields `y`, `x`, `statistic`,
+  `df`, `df.error`, `p.value`, `method`, `alternative`, `estimate`,
+  `conf.level`, `conf.low`, `conf.high`, `effectsize` and `n_obs`), and
+  `lablr()` writes them as text. The `markdown` argument of the tests is gone;
+  use `lablr(result, markdown = TRUE)`.
+* `rm_anova()` and `k_sample()` take `sphericity = "auto"`, `"none"`, `"GG"` or
+  `"HF"`. The old `is_spherical` and `adjust` arguments still work, with a
+  deprecation warning.
+* `pairwise_test()` and `pairs_two_sample()` adjust p values with Holm's
+  method by default (Games-Howell needs no adjustment).
+* `is_var.equal()` and `style.p()` are deprecated in favour of
+  `is_var_equal()` and `style_p()`; `sphericity()` is deprecated in favour of
+  `stats::mauchly.test()` and `check_assumptions()`.
+* `PMCMRplus` moved to Suggests (it is used only in tests) and `glue` is no
+  longer needed. R 4.1.0 or later is required.
+
+## Bug fixes
+
+* The repeated-measures ANOVA computes its sums of squares and the
+  Greenhouse-Geisser and Huynh-Feldt epsilons exactly, and checks them
+  against `afex` and `stats::mauchly.test()`.
+
+# writR 1.0.1
+
+* Last release of the first version of the package.

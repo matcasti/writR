@@ -26,12 +26,28 @@ NULL
   invisible(x)
 }
 
+#' Closest allowed name to a misspelled one, or NA when none is close.
+#' @noRd
+.closest <- function(x, choices) {
+  if (!length(choices) || !is.character(x) || length(x) != 1L || is.na(x)) return(NA_character_)
+  d <- utils::adist(x, choices, ignore.case = TRUE)[1L, ]
+  if (min(d) <= max(2L, nchar(x) %/% 3L)) choices[which.min(d)] else NA_character_
+}
+
+#' " (did you mean `y`?)" for a misspelled name, or "".
+#' @noRd
+.did_you_mean <- function(x, choices) {
+  best <- .closest(x, choices)
+  if (is.na(best)) "" else sprintf(" Did you mean \"%s\"?", best)
+}
+
 #' Match a single string against its allowed values, with a helpful error.
 #' @noRd
 .check_choice <- function(x, name, choices) {
   if (!is.character(x) || length(x) != 1L || is.na(x) || !x %in% choices)
-    stop(sprintf("`%s` must be one of %s.", name,
-                 paste0("\"", choices, "\"", collapse = ", ")), call. = FALSE)
+    stop(sprintf("`%s` must be one of %s.%s", name,
+                 paste0("\"", choices, "\"", collapse = ", "),
+                 .did_you_mean(x, choices)), call. = FALSE)
   invisible(x)
 }
 
@@ -44,8 +60,9 @@ NULL
     stop(sprintf("`%s` must name a column of `data`.", arg), call. = FALSE)
   miss <- setdiff(cols, names(data))
   if (length(miss))
-    stop(sprintf("`%s` names a column that is not in `data`: %s.", arg,
-                 paste0("\"", miss, "\"", collapse = ", ")), call. = FALSE)
+    stop(sprintf("`%s` names a column that is not in `data`: %s.%s", arg,
+                 paste0("\"", miss, "\"", collapse = ", "),
+                 .did_you_mean(miss[1L], names(data))), call. = FALSE)
   invisible(cols)
 }
 
@@ -62,12 +79,16 @@ NULL
 #'
 #' `"p"` parametric, `"np"` non-parametric, `"r"` robust, and `"auto"` (or a
 #' missing or NULL value) for automatic selection from the assumption checks.
+#' The full words (`"parametric"`, `"nonparametric"`, `"robust"`) are accepted
+#' too.
 #' @noRd
 .resolve_type <- function(type) {
   if (is.null(type)) return("auto")
   if (!is.character(type) || length(type) != 1L || is.na(type))
     stop("`type` must be one of \"auto\", \"p\", \"np\" or \"r\".", call. = FALSE)
   type <- tolower(type)
+  long <- c(parametric = "p", nonparametric = "np", "non-parametric" = "np", robust = "r")
+  if (type %in% names(long)) type <- long[[type]]
   .check_choice(type, "type", c("auto", "p", "np", "r"))
 }
 
@@ -80,7 +101,13 @@ NULL
   nm <- nm[!is.na(nm) & nzchar(nm)]
   if (!length(nm)) return(invisible(NULL))
   allowed <- setdiff(names(formals(sys.function(sys.parent()))), "...")
+  retired <- c(markdown = "it was removed in version 2.0.0; use `lablr(result, markdown = TRUE)`",
+               is_spherical = "it was replaced by `sphericity` in version 2.0.0",
+               adjust = "it was replaced by `sphericity` in version 2.0.0",
+               internal = "it was removed in version 2.0.0")
   parts <- vapply(nm, function(a) {
+    if (a %in% names(retired) && !a %in% allowed)
+      return(sprintf("`%s` (%s)", a, retired[[a]]))
     d <- if (length(allowed)) utils::adist(a, allowed, ignore.case = TRUE)[1, ] else Inf
     if (min(d) <= max(2, nchar(a) %/% 3))
       sprintf("`%s` (did you mean `%s`?)", a, allowed[which.min(d)])
@@ -89,6 +116,23 @@ NULL
   warning(sprintf("`%s()` ignored unknown argument(s): %s.", .fn,
                   paste(parts, collapse = ", ")), call. = FALSE)
   invisible(NULL)
+}
+
+#' Sphericity choice from the version 1 arguments `is_spherical` and `adjust`.
+#'
+#' Old scripts keep their behaviour: `is_spherical = TRUE` means no
+#' correction, `adjust` starting with "g" or "h" the Greenhouse-Geisser or
+#' Huynh-Feldt correction, and `is_spherical = FALSE` alone the
+#' Greenhouse-Geisser correction.
+#' @noRd
+.v1_sphericity <- function(dots, sphericity, fn) {
+  if (is.null(dots$is_spherical) && is.null(dots$adjust)) return(sphericity)
+  old <- if (!is.null(dots$adjust)) "adjust" else "is_spherical"
+  lifecycle::deprecate_warn("2.0.0", sprintf("%s(%s)", fn, old),
+                            sprintf("%s(sphericity)", fn), user_env = parent.frame(2L))
+  if (isTRUE(dots$is_spherical)) return("none")
+  adj <- tolower(substr(as.character(dots$adjust %||% "g"), 1L, 1L))
+  if (identical(adj, "h")) "HF" else "GG"
 }
 
 #' Effect-size code from the `effsize.type` argument of two-group tests.

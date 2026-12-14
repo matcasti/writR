@@ -21,7 +21,8 @@ test_that("pooled-SD and paired t-tests agree with pairwise.t.test", {
 test_that("Dunn and Durbin-Conover tests agree with PMCMRplus", {
   skip_if_not_installed("PMCMRplus")
   d <- pairwise_test(iris, Species, Sepal.Length, type = "np", p.adjust.method = "none")
-  ref <- PMCMRplus::kwAllPairsDunnTest(Sepal.Length ~ Species, iris, p.adjust.method = "none")
+  ref <- suppressWarnings(
+    PMCMRplus::kwAllPairsDunnTest(Sepal.Length ~ Species, iris, p.adjust.method = "none"))
   expect_equal(d$p.value, c(ref$p.value[1, 1], ref$p.value[2, 1], ref$p.value[2, 2]),
                ignore_attr = TRUE)
   w <- reshape(stroop[c("subject", "time", "score")], idvar = "subject", timevar = "time",

@@ -24,7 +24,8 @@ one_sample(
 \item{y}{Name of the numeric response, quoted or not.}
 
 \item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
-(non-parametric) or \code{"r"} (robust).}
+(non-parametric) or \code{"r"} (robust). Longer spellings such as
+\code{"parametric"} are accepted.}
 
 \item{test.value}{The reference value (\eqn{\mu_0}). Default \code{0}.}
 

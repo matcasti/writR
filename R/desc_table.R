@@ -100,7 +100,7 @@ desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1, 
   out[, c("variable", "level", "group", "n", "missing", "percent", "text"), with = FALSE]
 }
 
-variable <- group <- percent <- text <- level <- NULL
+variable <- group <- percent <- text <- level <- n <- NULL
 
 #' @rdname desc_table
 #' @param x A `writR_desc` table.

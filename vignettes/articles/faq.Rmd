@@ -1,0 +1,119 @@
+---
+title: "Frequently asked questions"
+description: "Answers to the questions that come up most: why Levene's test, why a test changed, Greek letters in PDF, effect sizes, missing values, paired data and citing writR."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(writR)
+```
+
+### Why does writR use Levene's test and not Bartlett's or the F test?
+
+The *F* test and Bartlett's test assume that the data are normal, and they
+are very sensitive to that assumption: with skewed data or heavy tails they
+reject equal variances far more often than they should, even when the
+variances are equal (Conover, Johnson & Johnson, 1981). That is the opposite
+of what a check is for. Levene's test centred on the median (the
+Brown-Forsythe version) keeps its error rate close to the nominal level with
+non-normal data, and has good power.
+
+There is also a simpler argument. Welch's tests lose very little when the
+variances are equal and protect you when they are not. If you would rather
+not depend on a variance check at all, name the parametric test and keep the
+default `var.equal = FALSE`:
+
+```{r}
+two_sample(ToothGrowth, supp, len, type = "p")
+```
+
+### Why did the test change when I added data?
+
+With `type = "auto"`, the test depends on the checks, and the checks depend on
+the data. A few new values can move a Shapiro-Wilk *p* value across .05. If
+the analysis is planned, name the test with `type`, and the checks are no
+longer run. See [How writR chooses a test](choosing-a-test.html).
+
+### Why is the Wilcoxon statistic written as ln(W)?
+
+*W* (and *V* for paired data) grows with the square of the sample size and
+quickly runs to five or six digits. Its natural logarithm keeps the text
+short; the *p* value is computed from *W* itself. The value is in
+`res$statistic` if you prefer to report *W*.
+
+### The Greek letters do not show in my PDF.
+
+pdfLaTeX and the `pdf()` device do not handle Unicode letters such as
+chi or omega. Use `markdown = TRUE` (which writes them as LaTeX math), knit
+with XeLaTeX or LuaLaTeX, or set `options(writR.ascii = TRUE)` to write their
+names (`chi2`, `omega2`). See
+[Reporting in R Markdown and Quarto](reporting.html).
+
+### Which effect size does each test report?
+
+| Test | Effect size |
+|---|---|
+| *t* tests | Hedges' *g* (default) or Cohen's *d* |
+| Wilcoxon tests | rank-biserial correlation |
+| Yuen's tests | AKP robust *d* |
+| ANOVA, Welch's ANOVA | omega squared (default) or eta squared |
+| Repeated-measures and factorial ANOVA | partial omega squared (default) or partial eta squared |
+| Kruskal-Wallis | rank epsilon squared |
+| Friedman | Kendall's *W* |
+| Trimmed-means ANOVA | explanatory measure of effect size |
+| Chi-squared | Cramer's *V*, or Pearson's *C* for goodness of fit |
+| Fisher's exact test (2 x 2) | odds ratio |
+| McNemar | Cohen's *g* |
+| Correlations | the coefficient itself |
+
+All come with a confidence interval, computed with effectsize or WRS2.
+
+### What happens to missing values?
+
+Rows with a missing response or group are dropped, and the number of
+observations actually used is printed with the result (`n`). For paired data,
+a subject with a missing measure is dropped from every condition, because the
+test needs complete pairs; `clean_data()` shows what is kept.
+
+### My paired data are in wide format.
+
+writR works with long data: one row per measure. Use `stats::reshape()` or
+`tidyr::pivot_longer()` first, and give the subject column as `rowid`.
+`clean_data()` with `wide = TRUE` returns the wide version when you need it:
+
+```{r}
+head(clean_data(stroop, time, score, rowid = subject, paired = TRUE, wide = TRUE))
+```
+
+### Can I use names in quotes?
+
+Yes. Names can be given bare (`arm`) or quoted (`"arm"`). To pass names
+stored in a variable, use `character.only = TRUE`:
+
+```{r}
+v <- "sbp_post"
+two_sample(clinic, "arm", v, character.only = TRUE)
+```
+
+### Does writR replace a statistician?
+
+No. It runs common tests correctly and writes them up consistently, but the
+design of a study, the choice of the outcome, the handling of missing data
+and the interpretation of the results are still your decisions.
+
+### How do I cite writR?
+
+```{r}
+citation("writR")
+```
+
+### References
+
+Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of
+variances. *Journal of the American Statistical Association*, 69(346),
+364-367. <https://doi.org/10.1080/01621459.1974.10482955>
+
+Conover, W. J., Johnson, M. E., & Johnson, M. M. (1981). A comparative study
+of tests for homogeneity of variances, with applications to the outer
+continental shelf bidding data. *Technometrics*, 23(4), 351-361.
+<https://doi.org/10.1080/00401706.1981.10487680>

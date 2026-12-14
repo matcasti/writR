@@ -1,0 +1,111 @@
+---
+title: "Factorial and mixed ANOVA"
+description: "Two or more factors, between and within subjects: F tests with partial omega squared, sphericity corrections per term, the cell means and a methods paragraph."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+`aov_r()` fits an ANOVA with any number of between- and within-subject
+factors, through afex, and returns one row per term with its *F* test,
+partial omega squared and its confidence interval.
+
+## A mixed design
+
+In the `stroop` data, 60 people (`subject`), men and women (`gender`), were
+tested three times (`time`). The question is whether the change over time
+differs between men and women, that is, the interaction:
+
+```{r}
+res <- aov_r(stroop, response = score, between = gender, within = time,
+             rowid = subject)
+res
+```
+
+`plot()` shows the cell means with their 95% confidence intervals, one line
+per level of the second factor:
+
+```{r}
+plot(res)
+```
+
+## Text for each term
+
+`lablr()` returns the text of every term, so each one can go in its own
+sentence:
+
+```{r}
+lab <- lablr(res)
+lab
+```
+
+## Between-subject designs
+
+Without `within`, each row is a subject. Here, tooth length by supplement and
+dose:
+
+```{r}
+tg <- transform(ToothGrowth, dose = factor(dose))
+aov_r(tg, len, between = c(supp, dose))
+```
+
+## Sums of squares and effect sizes
+
+Type III sums of squares (with sum-to-zero contrasts, set by afex) are the
+default, because they give the same answer as most statistical packages when
+cells are unbalanced. `ss_type = 2` gives type II. `effsize.type = "biased"`
+reports partial eta squared instead of omega squared; omega squared is less
+biased in small samples (Olejnik & Algina, 2003).
+
+```{r}
+aov_r(tg, len, between = c(supp, dose), ss_type = 2, effsize.type = "biased")
+```
+
+## Sphericity
+
+For each within-subject term with three or more levels, `sphericity = "auto"`
+applies no correction when Mauchly's test does not reject sphericity, the
+Greenhouse-Geisser correction when it does and the epsilon is 0.75 or less,
+and the Huynh-Feldt correction otherwise. Name a correction to apply it to
+every term:
+
+```{r}
+aov_r(stroop, score, between = gender, within = time, rowid = subject,
+      sphericity = "GG")
+```
+
+`sphericity_check()` shows Mauchly's test and both epsilons for a model
+fitted with afex:
+
+```{r}
+sphericity_check(attr(res, "model"))
+```
+
+## Writing it up
+
+```{r}
+methods_text(res)$text
+report_table(res)
+```
+
+## References
+
+Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared
+statistics: Measures of effect size for some common research designs.
+*Psychological Methods*, 8(4), 434-447.
+<https://doi.org/10.1037/1082-989X.8.4.434>
+
+Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
+profile data. *Psychometrika*, 24(2), 95-112.
+<https://doi.org/10.1007/BF02289823>
+
+Huynh, H., & Feldt, L. S. (1976). Estimation of the Box correction for
+degrees of freedom from sample data in randomized block and split-plot
+designs. *Journal of Educational Statistics*, 1(1), 69-82.
+<https://doi.org/10.3102/10769986001001069>

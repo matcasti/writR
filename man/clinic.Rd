@@ -16,7 +16,7 @@ A data frame with 120 rows and 10 columns:
 \item{activity}{Physical activity at baseline: \code{low}, \code{moderate} or \code{high}.}
 \item{sbp_pre, sbp_post}{Systolic blood pressure (mmHg) before and after
 the 12 weeks.}
-\item{steps}{Daily steps at the end of the programme (right-skewed).}
+\item{steps}{Daily steps at the end of the programme (right-skewed, higher with more reported activity and in the exercise arm).}
 }
 }
 \source{

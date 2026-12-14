@@ -1,0 +1,81 @@
+---
+title: "Categorical data"
+description: "Contingency tables: Pearson's chi-squared, Fisher's exact test, goodness of fit and McNemar's test for paired answers, with Cramer's V, the odds ratio or Cohen's g."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+`contingency()` tests the association between two categorical variables, the
+distribution of one, or the change of a yes/no answer measured twice.
+
+## Two variables
+
+Were smokers equally common in both arms of the `clinic` trial?
+
+```{r}
+res <- contingency(clinic, smoker, arm)
+res
+plot(res)
+```
+
+With `type = "auto"` writR uses Pearson's chi-squared test when every expected
+count is at least 5 (Cochran's rule) and Fisher's exact test otherwise. The
+effect size is Cramer's *V*, or the odds ratio when Fisher's test is used on a
+2 x 2 table.
+
+```{r}
+contingency(mtcars, am, vs)
+contingency(clinic, smoker, arm, type = "exact")
+```
+
+## One variable: goodness of fit
+
+Without a second variable, the counts are compared with the proportions in
+`ratio` (equal by default). Were men and women recruited in equal numbers?
+
+```{r}
+contingency(clinic, sex)
+contingency(clinic, sex, ratio = c(0.55, 0.45))
+```
+
+## The same people, asked twice
+
+With `paired = TRUE`, the two variables are the same yes/no question asked
+twice, and McNemar's test asks whether the answers changed. In `approval`,
+1600 voters rated a politician twice:
+
+```{r}
+res <- contingency(approval, first, second, paired = TRUE)
+res
+plot(res)
+```
+
+The effect size is Cohen's *g*, the distance from .5 of the proportion of
+changes that went one way.
+
+## Writing it up
+
+```{r}
+lablr(contingency(clinic, smoker, arm), markdown = TRUE)$full
+methods_text(contingency(clinic, smoker, arm))$text
+```
+
+## References
+
+Cochran, W. G. (1954). Some methods for strengthening the common chi-squared
+tests. *Biometrics*, 10(4), 417-451. <https://doi.org/10.2307/3001616>
+
+Fisher, R. A. (1922). On the interpretation of chi-squared from contingency
+tables, and the calculation of P. *Journal of the Royal Statistical
+Society*, 85(1), 87-94. <https://doi.org/10.2307/2340521>
+
+McNemar, Q. (1947). Note on the sampling error of the difference between
+correlated proportions or percentages. *Psychometrika*, 12(2), 153-157.
+<https://doi.org/10.1007/BF02295996>

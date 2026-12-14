@@ -1,0 +1,112 @@
+---
+title: "One and two groups"
+description: "One-sample tests, independent groups and paired measures: parametric, rank-based and robust tests, effect sizes with confidence intervals, and one-sided hypotheses."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+## One group against a value
+
+`one_sample()` compares a variable with a reference value (`test.value`, zero
+by default). Did the participants of the `clinic` trial start above the
+120 mmHg that marks elevated systolic pressure?
+
+```{r}
+res <- one_sample(clinic, sbp_pre, test.value = 120)
+res
+plot(res)
+```
+
+The three types give the one-sample *t* test with Cohen's *d* (or Hedges'
+*g*), the Wilcoxon signed-rank test with the rank-biserial correlation, and
+the test on the trimmed mean (Tukey and McLaughlin) with a robust effect size:
+
+```{r}
+one_sample(clinic, sbp_pre, test.value = 120, type = "np")
+one_sample(clinic, sbp_pre, test.value = 120, type = "r")
+```
+
+## Two independent groups
+
+`two_sample()` compares the two levels of a grouping variable. The effect size
+compares the first level with the second. In `clinic` the first level of `arm`
+is `control`, so a positive value means the control arm ended the trial with
+higher pressure than the exercise arm:
+
+```{r}
+res <- two_sample(clinic, arm, sbp_post)
+res
+plot(res)
+```
+
+| `type` | Test | Effect size |
+|---|---|---|
+| `"p"` | Student's or Welch's *t* test (`var.equal`) | Hedges' *g* (default) or Cohen's *d* |
+| `"np"` | Wilcoxon rank-sum (Mann-Whitney) | rank-biserial *r* |
+| `"r"` | Yuen's test on trimmed means | AKP robust *d* |
+
+```{r}
+two_sample(clinic, arm, sbp_post, type = "p", var.equal = TRUE)
+two_sample(clinic, arm, sbp_post, type = "p", effsize.type = "d")
+two_sample(clinic, arm, steps, type = "r", trim = 0.2)
+```
+
+## Paired measures
+
+With `paired = TRUE` the two levels are two measures of the same people.
+`rowid` names the subject, so the pairs are matched by identity and not by row
+order. The `stroop` data have a score at three times; here we keep two:
+
+```{r}
+pre_post <- subset(stroop, time != "mid")
+res <- two_sample(pre_post, time, score, rowid = subject, paired = TRUE)
+res
+plot(res)
+```
+
+With `type = "auto"` the checks are made on the differences, since that is
+what the paired *t* test assumes.
+
+## One-sided hypotheses
+
+`alternative` takes `"two.sided"` (default), `"less"` or `"greater"`. The
+direction refers to the first level minus the second:
+
+```{r}
+two_sample(clinic, arm, sbp_post, type = "p", alternative = "less")
+```
+
+## When the difference is not the question
+
+A non-significant *p* value does not show that two groups are the same. To
+show that a difference is too small to matter, use an
+[equivalence test](equivalence.html).
+
+## Writing it up
+
+```{r}
+res <- two_sample(clinic, arm, sbp_post)
+lablr(res)$full
+methods_text(res)$text
+```
+
+## References
+
+Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
+Cohen's standardized mean difference effect size. *Psychological Methods*,
+10(3), 317-328. <https://doi.org/10.1037/1082-989X.10.3.317>
+
+Kerby, D. S. (2014). The simple difference formula: An approach to teaching
+nonparametric correlation. *Comprehensive Psychology*, 3, 11.IT.3.1.
+<https://doi.org/10.2466/11.IT.3.1>
+
+Yuen, K. K. (1974). The two-sample trimmed t for unequal population
+variances. *Biometrika*, 61(1), 165-170.
+<https://doi.org/10.1093/biomet/61.1.165>

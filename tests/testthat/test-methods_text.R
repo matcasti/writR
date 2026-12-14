@@ -23,3 +23,12 @@ test_that("methods_text covers every kind of result", {
                "Holm")
   expect_error(methods_text(1:3), "writR result")
 })
+
+test_that("references follow the checks that the text describes", {
+  r <- two_sample(ToothGrowth, supp, len)
+  mt <- methods_text(r)
+  expect_false(grepl("Homogeneity", mt$text))
+  expect_false(any(grepl("Brown", mt$references)))
+  p <- two_sample(ToothGrowth[ToothGrowth$dose == 1, ], supp, len)
+  expect_true(any(grepl("Brown", methods_text(p)$references)))
+})

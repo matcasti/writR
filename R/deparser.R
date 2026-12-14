@@ -5,6 +5,7 @@
 #' @param ... Currently not used.
 #'
 #' @source <https://stackoverflow.com/a/26558733>
+#' @keywords internal
 
 subs <- function(x, env, ...) {
   .call <- quote(substitute(x))
@@ -30,6 +31,7 @@ subs <- function(x, env, ...) {
 #' @param x An expression from which to capture the outermost expression.
 #' @param character.only whether to treat `x` as a character. Default is FALSE.
 #' @param ... Currently not used.
+#' @keywords internal
 
 deparser <- function(x, character.only = FALSE, ...) {
   if (missing(x)) return(NULL)

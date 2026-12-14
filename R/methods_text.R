@@ -235,7 +235,10 @@ print.writR_methods <- function(x, ...) {
             else if (grepl("^difference", nm$group[1L])) "the paired differences"
             else if (nrow(nm) == 1L) "the data" else "each group"
     out <- c(out, sprintf("Normality of %s was checked with the Shapiro-Wilk test (%s).",
-                          what, if (ok) "not rejected" else "rejected in at least one group"))
+                          what, if (ok) "not rejected"
+                          else if (nrow(nm) == 1L) "rejected"
+                          else if (identical(info$kind, "corr")) "rejected for at least one variable"
+                          else "rejected in at least one group"))
   }
   vr <- checks[check == "variance"]
   if (nrow(vr) && all(nm$met))
@@ -342,9 +345,12 @@ print.writR_methods <- function(x, ...) {
 #' Reference keys of the checks that were run.
 #' @noRd
 .check_keys <- function(checks) {
+  # Only the checks that .checks_sentence() describes: variances and
+  # sphericity are mentioned only when normality held.
+  normal <- all(checks$met[checks$check == "normality"])
   c(if (any(checks$check == "normality")) "shapiro",
-    if (any(grepl("Levene", checks$test))) "brown_forsythe",
-    if (any(checks$check == "sphericity")) "mauchly",
+    if (normal && any(grepl("Levene", checks$test))) "brown_forsythe",
+    if (normal && any(checks$check == "sphericity")) "mauchly",
     if (any(checks$check == "expected counts")) "cochran")
 }
 

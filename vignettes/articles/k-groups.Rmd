@@ -1,0 +1,114 @@
+---
+title: "Three or more groups"
+description: "One-way and repeated-measures designs: ANOVA, Welch's ANOVA, Kruskal-Wallis, Friedman and their robust versions, sphericity, and the post-hoc comparisons that follow."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+## Independent groups
+
+`k_sample()` runs the omnibus test across the levels of a grouping variable.
+Does daily step count differ with the activity level the participants of the
+`clinic` trial reported?
+
+```{r}
+res <- k_sample(clinic, activity, steps)
+res
+plot(res)
+```
+
+| `type` | Independent groups | Effect size |
+|---|---|---|
+| `"p"` | Fisher's or Welch's ANOVA (`var.equal`) | omega squared (or eta squared) |
+| `"np"` | Kruskal-Wallis | rank epsilon squared |
+| `"r"` | ANOVA on trimmed means | explanatory measure xi |
+
+## Repeated measures
+
+With `paired = TRUE`, `rowid` names the subject. The `stroop` data have three
+scores per person:
+
+```{r}
+res <- k_sample(stroop, time, score, rowid = subject, paired = TRUE)
+res
+plot(res)
+```
+
+The parametric test is a repeated-measures ANOVA, and `rm_anova()` runs it
+directly. Its sphericity correction comes from Mauchly's test by default, or
+from you:
+
+```{r}
+rm_anova(stroop, time, score, rowid = subject)
+rm_anova(stroop, time, score, rowid = subject, sphericity = "GG")
+```
+
+The rank-based test for repeated measures is Friedman's, with Kendall's *W*
+as the effect size:
+
+```{r}
+k_sample(stroop, time, score, rowid = subject, paired = TRUE, type = "np")
+```
+
+## Which groups differ?
+
+A significant omnibus test says that the groups are not all equal, not which
+ones differ. `pairwise_test()` runs the post-hoc test that matches the
+omnibus test:
+
+| Omnibus | Post-hoc |
+|---|---|
+| Fisher's or Welch's ANOVA | Games-Howell |
+| Kruskal-Wallis | Dunn's test |
+| Repeated-measures ANOVA | paired *t* tests |
+| Friedman | Durbin-Conover |
+| Trimmed means | Wilcox's linear contrasts |
+
+```{r}
+pairwise_test(clinic, activity, steps)
+pairwise_test(stroop, time, score, rowid = subject, paired = TRUE)
+```
+
+Games-Howell controls the error rate by itself; the other tests are adjusted
+with Holm's method unless you choose another (`p.adjust.method`).
+
+`pairs_two_sample()` runs a full two-group test on every pair instead, each
+with its effect size and confidence interval, which is often what a table in
+a paper needs:
+
+```{r}
+pairs_two_sample(clinic, activity, steps)
+```
+
+## Writing it up
+
+```{r}
+res <- k_sample(clinic, activity, steps)
+methods_text(res)$text
+report_table(pairwise_test(clinic, activity, steps))
+```
+
+## References
+
+Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures
+with unequal n's and/or variances: A Monte Carlo study. *Journal of
+Educational Statistics*, 1(2), 113-125.
+<https://doi.org/10.3102/10769986001002113>
+
+Dunn, O. J. (1964). Multiple comparisons using rank sums. *Technometrics*,
+6(3), 241-252. <https://doi.org/10.1080/00401706.1964.10490181>
+
+Mauchly, J. W. (1940). Significance test for sphericity of a normal n-variate
+distribution. *The Annals of Mathematical Statistics*, 11(2), 204-209.
+<https://doi.org/10.1214/aoms/1177731915>
+
+Welch, B. L. (1951). On the comparison of several mean values: An alternative
+approach. *Biometrika*, 38(3-4), 330-336.
+<https://doi.org/10.1093/biomet/38.3-4.330>

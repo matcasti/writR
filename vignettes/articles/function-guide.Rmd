@@ -1,0 +1,79 @@
+---
+title: "Which function do I need?"
+description: "Questions you may have about your data, and the writR function that answers each one."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(writR)
+```
+
+Find your question in the left column. Every function returns a result that
+prints in APA style and works with `lablr()`, `plot()`, `report_table()` and
+`methods_text()`.
+
+## Compare groups or conditions
+
+| Question | Function |
+|---|---|
+| I don't know which test fits; choose for me | `autest()` |
+| Is the mean (or median) of one variable different from a value? | `one_sample()` |
+| Do two groups differ? Did a measure change between two times? | `two_sample()` |
+| Do three or more groups (or times) differ? | `k_sample()` |
+| A repeated-measures ANOVA, with sphericity handled | `rm_anova()` |
+| Which pairs of groups differ, after the omnibus test? | `pairwise_test()` |
+| Every pair of groups, each with its own effect size | `pairs_two_sample()` |
+| Two or more factors, between and within subjects, and their interaction | `aov_r()` |
+| Are two groups equivalent, within a margin I set? | `equivalence_test()` |
+
+## Relate variables
+
+| Question | Function |
+|---|---|
+| Are two numeric variables correlated? | `corr_test()` |
+| All the correlations among several variables | `corr_matrix()` |
+| Are two categorical variables associated? Did a yes/no answer change? | `contingency()` |
+
+## Describe and tabulate
+
+| Question | Function |
+|---|---|
+| Mean and SD (or median and IQR) of each variable, by group | `desc_table()` |
+| The first table of a paper: descriptives by group, with a test per variable | `table_one()` |
+| The same test for many variables, with a correction for multiplicity | `test_many()` |
+| A table of one or many results, ready for a manuscript | `report_table()` |
+| Mean and SD, or median and IQR, as text | `cent_disp()` |
+
+## Check assumptions
+
+| Question | Function |
+|---|---|
+| All the checks that `type = "auto"` would run | `check_assumptions()` |
+| Is a variable normal? | `is_normal()` |
+| Are the variances equal? | `is_var_equal()` |
+| Sphericity of a model fitted with afex | `sphericity_check()` |
+
+## Write and draw
+
+| Question | Function |
+|---|---|
+| The statistic, *p* value and effect size as text | `lablr()` |
+| A *p* value in APA style | `style_p()` |
+| A methods paragraph with references | `methods_text()` |
+| The figure of a result | `plot()` |
+| The package theme and colours, for your own figures | `theme_writr()`, `writr_colors()` |
+
+## Practise and teach
+
+| Question | Function |
+|---|---|
+| Groups with a known effect, normal or not | `simulate_groups()` |
+| Two variables with a known correlation | `simulate_correlation()` |
+| A realistic data set to try everything on | `clinic` |
+
+## The same data, from question to report
+
+```{r}
+two_sample(clinic, arm, sbp_post)
+table_one(clinic, "arm", c("age", "sbp_pre", "sbp_post"))
+```

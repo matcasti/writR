@@ -16,3 +16,4 @@ deparser(x, character.only = FALSE, ...)
 \description{
 Get the deparsed value of the outermost expression
 }
+\keyword{internal}

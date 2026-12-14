@@ -1,0 +1,15 @@
+bibentry(
+  bibtype  = "Manual",
+  title    = "{writR}: Inferential Statistics and Reporting in {APA} Style",
+  author   = person("Matías", "Castillo-Aguilar",
+                    comment = c(ORCID = "0000-0001-7291-247X")),
+  year     = "2026",
+  note     = sprintf("R package version %s", meta$Version),
+  doi      = "10.5281/zenodo.4603838",
+  url      = "https://matcasti.github.io/writR/",
+  textVersion = paste(
+    "Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting",
+    sprintf("in APA style. R package version %s.", meta$Version),
+    "https://doi.org/10.5281/zenodo.4603838"
+  )
+)

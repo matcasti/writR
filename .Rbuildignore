@@ -2,10 +2,14 @@
 ^\.Rproj\.user$
 ^LICENSE\.md$
 ^README\.Rmd$
-docs
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
 ^\.github$
 ^codecov\.yml$
 ^to-do\.txt$
+^data-raw$
+^vignettes/articles$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^revdep$

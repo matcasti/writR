@@ -72,7 +72,10 @@ k_sample <- function(data, x, y,
                      conf.level = 0.95,
                      character.only = FALSE,
                      ...) {
-  .check_dots(..., .fn = "k_sample")
+  dots <- list(...)
+  sphericity <- .v1_sphericity(dots, sphericity, "k_sample")
+  dots$is_spherical <- dots$adjust <- NULL
+  do.call(.check_dots, c(dots, .fn = "k_sample"))
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
   if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
   x <- deparser(x, character.only)

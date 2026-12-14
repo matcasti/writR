@@ -7,7 +7,13 @@ test_that("plots are ggplot objects for every kind of result", {
     contingency(mtcars, cyl),
     contingency(mtcars, am, vs),
     contingency(approval, first, second, paired = TRUE),
-    aov_r(stroop, score, between = gender, within = time, rowid = subject)
+    aov_r(stroop, score, between = gender, within = time, rowid = subject),
+    corr_test(mtcars, wt, mpg),
+    corr_test(mtcars, wt, mpg, type = "np"),
+    corr_matrix(mtcars, c("mpg", "wt", "hp")),
+    equivalence_test(ToothGrowth, supp, len, bounds = 3),
+    desc_table(clinic, c("age", "bmi"), by = "arm"),
+    desc_table(clinic, c("age", "bmi"))
   )
   for (o in objs) {
     p <- plot(o)

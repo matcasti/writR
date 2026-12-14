@@ -1,0 +1,97 @@
+---
+title: "Tables for papers"
+description: "Descriptive tables, the first table of a clinical paper, the same test for many variables with a correction for multiplicity, and any result as a table ready for a manuscript."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  fig.asp = NULL,
+  collapse = TRUE, comment = "#>", dev = "svg", fig.ext = "svg",
+  out.width = "100%", fig.width = 7, fig.height = 4, message = FALSE
+)
+library(writR)
+```
+
+Most papers report their numbers in tables. writR builds four kinds, all as
+plain data frames, so they can go to `knitr::kable()`, gt, flextable or a
+spreadsheet without conversion.
+
+## Descriptive statistics
+
+`desc_table()` describes each variable, by group if you want. Numeric
+variables get the mean and SD, or the median and IQR when they do not look
+normal (`type = "auto"`); categorical variables get counts and percentages.
+
+```{r}
+d <- desc_table(clinic, c("age", "bmi", "steps", "sex"), by = "arm")
+d
+plot(d)
+```
+
+The numbers are in their own columns (`mean`, `sd`, `median`, `iqr`, `n`,
+`percent`...) and the formatted text in `text`, so you can use either.
+
+## The first table of a paper
+
+`table_one()` puts each group in a column, adds the test that compares them
+for each variable and the effect size:
+
+```{r}
+t1 <- table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "activity",
+                                  "sbp_pre", "steps"))
+t1
+```
+
+With `markdown = TRUE`, symbols and italics are written for R Markdown and
+Quarto, and `knitr::kable()` renders the table:
+
+```{r}
+knitr::kable(table_one(clinic, "arm", c("age", "sex", "steps"), markdown = TRUE))
+```
+
+`methods_text()` describes how the table was built, with references for
+every test used:
+
+```{r}
+methods_text(t1)$text
+```
+
+## Many outcomes, one correction
+
+`test_many()` runs the right test for each variable and adjusts the *p*
+values together, so a long list of outcomes does not inflate the error rate:
+
+```{r}
+tm <- test_many(clinic, "arm", c("age", "bmi", "sbp_pre", "sbp_post", "steps"),
+                p.adjust.method = "holm")
+tm
+```
+
+Each full result is kept, so any of them can be plotted or described:
+
+```{r}
+plot(attr(tm, "results")$sbp_post)
+```
+
+## Any result, as a table
+
+`report_table()` turns a result, a list of results, an ANOVA, a set of
+post-hoc comparisons or a correlation matrix into rows of formatted text:
+
+```{r}
+report_table(list(
+  "Systolic pressure" = two_sample(clinic, arm, sbp_post),
+  "Daily steps"       = two_sample(clinic, arm, steps)
+))
+report_table(aov_r(stroop, score, between = gender, within = time, rowid = subject))
+report_table(pairwise_test(clinic, activity, steps))
+```
+
+## Writing tables to a file
+
+Every table is a data frame:
+
+``` r
+write.csv(t1, "table1.csv", row.names = FALSE)
+writexl::write_xlsx(t1, "table1.xlsx")
+```

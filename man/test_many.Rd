@@ -33,7 +33,8 @@ string.}
 levels). Default \code{FALSE}.}
 
 \item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
-(non-parametric) or \code{"r"} (robust).}
+(non-parametric) or \code{"r"} (robust). Longer spellings such as
+\code{"parametric"} are accepted.}
 
 \item{p.adjust.method}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}} across the variables.
 Default \code{"none"}, as usual for a descriptive table; use \code{"holm"} when the

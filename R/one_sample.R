@@ -21,7 +21,8 @@
 #' @param data A data frame.
 #' @param y Name of the numeric response, quoted or not.
 #' @param type Test family: `"auto"` (default), `"p"` (parametric), `"np"`
-#'   (non-parametric) or `"r"` (robust).
+#'   (non-parametric) or `"r"` (robust). Longer spellings such as
+#'   `"parametric"` are accepted.
 #' @param test.value The reference value (\eqn{\mu_0}). Default `0`.
 #' @param trim Proportion trimmed from each tail by the robust test. Default `0.2`.
 #' @param nboot Bootstrap samples for the confidence interval of the robust

@@ -1,0 +1,126 @@
+---
+title: "Reporting in R Markdown and Quarto"
+description: "Results sections that update themselves: inline results, p values, descriptives, methods paragraphs with references, and PDF output with Greek letters."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(writR)
+```
+
+writR was written so that no number in a paper has to be typed by hand. When
+the data change, the document is knitted again and every result follows.
+
+## Inline results
+
+Run the test in a chunk, then write the sentence with inline R code:
+
+```{r}
+res <- two_sample(clinic, arm, sbp_post)
+lab <- lablr(res, markdown = TRUE)
+```
+
+``` markdown
+After 12 weeks, systolic pressure was lower in the exercise arm
+(`r knitr::inline_expr("lab$full")`).
+```
+
+After 12 weeks, systolic pressure was lower in the exercise arm
+(`r lab$full`).
+
+The parts can be used on their own: `lab$stats` is the statistic, `lab$p`
+the *p* value, `lab$es` the effect size and `lab$ci` its interval.
+
+``` markdown
+The difference was large enough to matter (`r knitr::inline_expr("lab$es")`, `r knitr::inline_expr("lab$ci")`).
+```
+
+The difference was large enough to matter (`r lab$es`, `r lab$ci`).
+
+## Descriptive statistics and p values
+
+`cent_disp()` writes a mean and SD, or a median and IQR, and `style_p()`
+writes a *p* value the APA way:
+
+```{r}
+ctrl <- clinic$sbp_post[clinic$arm == "control"]
+cent_disp(ctrl)
+cent_disp(ctrl, type = "np")
+style_p(c(0.0004, 0.0312, 0.9996))
+```
+
+``` markdown
+The control arm ended at `r knitr::inline_expr("cent_disp(ctrl)")` mmHg.
+```
+
+The control arm ended at `r cent_disp(ctrl)` mmHg.
+
+## The methods paragraph
+
+`methods_text()` writes the statistical analysis paragraph and lists the
+references of everything it mentions, including the checks behind an
+automatic choice and the software used:
+
+```{r}
+mt <- methods_text(res)
+mt$text
+mt$references
+```
+
+In a document, print the text with `results = "asis"`:
+
+```` markdown
+`r ''````{r, results = "asis", echo = FALSE}
+cat(methods_text(res)$text)
+```
+````
+
+## Tables
+
+`report_table()`, `table_one()` and `desc_table()` return data frames that
+`knitr::kable()` renders; see [Tables for papers](tables.html).
+
+```{r}
+knitr::kable(report_table(res, markdown = TRUE))
+```
+
+## PDF output and Greek letters
+
+Symbols such as chi-squared, omega squared or epsilon squared use Unicode
+letters. HTML, Word and PDF built with XeLaTeX or LuaLaTeX show them; the
+older pdfLaTeX engine and the `pdf()` graphics device do not. For those,
+`options(writR.ascii = TRUE)` writes the names instead:
+
+```{r}
+options(writR.ascii = TRUE)
+lablr(k_sample(iris, Species, Sepal.Length))$full
+options(writR.ascii = FALSE)
+```
+
+With `markdown = TRUE` the symbols are written in LaTeX math, which every PDF
+engine renders.
+
+## A results section, start to finish
+
+```` markdown
+---
+title: "Exercise and blood pressure"
+format: html
+---
+
+`r ''````{r, include = FALSE}
+library(writR)
+bp <- two_sample(clinic, arm, sbp_post)
+steps <- two_sample(clinic, arm, steps)
+```
+
+## Methods
+
+`r knitr::inline_expr("methods_text(bp)$text")`
+
+## Results
+
+Systolic pressure after 12 weeks was lower in the exercise arm
+(`r knitr::inline_expr("lablr(bp, markdown = TRUE)$full")`), and participants in that arm walked
+more (`r knitr::inline_expr("lablr(steps, markdown = TRUE)$full")`).
+````

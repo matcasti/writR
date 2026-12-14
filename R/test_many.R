@@ -116,7 +116,8 @@ print.writR_many <- function(x, ...) {
 #' methods_text(t1)
 #'
 #' # In R Markdown or Quarto
-#' knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
+#' if (requireNamespace("knitr", quietly = TRUE))
+#'   knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
 #' @export
 table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
                       p.adjust.method = "none", markdown = FALSE, ...) {

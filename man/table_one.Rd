@@ -24,7 +24,8 @@ table_one(
 Defaults to every column except \code{x} and \code{rowid}.}
 
 \item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
-(non-parametric) or \code{"r"} (robust).}
+(non-parametric) or \code{"r"} (robust). Longer spellings such as
+\code{"parametric"} are accepted.}
 
 \item{digits}{Decimals of the descriptive statistics. Default \code{1}.}
 
@@ -56,7 +57,8 @@ t1
 methods_text(t1)
 
 # In R Markdown or Quarto
-knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
+if (requireNamespace("knitr", quietly = TRUE))
+  knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
 }
 \seealso{
 \code{\link[=desc_table]{desc_table()}}, \code{\link[=test_many]{test_many()}}, \code{\link[=report_table]{report_table()}}.

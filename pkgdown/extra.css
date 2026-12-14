@@ -1,0 +1,287 @@
+/* writR website
+ * A steel-blue theme that reads the same in light and dark mode.
+ * The figure colours follow writr_colors(): "main" is the steel blue #2E5C85.
+ */
+
+/* ---------- palette ---------- */
+:root, [data-bs-theme="light"] {
+  --wr-steel-900: #12212F;
+  --wr-steel-800: #1B3247;
+  --wr-steel-700: #24496B;
+  --wr-steel-600: #2E5C85;
+  --wr-steel-500: #4682B4;
+  --wr-steel-300: #8FB3D3;
+  --wr-steel-100: #E3EDF6;
+  --wr-steel-50:  #F4F8FB;
+
+  --wr-accent: var(--wr-steel-600);
+  --wr-accent-soft: rgba(46, 92, 133, 0.07);
+  --wr-heading: #15283A;
+  --wr-muted: #5A6B7B;
+  --wr-surface: #FFFFFF;
+  --wr-surface-2: var(--wr-steel-50);
+  --wr-line: #DCE5EE;
+  --wr-code-bg: #F5F8FB;
+  --wr-inline-code: var(--wr-steel-700);
+  --wr-shadow: 0 1px 2px rgba(18, 33, 47, 0.06), 0 6px 20px rgba(18, 33, 47, 0.07);
+  --wr-nav: var(--wr-steel-800);
+}
+
+[data-bs-theme="dark"] {
+  --wr-accent: #8FB3D3;
+  --wr-accent-soft: rgba(143, 179, 211, 0.09);
+  --wr-heading: #E6EDF4;
+  --wr-muted: #9AACBD;
+  --wr-surface: #15212C;
+  --wr-surface-2: #192734;
+  --wr-line: #2A3A4A;
+  --wr-code-bg: #111C26;
+  --wr-inline-code: #C6DBEE;
+  --wr-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --wr-nav: #0E1A25;
+
+  /* Bootstrap's own variables, tinted toward steel */
+  --bs-body-bg: #0F1821;
+  --bs-body-bg-rgb: 15, 24, 33;
+  --bs-body-color: #D5DFE8;
+  --bs-body-color-rgb: 213, 223, 232;
+  --bs-secondary-color: #9AACBD;
+  --bs-secondary-bg: #192734;
+  --bs-tertiary-bg: #15212C;
+  --bs-border-color: #2A3A4A;
+  --bs-heading-color: #E6EDF4;
+  --bs-emphasis-color: #F2F6FA;
+  --bs-primary: #8FB3D3;
+  --bs-primary-rgb: 143, 179, 211;
+  --bs-link-color: #9CC0E0;
+  --bs-link-color-rgb: 156, 192, 224;
+  --bs-link-hover-color: #C6DCEF;
+  --bs-link-hover-color-rgb: 198, 220, 239;
+  --bs-code-color: #C6DBEE;
+}
+
+/* ---------- base ---------- */
+body { -webkit-font-smoothing: antialiased; }
+main h1, main h2, main h3, main h4 { color: var(--wr-heading); letter-spacing: -0.01em; }
+main h2 { margin-top: 2.2rem; }
+main a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+::selection { background: rgba(70, 130, 180, 0.25); }
+
+/* ---------- navbar: deep steel in both modes ---------- */
+.navbar {
+  background-color: var(--wr-nav) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  --bs-navbar-color: rgba(255, 255, 255, 0.80);
+  --bs-navbar-hover-color: #FFFFFF;
+  --bs-navbar-active-color: #FFFFFF;
+  --bs-navbar-brand-color: #FFFFFF;
+  --bs-navbar-brand-hover-color: #FFFFFF;
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.25);
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+.navbar .navbar-brand { font-weight: 650; letter-spacing: 0.01em; }
+.navbar .nav-text, .navbar .text-muted, .navbar .text-default {
+  color: rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.10);
+  border-radius: 999px; padding: 0.05rem 0.55rem; font-size: 0.8rem;
+}
+.navbar .nav-link { border-radius: 0.4rem; }
+.navbar .nav-link:hover, .navbar .nav-link:focus,
+.navbar .nav-item.active > .nav-link, .navbar .nav-link.active {
+  background: rgba(255, 255, 255, 0.08);
+}
+.navbar .form-control, .navbar input[type="search"] {
+  background-color: rgba(255, 255, 255, 0.10) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #FFFFFF !important;
+}
+.navbar .form-control::placeholder, .navbar input[type="search"]::placeholder { color: rgba(255, 255, 255, 0.65); }
+.navbar .form-control:focus { background-color: rgba(255, 255, 255, 0.16) !important; box-shadow: 0 0 0 0.2rem rgba(143, 179, 211, 0.35); }
+.navbar .dropdown-menu {
+  border: 1px solid var(--wr-line); box-shadow: var(--wr-shadow);
+  border-radius: 0.6rem; padding: 0.35rem;
+}
+.navbar .dropdown-item { border-radius: 0.35rem; }
+.navbar .dropdown-header { color: var(--wr-muted); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.06em; }
+.navbar .dropdown-item.active, .navbar .dropdown-item:active { background: var(--wr-steel-600); color: #fff; }
+
+/* ---------- buttons ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--wr-steel-600); --bs-btn-border-color: var(--wr-steel-600);
+  --bs-btn-hover-bg: var(--wr-steel-700); --bs-btn-hover-border-color: var(--wr-steel-700);
+  --bs-btn-active-bg: var(--wr-steel-800); --bs-btn-active-border-color: var(--wr-steel-800);
+}
+[data-bs-theme="dark"] .btn-outline-primary {
+  --bs-btn-color: #9CC0E0; --bs-btn-border-color: #5E88AE;
+  --bs-btn-hover-bg: #2E5C85; --bs-btn-hover-border-color: #2E5C85; --bs-btn-hover-color: #fff;
+}
+
+/* ---------- home: hero ---------- */
+.wr-hero {
+  position: relative; overflow: hidden;
+  display: flex; gap: 2.2rem; align-items: center;
+  padding: 2.4rem 2.4rem 2.1rem; margin: 0.5rem 0 1.25rem;
+  border-radius: 1.1rem; color: #EAF1F7;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(143, 179, 211, 0.28) 0%, rgba(143, 179, 211, 0) 55%),
+    linear-gradient(135deg, #1B3247 0%, #24496B 55%, #2E5C85 100%);
+  box-shadow: var(--wr-shadow);
+}
+/* a faint RR curve behind the text */
+.wr-hero::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: 70%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 200' preserveAspectRatio='none'%3E%3Cpath d='M0,185 C120,185 200,170 245,110 C275,65 285,35 300,35 C315,35 325,65 355,110 C400,170 480,185 600,185' fill='none' stroke='white' stroke-opacity='0.10' stroke-width='3'/%3E%3C/svg%3E") no-repeat bottom / 100% 100%;
+  pointer-events: none;
+}
+.wr-hero > * { position: relative; z-index: 1; }
+.wr-hero-logo { width: 150px; flex: none; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
+.wr-hero-title { font-size: 2.1rem; font-weight: 700; line-height: 1.15; margin-bottom: 0.7rem; color: #FFFFFF; letter-spacing: -0.015em; }
+.wr-hero-lead { font-size: 1.08rem; line-height: 1.6; color: rgba(234, 241, 247, 0.88); margin-bottom: 0; }
+.wr-hero-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1.3rem 0 0; }
+.wr-hero .btn { font-weight: 600; border-radius: 0.6rem; }
+.wr-btn-solid {
+  --bs-btn-bg: #FFFFFF; --bs-btn-color: #1B3247; --bs-btn-border-color: #FFFFFF;
+  --bs-btn-hover-bg: #E3EDF6; --bs-btn-hover-color: #12212F; --bs-btn-hover-border-color: #E3EDF6;
+  --bs-btn-active-bg: #CFE0EE; --bs-btn-active-color: #12212F; --bs-btn-active-border-color: #CFE0EE;
+}
+.wr-btn-ghost {
+  --bs-btn-color: #FFFFFF; --bs-btn-border-color: rgba(255, 255, 255, 0.45); --bs-btn-bg: rgba(255, 255, 255, 0.04);
+  --bs-btn-hover-bg: rgba(255, 255, 255, 0.14); --bs-btn-hover-color: #FFFFFF; --bs-btn-hover-border-color: rgba(255, 255, 255, 0.75);
+  --bs-btn-active-bg: rgba(255, 255, 255, 0.20); --bs-btn-active-color: #FFFFFF; --bs-btn-active-border-color: #FFFFFF;
+}
+@media (max-width: 700px) {
+  .wr-hero { flex-direction: column; text-align: center; padding: 1.8rem 1.2rem; }
+  .wr-hero-buttons { justify-content: center; }
+  .wr-hero-title { font-size: 1.65rem; }
+}
+/* pkgdown shows the logo next to the title; the hero already has it */
+.template-home .page-header img.logo { display: none; }
+.template-home .page-header h1 { display: none; }
+.wr-badges p { display: flex; gap: 0.4rem; flex-wrap: wrap; margin: 0 0 1.5rem; }
+
+/* ---------- home: feature cards ---------- */
+/* pandoc wraps the links in one paragraph; let them sit in the grid */
+.wr-cards > p, .wr-gallery > p { display: contents; }
+.wr-cards {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem; margin: 1rem 0 2rem;
+}
+.wr-card {
+  position: relative;
+  display: flex; flex-direction: column; gap: 0.4rem;
+  padding: 1.05rem 1.15rem 1.1rem; border-radius: 0.8rem;
+  background: var(--wr-surface);
+  border: 1px solid var(--wr-line);
+  text-decoration: none; color: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.wr-card::before {
+  content: ""; position: absolute; left: 1.15rem; top: 0; width: 2.2rem; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--wr-accent);
+}
+.wr-card:hover {
+  transform: translateY(-2px); color: inherit;
+  border-color: var(--wr-steel-300);
+  box-shadow: var(--wr-shadow);
+}
+.wr-card-step { font-weight: 650; font-size: 1.03rem; color: var(--wr-accent); }
+.wr-card-text { font-size: 0.92rem; line-height: 1.5; color: var(--wr-muted); }
+.wr-card code { color: var(--wr-inline-code); }
+
+/* ---------- home: gallery ---------- */
+.wr-gallery {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1rem; margin: 1rem 0 2rem;
+}
+.wr-gallery figure {
+  margin: 0; padding: 0.7rem 0.7rem 0.5rem; border-radius: 0.8rem;
+  border: 1px solid var(--wr-line); background: #FFFFFF;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.wr-gallery img { width: 100%; height: auto; display: block; }
+.wr-gallery figcaption { font-size: 0.86rem; text-align: center; color: #4A5A69; padding-top: 0.45rem; }
+.wr-gallery figure:hover { box-shadow: var(--wr-shadow); transform: translateY(-2px); }
+[data-bs-theme="dark"] .wr-gallery figure { border-color: transparent; }
+[data-bs-theme="dark"] .wr-gallery img { padding: 0 !important; }
+
+/* ---------- figures in articles and reference pages ---------- */
+main .section img:not(.logo):not(.wr-hero-logo):not([src*="badge"]),
+main .examples img, main .figure img {
+  border-radius: 0.5rem;
+}
+/* R figures keep their true colours in dark mode (pkgdown would invert them,
+   which changes what the colours mean): show them as white cards instead */
+[data-bs-theme="dark"] main img:not(.logo):not(.wr-hero-logo):not([src*="badge"]):not([src*="shields"]) {
+  filter: none !important;
+  background: #FFFFFF; padding: 0.45rem; border-radius: 0.6rem;
+}
+.page-header img.logo { filter: drop-shadow(0 4px 10px rgba(18, 33, 47, 0.25)); }
+
+/* ---------- code ---------- */
+pre, div.sourceCode pre, .sourceCode {
+  background-color: var(--wr-code-bg) !important;
+}
+pre { border: 1px solid var(--wr-line) !important; border-radius: 0.6rem !important; }
+:not(pre) > code {
+  color: var(--wr-inline-code); background: var(--wr-accent-soft);
+  padding: 0.08rem 0.32rem; border-radius: 0.3rem;
+}
+:not(pre) > code a, a > code { color: inherit; }
+
+/* ---------- tables ---------- */
+.contents table, main table.table { margin-bottom: 1.5rem; border-color: var(--wr-line); }
+.contents table th { white-space: nowrap; }
+main table thead th {
+  background: var(--wr-surface-2) !important; color: var(--wr-heading) !important;
+  border-bottom: 2px solid var(--wr-steel-300) !important; font-weight: 650;
+}
+main table td, main table th { border-color: var(--wr-line) !important; }
+
+/* ---------- sidebars ---------- */
+aside h2, #toc h2, .sidebar h2 {
+  font-size: 0.78rem !important; text-transform: uppercase; letter-spacing: 0.07em;
+  color: var(--wr-muted); font-weight: 650;
+}
+#toc .nav-link.active, nav#toc .nav-link.active {
+  background: var(--wr-accent-soft) !important; color: var(--wr-accent) !important;
+  box-shadow: inset 3px 0 0 var(--wr-accent);
+}
+
+/* ---------- reference index ---------- */
+.template-reference-index main h2 {
+  padding-bottom: 0.35rem; border-bottom: 1px solid var(--wr-line);
+}
+.template-reference-index main dl dt { font-weight: 600; }
+
+/* ---------- callouts and FAQ ---------- */
+main blockquote {
+  border-left: 4px solid var(--wr-accent); background: var(--wr-accent-soft);
+  padding: 0.7rem 1rem; border-radius: 0 0.5rem 0.5rem 0; color: inherit;
+}
+main details {
+  border: 1px solid var(--wr-line);
+  border-radius: 0.6rem;
+  margin: 0 0 0.6rem;
+  padding: 0.15rem 1rem;
+  background: var(--wr-surface);
+  transition: border-color 0.15s ease;
+}
+main details:hover { border-color: var(--wr-steel-300); }
+main details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 0.55rem 0;
+  list-style-position: outside;
+  margin-left: 0.9rem;
+  color: var(--wr-heading);
+}
+main details > summary::marker { color: var(--wr-accent); }
+main details[open] { border-left: 4px solid var(--wr-accent); padding-bottom: 0.6rem; }
+main details[open] > summary { color: var(--wr-accent); }
+main details pre { margin-bottom: 0.6rem; }
+
+/* ---------- footer ---------- */
+footer {
+  border-top: 1px solid var(--wr-line) !important; color: var(--wr-muted);
+  margin-top: 3rem;
+}

@@ -30,7 +30,8 @@ values are paired by their order within each level of \code{x}.}
 levels). Default \code{FALSE}.}
 
 \item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
-(non-parametric) or \code{"r"} (robust).}
+(non-parametric) or \code{"r"} (robust). Longer spellings such as
+\code{"parametric"} are accepted.}
 
 \item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
 inside functions and loops.}
