@@ -11,9 +11,8 @@ paragraph with its references.
 
 ``` r
 
-install.packages("writR")                    # CRAN release
 # install.packages("remotes")
-remotes::install_github("matcasti/writR")    # development version
+remotes::install_github("matcasti/writR")
 ```
 
 ## One function, the right test

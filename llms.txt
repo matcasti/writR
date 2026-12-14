@@ -14,8 +14,6 @@ references.
 need?](https://matcasti.github.io/writR/articles/function-guide.md)
 [FAQ](https://matcasti.github.io/writR/articles/faq.md)
 
-[![CRAN
-status](https://www.r-pkg.org/badges/version/writR)](https://CRAN.R-project.org/package=writR)
 [![R-CMD-check](https://github.com/matcasti/writR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/matcasti/writR/actions/workflows/R-CMD-check.yaml)
 [![Codecov test
 coverage](https://codecov.io/gh/matcasti/writR/graph/badge.svg)](https://app.codecov.io/gh/matcasti/writR)
@@ -85,9 +83,8 @@ Equivalence within set bounds
 
 ``` r
 
-install.packages("writR")                    # CRAN release
 # install.packages("remotes")
-remotes::install_github("matcasti/writR")    # development version
+remotes::install_github("matcasti/writR")
 ```
 
 ## A first example
