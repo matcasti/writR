@@ -48,6 +48,13 @@ text and described in a methods paragraph.
   analyses in one Word, HTML or Markdown document. Variable names can be
   replaced by labels, given in the call or once with
   `options(writR.labels = ...)`.
+- [`aov_pairs()`](https://matcasti.github.io/writR/reference/aov_pairs.md)
+  follows a factorial ANOVA with the comparison of every pair of levels
+  of a factor, overall or within each level of the others (simple
+  effects), on the estimated marginal means of the model (emmeans), with
+  the mean difference, its confidence interval and adjusted p values.
+- The package is spell-checked in British English (`Language: en-GB`,
+  with the names and terms in `inst/WORDLIST`).
 - [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
   shows the *n* of each group in its column headers and, with
   `overall = TRUE`, adds a column for the whole sample.

@@ -21,6 +21,7 @@ and
 | Which pairs of groups differ, after the omnibus test? | [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md) |
 | Every pair of groups, each with its own effect size | [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md) |
 | Two or more factors, between and within subjects, and their interaction | [`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md) |
+| Which cells differ, after a factorial ANOVA? | [`aov_pairs()`](https://matcasti.github.io/writR/reference/aov_pairs.md) |
 | Are two groups equivalent, within a margin I set? | [`equivalence_test()`](https://matcasti.github.io/writR/reference/equivalence_test.md) |
 
 ## Relate variables

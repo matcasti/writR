@@ -137,9 +137,9 @@ pairwise_test(r, group, y, rowid = subject, paired = TRUE)
 #>   y by group, p values adjusted by the Holm method
 #>  group1 group2 estimate statistic    df p.value p.adjusted
 #>  <char> <char>    <num>     <num> <num>  <char>     <char>
-#>      T1     T2   -1.417    -0.927    24    .363       .363
-#>      T1     T3   -5.803    -4.158    24  < .001       .001
-#>      T2     T3   -4.386    -3.775    24  < .001       .002
+#>      T1     T2    -1.42     -0.93    24    .363       .363
+#>      T1     T3    -5.80     -4.16    24  < .001       .001
+#>      T2     T3    -4.39     -3.77    24  < .001       .002
 ```
 
 Lower `rho` and the same effect becomes harder to detect: a good way to

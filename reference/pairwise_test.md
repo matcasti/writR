@@ -147,11 +147,11 @@ for full two-group tests (with effect sizes) on every pair.
 pairwise_test(iris, Species, Sepal.Length, type = "p")
 #> <writR> Pairwise comparisons: Games-Howell 
 #>   Sepal.Length by Species, p values not adjusted
-#>      group1     group2 estimate statistic     df p.value p.adjusted
-#>      <char>     <char>    <num>     <num>  <num>  <char>     <char>
-#>      setosa versicolor   -0.930   -10.521 86.538  < .001     < .001
-#>      setosa  virginica   -1.582   -15.386 76.516  < .001     < .001
-#>  versicolor  virginica   -0.652    -5.629 94.025  < .001     < .001
+#>      group1     group2 estimate statistic    df p.value p.adjusted
+#>      <char>     <char>    <num>     <num> <num>  <char>     <char>
+#>      setosa versicolor    -0.93    -10.52 86.54  < .001     < .001
+#>      setosa  virginica    -1.58    -15.39 76.52  < .001     < .001
+#>  versicolor  virginica    -0.65     -5.63 94.03  < .001     < .001
 
 # After a Kruskal-Wallis test: Dunn's test with Holm's adjustment
 pairwise_test(iris, Species, Sepal.Length, type = "np")
@@ -159,9 +159,9 @@ pairwise_test(iris, Species, Sepal.Length, type = "np")
 #>   Sepal.Length by Species, p values adjusted by the Holm method
 #>      group1     group2 estimate statistic p.value p.adjusted
 #>      <char>     <char>    <num>     <num>  <char>     <char>
-#>      setosa versicolor   -53.01    -6.106  < .001     < .001
-#>      setosa  virginica   -84.57    -9.742  < .001     < .001
-#>  versicolor  virginica   -31.56    -3.635  < .001     < .001
+#>      setosa versicolor   -53.01     -6.11  < .001     < .001
+#>      setosa  virginica   -84.57     -9.74  < .001     < .001
+#>  versicolor  virginica   -31.56     -3.64  < .001     < .001
 
 # Repeated measures
 pairwise_test(stroop, time, score, rowid = subject, paired = TRUE)
@@ -169,7 +169,7 @@ pairwise_test(stroop, time, score, rowid = subject, paired = TRUE)
 #>   score by time, p values adjusted by the Holm method
 #>  group1 group2 estimate statistic    df p.value p.adjusted
 #>  <char> <char>    <num>     <num> <num>  <char>     <char>
-#>     pre    mid   -5.182    -2.156    59    .035       .094
-#>     pre   post   -7.283    -2.205    59    .031       .094
-#>     mid   post   -2.102    -0.786    59    .435       .435
+#>     pre    mid    -5.18     -2.16    59    .035       .094
+#>     pre   post    -7.28     -2.21    59    .031       .094
+#>     mid   post    -2.10     -0.79    59    .435       .435
 ```

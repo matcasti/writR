@@ -94,17 +94,17 @@ pairwise_test(clinic, activity, steps)
 #>   steps by activity, p values adjusted by the Holm method
 #>    group1   group2 estimate statistic p.value p.adjusted
 #>    <char>   <char>    <num>     <num>  <char>     <char>
-#>       low moderate  -21.574    -3.085    .002       .006
-#>       low     high  -16.968    -1.868    .062       .123
-#>  moderate     high    4.606     0.493    .622       .622
+#>       low moderate   -21.57     -3.09    .002       .006
+#>       low     high   -16.97     -1.87    .062       .123
+#>  moderate     high     4.61      0.49    .622       .622
 pairwise_test(stroop, time, score, rowid = subject, paired = TRUE)
 #> <writR> Pairwise comparisons: Paired t-test 
 #>   score by time, p values adjusted by the Holm method
 #>  group1 group2 estimate statistic    df p.value p.adjusted
 #>  <char> <char>    <num>     <num> <num>  <char>     <char>
-#>     pre    mid   -5.182    -2.156    59    .035       .094
-#>     pre   post   -7.283    -2.205    59    .031       .094
-#>     mid   post   -2.102    -0.786    59    .435       .435
+#>     pre    mid    -5.18     -2.16    59    .035       .094
+#>     pre   post    -7.28     -2.21    59    .031       .094
+#>     mid   post    -2.10     -0.79    59    .435       .435
 ```
 
 Games-Howell controls the error rate by itself; the other tests are

@@ -44,6 +44,8 @@ designs, each with an effect size and its confidence interval.
   : Post-hoc comparisons between every pair of levels
 - [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md)
   : Two-group tests on every pair of levels
+- [`aov_pairs()`](https://matcasti.github.io/writR/reference/aov_pairs.md)
+  : Post-hoc comparisons after a factorial ANOVA
 
 ## Relate variables
 

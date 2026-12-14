@@ -10,13 +10,17 @@ means (Yuen, 1974
 Mair and Wilcox, 2020
 [doi:10.3758/s13428-019-01246-w](https://doi.org/10.3758/s13428-019-01246-w)
 ) come with effect sizes and two-sided confidence intervals, post-hoc
-comparisons (Games-Howell, Dunn, Durbin-Conover), factorial ANOVA and
-equivalence tests (Schuirmann, 1987
+comparisons (Games-Howell, Dunn, Durbin-Conover), factorial ANOVA with
+comparisons of estimated marginal means (Searle, Speed and Milliken,
+1980
+[doi:10.1080/00031305.1980.10483031](https://doi.org/10.1080/00031305.1980.10483031)
+) and equivalence tests (Schuirmann, 1987
 [doi:10.1007/BF01068419](https://doi.org/10.1007/BF01068419) ). Results
-are written as inline text in the style of the American Psychological
-Association, in plain text or Markdown, together with a methods
-paragraph with its references, a figure of the data and tables for
-manuscripts. Simulated data with a known truth support teaching.
+are written as the sentences of a results section in the style of the
+American Psychological Association, together with a methods paragraph
+with its references, a figure of the data, tables for manuscripts and a
+Word, HTML or Markdown report. Simulated data with a known truth support
+teaching.
 
 ## See also
 
