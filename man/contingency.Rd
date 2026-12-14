@@ -2,7 +2,7 @@
 % Please edit documentation in R/contingency.R
 \name{contingency}
 \alias{contingency}
-\title{Report categorical analyses}
+\title{Tests for categorical data}
 \usage{
 contingency(
   data,
@@ -10,30 +10,88 @@ contingency(
   y = NULL,
   paired = FALSE,
   ratio = NULL,
+  type = "auto",
   conf.level = 0.95,
   character.only = FALSE,
   ...
 )
 }
 \arguments{
-\item{data}{Data frame containing the variables \code{x} and \code{y}.}
+\item{data}{A data frame with one row per observation (subject).}
 
-\item{x}{Factor variable, quoted or unquoted.}
+\item{x}{Name of the first categorical variable.}
 
-\item{y}{Factor. If \code{NULL}, a goodness-of-fit is carried, otherwise a two-way analysis is performed.}
+\item{y}{Name of the second categorical variable, or \code{NULL} for a
+goodness-of-fit test.}
 
-\item{paired}{Logical. If \code{TRUE} McNemar's Chi-squared test is carried on.}
+\item{paired}{\code{TRUE} when \code{x} and \code{y} are the same variable measured twice
+on the same subjects (McNemar's test). Default \code{FALSE}.}
 
-\item{ratio}{A vector of probabilities of the same length of x. An error is given if any entry of p is negative.}
+\item{ratio}{Expected proportions for the goodness-of-fit test, one per
+level of \code{x}; rescaled to sum one. Default: equal proportions.}
 
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
+\item{type}{\code{"auto"} (default) chooses between the chi-squared test and
+Fisher's exact test from the expected counts; \code{"p"} forces the
+chi-squared test, \code{"exact"} forces Fisher's exact test.}
 
-\item{character.only}{Logical. checks whether to use the unevaluated expression or its
-content (when TRUE), asumming is a character vector. Defaults to \code{FALSE}.}
+\item{conf.level}{Confidence level of the effect-size interval. Default \code{0.95}.}
 
-\item{...}{Currently not used.}
+\item{character.only}{If \code{TRUE}, \code{x} and \code{y} are taken as character strings.}
+
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{writR} result (see \link{writR-result}). Its \code{data} attribute holds
+the table of counts.
 }
 \description{
-Perform nominal/ordinal analysis on 1 dimensional table for goodnes-of-fit chi-squared, and two dimensional data for Pearson chi-squared, Fisher exact test or (if paired), McNemar test reporting their corresponding stats and effect sizes in APA Style.
+Tests the counts of one or two categorical variables and returns the test,
+an effect size with its confidence interval, and the checks behind the
+choice.
 }
-\keyword{contingency}
+\details{
+\itemize{
+\item With \code{x} only: the chi-squared goodness-of-fit test against \code{ratio}
+(equal proportions by default), with Pearson's contingency coefficient C.
+\item With \code{x} and \code{y} (independent): Pearson's chi-squared test of
+independence with Cramer's V (bias-adjusted). With \code{type = "auto"}
+(default) Fisher's exact test is used instead when any expected count is
+below 5 (Cochran's rule); for a 2 x 2 table its effect size is the
+conditional maximum-likelihood odds ratio.
+\item With \code{paired = TRUE}: McNemar's test for the same subjects measured twice
+(\code{x} is the first measurement, \code{y} the second), with Cohen's g.
+}
+
+Confidence intervals are two-sided.
+}
+\examples{
+# Goodness of fit: are the three cylinder counts equally common?
+contingency(mtcars, cyl)
+
+# Independence: transmission and engine shape (small counts -> Fisher)
+contingency(mtcars, am, vs)
+
+# Same voters asked twice (McNemar)
+contingency(approval, first, second, paired = TRUE)
+}
+\references{
+Pearson, K. (1900). On the criterion that a given system of deviations from
+the probable in the case of a correlated system of variables is such that
+it can be reasonably supposed to have arisen from random sampling.
+\emph{Philosophical Magazine}, 50(302), 157-175. \doi{10.1080/14786440009463897}
+
+Fisher, R. A. (1922). On the interpretation of chi-squared from contingency
+tables, and the calculation of P. \emph{Journal of the Royal Statistical
+Society}, 85(1), 87-94. \doi{10.2307/2340521}
+
+McNemar, Q. (1947). Note on the sampling error of the difference between
+correlated proportions or percentages. \emph{Psychometrika}, 12(2), 153-157.
+\doi{10.1007/BF02295996}
+
+Cochran, W. G. (1954). Some methods for strengthening the common chi-squared
+tests. \emph{Biometrics}, 10(4), 417-451. \doi{10.2307/3001616}
+}
+\seealso{
+\code{\link[=two_sample]{two_sample()}} and \code{\link[=k_sample]{k_sample()}} for numeric responses,
+\code{\link[=autest]{autest()}} to choose the function from the data.
+}

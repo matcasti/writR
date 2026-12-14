@@ -1,159 +1,184 @@
-#' @title Generate report-ready labels for statistical report
-#' @name lablr
-#' @description A list containing stats, p value, effectsize, confidence/credible interval and a concatenated string named 'full'.
+#' Inline results in APA style
 #'
-#' @param t Output from any of the functions, k_sample, two_sample or one_sample.
-#' @param markdown Logical (default FALSE), indicating if the report-ready labels should be formated for inline code for R markdown (using mathjax and markdown syntax), or if the output should be in plain text (the default).
-#' @importFrom data.table fcase rbindlist
+#' Writes the result of a test as the text that goes in a paper: the
+#' statistic with its degrees of freedom, the p value, the effect size and its
+#' confidence interval, for example
+#' `t(98) = 2.51, p = .014, g = 0.50, 95% CI [0.10, 0.89]`. With
+#' `markdown = TRUE` the symbols are written for R Markdown or Quarto, with
+#' italics and LaTeX math.
+#'
+#' Following APA style, p values have no leading zero and are shown as
+#' `p < .001` when smaller than that, effect sizes that cannot exceed one (r,
+#' eta and omega squared, W, V) also have no leading zero, and degrees of
+#' freedom are shown with decimals only when a correction (Welch,
+#' Greenhouse-Geisser, Huynh-Feldt) makes them fractional.
+#'
+#' @param t A result of [one_sample()], [two_sample()], [k_sample()],
+#'   [rm_anova()], [contingency()], [autest()], [aov_r()] or
+#'   [pairs_two_sample()], or a data frame or list with the same fields.
+#' @param markdown Logical. `TRUE` writes the labels with Markdown and LaTeX
+#'   (for inline code in R Markdown or Quarto); the default `FALSE` writes
+#'   plain text.
+#'
+#' @returns A list of class `writR_label` with the character elements
+#'   `stats` (statistic and degrees of freedom), `p`, `es` (effect size), `ci`
+#'   (its confidence interval) and `full` (all of them, separated by commas),
+#'   each with one value per row of `t`. For [aov_r()] results it is a
+#'   `data.table` with one row per term and a column `x` naming the term.
+#'
+#' @seealso [style_p()] for the p values, [methods_text()] for the methods
+#'   section, and the article *Reporting in R Markdown and Quarto* on the
+#'   package website.
+#'
+#' @references American Psychological Association (2020). *Publication manual
+#'   of the American Psychological Association* (7th ed.).
+#'   \doi{10.1037/0000165-000}
+#'
+#' @examples
+#' res <- two_sample(ToothGrowth, supp, len)
+#' lablr(res)
+#' lablr(res)$full
+#' lablr(res, markdown = TRUE)$full
+#'
+#' # Every term of a factorial ANOVA
+#' lablr(aov_r(stroop, score, between = gender, within = time, rowid = subject))
 #' @export
-
 lablr <- function(t, markdown = FALSE) {
-  # Get method
-  method <- t$method
-  # And confidence/credible interval
-  t$conf.level <- t$conf.level*100
-
-  # Set some common labels
-  if (markdown) {
-    ci. <- paste0("CI~",t$conf.level,"~[")
-    p. <- "*p* "
-  } else {
-    ci. <- paste0("CI",t$conf.level," [")
-    p. <- "p "
+  .check_flag(markdown, "markdown")
+  if (inherits(t, "writR_label")) return(t)
+  if (inherits(t, "writR_aov")) {
+    lab <- .labels(as.list(t), markdown)
+    out <- data.table::data.table(x = t$x)
+    out[, names(lab) := unclass(lab)[names(lab)]]
+    return(out[])
   }
-
-  # Check specific effectsizes for ANOVA...
-  if (grepl("ANOVA", method)) {
-    if (grepl("Eta", t$effectsize)) {
-      es <- "eta"
-    }
-    if (grepl("Omega", t$effectsize)) {
-      es <- "omega"
-    }
-  }
-  # Or t-test's
-  if (grepl("t-test", method)) {
-    if (grepl("Cohens", t$effectsize)) {
-      es.a <- "d"
-      es.b <- "Cohen"
-    }
-    if (grepl("Hedges", t$effectsize)) {
-      es.a <- "g"
-      es.b <- "Hedges"
-    }
-  }
-
-  out <- switch(
-    EXPR = method
-  # k_sample - paired samples
-  , "Fisher's rmANOVA" = list(d1 = "F", d2 = "$F_{~Fisher}$ ",
-      df = paste0("(",t$df, ", ", t$df.error,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es, "2 = "), es2 = paste0("$\\widehat{\\",es,"}_p^2$ = "))
-  , "Greenhouse-Geisser's rmANOVA" = list(d1 = "F", d2 = "$F_{~GG}$ ",
-      df = paste0("(", format(round(t$df, 1), nsmall = 1), ", ", format(round(t$df.error, 1), nsmall = 1),") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es, "2 = "), es2 = paste0("$\\widehat{\\",es,"}_p^2$ = "))
-  , "Huynh-Feldt's rmANOVA" = list(d1 = "F", d2 = "$F_{~HF}$ ",
-      df = paste0("(", format(round(t$df, 1), nsmall = 1), ", ", format(round(t$df.error, 1), nsmall = 1),") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es, "2 = "), es2 = paste0("$\\widehat{\\",es,"}_p^2$ = "))
-  , "Friedman rank sum test" = list(d1 = "X2", d2 = "$\\chi^2_{~Friedman}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = "W = ", es2 = "$W_{~Kendall}$ = ")
-  # k_sample - independent samples
-  , "Fisher's ANOVA" = list(d1 = "F", d2 = "$F_{~Fisher}$ ",
-      df = paste0("(",t$df, ", ", t$df.error,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es, "2 = "), es2 = paste0("$\\widehat{\\",es,"}_p^2$ = "))
-  , "Welch's ANOVA" = list(d1 = "F", d2 = "$F_{~Welch}$ ",
-      df = paste0("(", format(round(t$df, 1), nsmall = 1), ", ", format(round(t$df.error, 1), nsmall = 1),") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es, "2 = "), es2 = paste0("$\\widehat{\\",es,"}_p^2$ = "))
-  , "Kruskal-Wallis rank sum test" = list(d1 = "X2", d2 = "$\\chi^2_{~Kruskal-Wallis}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = "epsilon2 = ", es2 = "$\\widehat{\\epsilon}^2$ = ")
-  # two_sample - independent sample
-  , " Two Sample t-test" = list(d1 = "t", d2 = "$t_{~Student}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es.a, " = "), es2 = paste0("$",es.a,"_{~",es.b,"}$ = "))
-  , "Welch Two Sample t-test" = list(d1 = "t", d2 = "$t_{~Welch}$ ",
-      df = paste0("(",format(round(t$df, 1), nsmall = 1),") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es.a, " = "), es2 = paste0("$",es.a,"_{~",es.b,"}$ = "))
-  , "Wilcoxon rank sum exact test" =
-  , "Wilcoxon rank sum test with continuity correction" = list(d1 = "ln(W)", d2 = "$\\ln(W)$ ",
-      df = paste0("= ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = "r = ", es2 = "$\\widehat{r}_{biserial}$ = ")
-  # two_sample - paired samples
-  , "Paired t-test" = list(d1 = "t", d2 = "$t_{~Student}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es.a, " = "), es2 = paste0("$",es.a,"_{~",es.b,"}$ = "))
-  , "Wilcoxon signed rank exact test" =
-  , "Wilcoxon signed rank test with continuity correction" = list(d1 = "ln(V)", d2 = "$\\ln(V)$ ",
-      df = paste0("= ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = "r = ", es2 = "$\\widehat{r}_{biserial}$ = ")
-  # one_sample
-  , "One Sample t-test" = list(d1 = "t", d2 = "$t_{~Student}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = paste0(es.a, " = "), es2 = paste0("$",es.a,"_{~",es.b,"}$ = "))
-  # contingency
-  , "McNemar's Chi-squared test" =
-  , "McNemar's Chi-squared test with continuity correction" = list(d1 = "X2", d2 = "$\\chi^2_{~McNemar}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = "g = ", es2 = "$g_{~Cohen}$ = ")
-  , "Pearson's Chi-squared test" =
-  , "Pearson's Chi-squared test with Yates' continuity correction" = list(d1 = "X2", d2 = "$\\chi^2_{~Pearson}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = "V = ", es2 = "$V_{~Cramer}$ = ")
-  , "Chi-squared test for given probabilities" = list(d1 = "X2", d2 = "$\\chi^2_{~gof}$ ",
-      df = paste0("(",t$df,") = ", format(round(t$statistic, 2), nsmall = 2)),
-      es1 = ifelse(t$effectsize == "pearsons_c", "C = ", "V = "),
-      es2 = ifelse(t$effectsize == "pearsons_c", "$C_{~Pearson}$ = ", "$V_{~Cramer}$ = "))
-  # This two has their own printing methods
-  , "Fisher's Exact Test for Count Data" = list(es = if (markdown) "$OR$ = " else "OR = ")
-  , stop("Method not found")
-  )
-
-  if (method == "Fisher's Exact Test for Count Data") {
-    res <- list(
-      stats = NA_character_,
-      p = (.p <- paste0(p., style.p(t$p.value))),
-      es = (.es <- paste0(out$es, format(round(t$estimate, 2), nsmall = 2))),
-      ci = (.ci <- paste0(ci., format(round(t$conf.low, 2), nsmall = 2), ", ", format(round(t$conf.high, 2), nsmall = 2), "]")),
-      full = paste(.p, .es, .ci, sep = ", ")
-    )
-
-    class(res) <- c("writR", "list")
-
-    return(res)
-  }
-  if (method == "Fisher's Exact Test for Count Data without OR") {
-    res <- list(
-      stats = NA_character_,
-      p = (.p <- paste0(p., style.p(t$p.value))),
-      es = NA_character_,
-      ci = NA_character_,
-      full = .p
-    )
-
-    class(res) <- c("writR", "list")
-
-    return(res)
-  }
-
-  # Select and set tags for later use
-  if (markdown) {
-    d. <- out$d2
-    es. <- out$es2
-  } else {
-    d. <- out$d1
-    es. <- out$es1
-  }
-
-  res <- list(
-    stats = (.stats <- paste0(d., out$df)),
-    p = (.p <- paste0(p., style.p(t$p.value))),
-    es = (.es <- paste0(es., format(round(t$estimate, 2), nsmall = 2))),
-    ci = (.ci <- paste0(ci., format(round(t$conf.low, 2), nsmall = 2), ", ", format(round(t$conf.high, 2), nsmall = 2), "]")),
-    full = paste(.stats, .p, .es, .ci, sep = ", ")
-  )
-
-  class(res) <- c("writR", "list")
-
-  return(res)
+  if (!is.list(t) || is.null(t$method))
+    stop("`t` must be a writR result, or a data frame or list with its fields ",
+         "(method, statistic, df, p.value, estimate, ...).", call. = FALSE)
+  .labels(t, markdown)
 }
+
+#' @export
+print.writR_label <- function(x, ...) {
+  print(data.table::as.data.table(unclass(x)))
+  invisible(x)
+}
+
+#' @export
+as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...) {
+  as.data.frame(unclass(x), row.names = row.names, optional = optional,
+                stringsAsFactors = FALSE)
+}
+
+#' Vectorised label builder.
+#' @noRd
+.labels <- function(t, markdown) {
+  n <- length(t$method)
+  get <- function(f, fill = NA) if (is.null(t[[f]])) rep(fill, n) else t[[f]]
+  stat <- get("statistic", NA_real_)
+  df <- get("df", NA_real_)
+  df2 <- get("df.error", NA_real_)
+  p <- get("p.value", NA_real_)
+  est <- get("estimate", NA_real_)
+  lvl <- get("conf.level", NA_real_)
+  lo <- get("conf.low", NA_real_)
+  hi <- get("conf.high", NA_real_)
+  es_name <- get("effectsize", NA_character_)
+
+  sym <- lapply(seq_len(n), function(i) .stat_symbol(t$method[i], markdown))
+  es_sym <- lapply(seq_len(n), function(i) .es_symbol(es_name[i], markdown))
+
+  df_txt <- ifelse(is.na(df), "",
+                   ifelse(is.na(df2), sprintf("(%s)", .fmt_df(df)),
+                          sprintf("(%s, %s)", .fmt_df(df), .fmt_df(df2))))
+  stats <- vapply(seq_len(n), function(i) {
+    if (is.na(stat[i]) || is.null(sym[[i]])) return(NA_character_)
+    s <- if (grepl("ln", sym[[i]], fixed = TRUE)) log(stat[i]) else stat[i]
+    paste0(sym[[i]], df_txt[i], " = ", .fmt(s, 2))
+  }, character(1))
+
+  p_lab <- ifelse(is.na(p), NA_character_,
+                  paste0(if (markdown) "*p* " else "p ", style_p(pmin(pmax(p, 0), 1))))
+
+  es <- vapply(seq_len(n), function(i) {
+    if (is.na(est[i]) || is.null(es_sym[[i]]$symbol)) return(NA_character_)
+    v <- .fmt(est[i], 2)
+    if (es_sym[[i]]$bounded) v <- .drop_zero(v)
+    paste0(es_sym[[i]]$symbol, " = ", v)
+  }, character(1))
+
+  ci <- vapply(seq_len(n), function(i) {
+    if (is.na(lo[i]) || is.na(hi[i])) return(NA_character_)
+    b <- isTRUE(es_sym[[i]]$bounded)
+    f <- function(v) if (b) .drop_zero(.fmt(v, 2)) else .fmt(v, 2)
+    lv <- lvl[i]
+    if (!is.na(lv) && lv <= 1) lv <- lv * 100
+    sprintf("%s%% CI [%s, %s]", format(lv), f(lo[i]), f(hi[i]))
+  }, character(1))
+
+  full <- vapply(seq_len(n), function(i) {
+    parts <- c(stats[i], p_lab[i], es[i], ci[i])
+    paste(parts[!is.na(parts)], collapse = ", ")
+  }, character(1))
+
+  structure(list(stats = stats, p = p_lab, es = es, ci = ci, full = full),
+            class = c("writR_label", "list"))
+}
+
+#' Symbol of the test statistic, from the name of the method.
+#' @noRd
+.stat_symbol <- function(method, markdown) {
+  m <- tolower(method)
+  pick <- function(plain, md) if (markdown) md else plain
+  if (is.na(m)) return(NULL)
+  if (grepl("fisher's exact", m)) return(NULL)
+  if (grepl("yuen", m)) return(pick("t", "$t_{~Yuen}$"))
+  if (grepl("trimmed mean", m) && grepl("one-sample|one sample", m))
+    return(pick("t", "$t_{~trimmed}$"))
+  if (grepl("trimmed", m)) return(pick("F", "$F_{~trimmed}$"))
+  if (grepl("welch two sample", m)) return(pick("t", "$t_{~Welch}$"))
+  if (grepl("t-test", m)) return(pick("t", "$t_{~Student}$"))
+  if (grepl("wilcoxon rank sum", m)) return(pick("ln(W)", "$\\ln(W)$"))
+  if (grepl("wilcoxon signed rank", m)) return(pick("ln(V)", "$\\ln(V)$"))
+  if (grepl("greenhouse", m)) return(pick("F", "$F_{~GG}$"))
+  if (grepl("huynh", m)) return(pick("F", "$F_{~HF}$"))
+  if (grepl("welch", m) && grepl("anova", m)) return(pick("F", "$F_{~Welch}$"))
+  if (grepl("anova", m)) return(pick("F", "$F_{~Fisher}$"))
+  if (grepl("kruskal", m)) return(pick(.chi2(), "$\\chi^2_{~Kruskal-Wallis}$"))
+  if (grepl("friedman", m)) return(pick(.chi2(), "$\\chi^2_{~Friedman}$"))
+  if (grepl("mcnemar", m)) return(pick(.chi2(), "$\\chi^2_{~McNemar}$"))
+  if (grepl("given probabilities", m)) return(pick(.chi2(), "$\\chi^2_{~gof}$"))
+  if (grepl("chi-squared", m)) return(pick(.chi2(), "$\\chi^2_{~Pearson}$"))
+  pick("stat", "$stat$")
+}
+
+#' Symbol of the effect size and whether it is bounded by one.
+#' @noRd
+.es_symbol <- function(name, markdown) {
+  e <- tolower(name)
+  out <- function(plain, md, bounded) list(symbol = if (markdown) md else plain, bounded = bounded)
+  if (is.na(e)) return(list(symbol = NULL, bounded = FALSE))
+  if (grepl("hedges", e)) return(out("g", "$g_{~Hedges}$", FALSE))
+  if (grepl("cohen's d|cohens_d", e)) return(out("d", "$d_{~Cohen}$", FALSE))
+  if (grepl("akp|algina", e)) return(out("dR", "$d_{~R}^{AKP}$", FALSE))
+  if (grepl("biserial", e)) return(out("r", "$\\widehat{r}_{biserial}$", TRUE))
+  if (grepl("omega", e)) return(out(.sym("\u03c9\u00b2", "omega2"), "$\\widehat{\\omega}_p^2$", TRUE))
+  if (grepl("eta", e)) return(out(.sym("\u03b7\u00b2", "eta2"), "$\\widehat{\\eta}_p^2$", TRUE))
+  if (grepl("epsilon", e)) return(out(.sym("\u03b5\u00b2", "epsilon2"), "$\\widehat{\\epsilon}^2$", TRUE))
+  if (grepl("kendall", e)) return(out("W", "$W_{~Kendall}$", TRUE))
+  if (grepl("explanatory|xi", e)) return(out(.sym("\u03be", "xi"), "$\\widehat{\\xi}$", TRUE))
+  if (grepl("cramer", e)) return(out("V", "$V_{~Cramer}$", TRUE))
+  if (grepl("pearson's c|pearsons_c", e)) return(out("C", "$C_{~Pearson}$", TRUE))
+  if (grepl("cohen's g|cohens_g", e)) return(out("g", "$g_{~Cohen}$", TRUE))
+  if (grepl("odds", e)) return(out("OR", "$OR$", FALSE))
+  out("ES", "$ES$", FALSE)
+}
+
+#' Plain-text chi-squared symbol (ASCII escapes keep the source portable).
+#' @noRd
+.chi2 <- function() .sym("\u03c7\u00b2", "chi2")
+
+#' Greek symbol, or its ASCII spelling with `options(writR.ascii = TRUE)`
+#' (for graphics devices without Unicode fonts, such as pdf()).
+#' @noRd
+.sym <- function(unicode, ascii) if (isTRUE(getOption("writR.ascii"))) ascii else unicode

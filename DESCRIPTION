@@ -1,31 +1,44 @@
 Package: writR
-Title: Inferential statistics and reporting in APA style
-Version: 1.0.1
+Title: Inferential Statistics and Reporting in APA Style
+Version: 2.0.0
 Authors@R: 
-    person(given = "Matías",
-           family = "Castillo-Aguilar",
-           role = c("aut", "cre"),
-           email = "matcasti@umag.cl",
+    person("Matías", "Castillo-Aguilar", , "matcasti@umag.cl", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7291-247X"))
-Description: Perform and report basic inferential tests for group differences in APA style for articles writings in Markdown or plain text format.
-URL: https://github.com/matcasti/writR
-BugReports: https://github.com/matcasti/writR/issues
-DOI: 10.5281/zenodo.4603838
+Description: Chooses, runs and reports the usual inferential tests for one,
+    two or more groups, independent or repeated measures, and for
+    categorical data. Assumptions are checked (Shapiro-Wilk, Levene,
+    Mauchly, expected counts) and kept with the result, so the choice of
+    test can be audited. Parametric, rank-based and robust tests on trimmed
+    means (Yuen, 1974 <doi:10.1093/biomet/61.1.165>; Mair and Wilcox, 2020
+    <doi:10.3758/s13428-019-01246-w>) come with effect sizes and two-sided
+    confidence intervals, post-hoc comparisons (Games-Howell, Dunn,
+    Durbin-Conover) and factorial ANOVA. Results are written as inline text
+    in the style of the American Psychological Association, in plain text
+    or Markdown, together with a methods paragraph with its references and
+    a figure of the data.
 License: GPL (>= 3)
+URL: https://matcasti.github.io/writR/, https://github.com/matcasti/writR
+BugReports: https://github.com/matcasti/writR/issues
+Depends: 
+    R (>= 4.1.0)
+Imports:
+    afex,
+    data.table,
+    effectsize,
+    ggplot2 (>= 3.4.0),
+    grDevices,
+    lifecycle,
+    stats,
+    utils,
+    WRS2
+Suggests: 
+    covr,
+    knitr,
+    PMCMRplus,
+    rmarkdown,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
 Encoding: UTF-8
-ByteCompile: true
+LazyData: true
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
-Depends: 
-  R (>= 3.5.0)
-Imports:
-    data.table,
-    glue,
-    effectsize,
-    afex,
-    PMCMRplus,
-    WRS2,
-    lifecycle
-Suggests: 
-    testthat (>= 3.2.1)
-Config/testthat/edition: 3

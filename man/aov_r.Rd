@@ -2,7 +2,7 @@
 % Please edit documentation in R/aov_r.R
 \name{aov_r}
 \alias{aov_r}
-\title{ANOVA for factorial designs}
+\title{ANOVA for factorial and mixed designs}
 \usage{
 aov_r(
   data,
@@ -15,37 +15,75 @@ aov_r(
   sphericity = "auto",
   conf.level = 0.95,
   character.only = FALSE,
-  markdown
+  ...
 )
 }
 \arguments{
-\item{data}{Your dataset in long format, can have some missing values.}
+\item{data}{A data frame in long format.}
 
-\item{response}{Response variable, numeric.}
+\item{response}{Name of the numeric response.}
 
-\item{between}{Character indicating the between-subject(s) factor(s)/column(s) in data. Default is NULL indicating no between-subjects factors. Must be character vector if more than one between-subject(s) factor(s)/column(s) is specified.}
+\item{between}{Names of the between-subject factors (\code{NULL} for none).}
 
-\item{within}{Character indicating the within-subject(s) factor(s)/column(s) in data. Default is NULL indicating no between-subjects factors. Must be character vector if more than one within-subject(s) factor(s)/column(s) is specified.}
+\item{within}{Names of the within-subject factors (\code{NULL} for none).}
 
-\item{rowid}{Character (of length 1) indicating the subject identifier column in data.}
+\item{rowid}{Name of the subject identifier. Required when \code{within} is
+given; for between-subject designs each row is a subject.}
 
-\item{ss_type}{Type of sum of squares for repeated measures ANOVA (defaults to 3). Possible values are "II", "III", 2, or 3.}
+\item{ss_type}{Type of sums of squares: \code{3} (default) or \code{2}.}
 
-\item{effsize.type}{The effect size used to estimate the effects of the factors on the response variable. Possible values are "eta" ("biased") or "omega" ("unbiased", the default).}
+\item{effsize.type}{\code{"unbiased"} for omega squared (default) or \code{"biased"}
+for eta squared.}
 
-\item{sphericity}{If "none", then sphericity assumption is assumed to be met for within-subject(s) factor(s). "GG": applies Greenhouse-Geisser correction. "HF": applies Hyunh-Feldt correction. 'auto' (Default) choose the appropiate correction based on Mauchly test of sphericity (p-value > 0.05)}
+\item{sphericity}{\code{"auto"} (default), \code{"none"}, \code{"GG"} or \code{"HF"}.}
 
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
+\item{conf.level}{Confidence level of the effect-size intervals. Default \code{0.95}.}
 
-\item{character.only}{Logical. checks whether to use the unevaluated expression or its
-content (when TRUE), asumming is a character vector. Defaults to \code{FALSE}.}
+\item{character.only}{If \code{TRUE}, the names are taken as character strings.}
 
-\item{markdown}{Logical (default FALSE). If \code{lbl} is TRUE, then this argument specify if the report-ready labels should be formated for inline code for R markdown (using mathjax and markdown syntax), or if the output should be in plain text (the default).}
+\item{...}{Not used; unknown arguments give a warning.}
 }
 \value{
-A list with statistical results.
+A \code{writR_aov} table (a \code{data.table}) with one row per term and the
+columns of a \link[=writR-result]{writR result}; \code{x} holds the term. Use
+\code{\link[=lablr]{lablr()}} for the text of every term and \code{plot()} for the cell means.
 }
 \description{
-A wrapper around \code{afex::aov_ez} wich allows mix effects model.
+Fits a between-subjects, within-subjects or mixed ANOVA with
+\code{\link[afex:aov_car]{afex::aov_ez()}} and returns one row per term, with its F test, effect size
+and confidence interval, ready for \code{\link[=lablr]{lablr()}}.
 }
-\keyword{aov_r}
+\details{
+For within-subject terms, \code{sphericity = "auto"} applies no correction when
+Mauchly's test is not significant, the Greenhouse-Geisser correction when it
+is and the epsilon is 0.75 or less, and the Huynh-Feldt correction otherwise
+(see \code{\link[=sphericity_check]{sphericity_check()}}). Effect sizes are partial omega or eta squared,
+with two-sided confidence intervals.
+
+The result also keeps, as attributes, the fitted model (\code{"model"}) and the
+assumption checks (\code{"assumptions"}): Shapiro-Wilk on the residuals, Levene's
+test across the between-subject cells and Mauchly's test for each
+within-subject term with more than two levels.
+}
+\examples{
+# Two between-subject factors
+aov_r(ToothGrowth, len, between = c("supp", "dose"))
+
+# Mixed design: time within subjects, gender between
+res <- aov_r(stroop, score, between = "gender", within = "time", rowid = "subject")
+res
+lablr(res)
+}
+\references{
+Singmann, H., Bolker, B., Westfall, J., Aust, F., & Ben-Shachar, M. S.
+(2024). \emph{afex: Analysis of factorial experiments}. R package.
+\url{https://CRAN.R-project.org/package=afex}
+
+Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared
+statistics: Measures of effect size for some common research designs.
+\emph{Psychological Methods}, 8(4), 434-447. \doi{10.1037/1082-989X.8.4.434}
+}
+\seealso{
+\code{\link[=k_sample]{k_sample()}} and \code{\link[=rm_anova]{rm_anova()}} for one factor,
+\code{\link[=pairwise_test]{pairwise_test()}} for post-hoc comparisons within a factor.
+}

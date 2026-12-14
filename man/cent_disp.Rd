@@ -2,7 +2,7 @@
 % Please edit documentation in R/cent_disp.R
 \name{cent_disp}
 \alias{cent_disp}
-\title{Inline summary descriptive}
+\title{Centre and dispersion as text}
 \usage{
 cent_disp(
   x,
@@ -13,20 +13,39 @@ cent_disp(
 )
 }
 \arguments{
-\item{x}{Numeric vector.}
+\item{x}{A numeric vector. Missing values are dropped.}
 
-\item{type}{To choose a parametric (\code{type = 'p'}) estimate (i.e. mean and sd) or a non-parametric one (\code{type = 'np'}, median and iqr). Can be choosen automatically with \verb{type = 'auto}. It can be set to \code{'custom'} so you can insert your own expresions using glue syntax in \code{str.a} argument.}
+\item{type}{\code{"auto"} (default), \code{"p"} (mean and SD), \code{"np"} (median and
+IQR), \code{"r"} (trimmed mean and winsorized SD) or \code{"custom"} (used when
+\code{str.a} is given).}
 
-\item{str.a}{Works only when \code{type = 'custom'}. Allows you to set your own expresions using glue syntax, e.g. \verb{str.a = "\{median\} (*MAD* = \{mad\}, *IQR* = \{IQR\})}}
+\item{str.a}{A template with function names in braces, such as
+\code{"{median} [{IQR}]"}. Each function receives \code{x}.}
 
-\item{k}{Number of decimals.}
+\item{k}{Number of decimals. Default \code{1}.}
 
-\item{markdown}{Whether you want the output formated for inline R markdown (TRUE) or as plain text (FALSE).}
+\item{markdown}{\code{TRUE} (default) writes the symbols in italics for
+R Markdown or Quarto.}
 }
 \value{
-A character vector of length one.
+A character string.
 }
 \description{
-This function returns a character vector with mean and sd or median and iqr as a inline summary statistics for reports or articles in R markdown or plain text.
+Writes the centre and spread of a numeric vector as report-ready text, for
+example \verb{M = 5.8, SD = 0.8}.
 }
-\keyword{cent_disp}
+\details{
+With \code{type = "auto"} (default) the Shapiro-Wilk test decides: the mean and
+standard deviation for normal-looking data, the median and interquartile
+range otherwise. \code{type = "r"} gives the 20\% trimmed mean and the winsorized
+standard deviation. A custom template (\code{str.a}) can call any function by
+name inside braces, such as \code{"{mean} ({sd})"}.
+}
+\examples{
+cent_disp(iris$Sepal.Length)
+cent_disp(iris$Sepal.Length, type = "np", markdown = FALSE)
+cent_disp(iris$Sepal.Length, str.a = "{mean} ({sd})", k = 2)
+}
+\seealso{
+\code{\link[=desc_table]{desc_table()}} for every group of a data frame, \code{\link[=lablr]{lablr()}} for tests.
+}

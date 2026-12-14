@@ -1,97 +1,89 @@
-#' @title Pairwise Two Sample test
-#' @name pairs_two_sample
-#' @description A wrapper around `two_sample()` for pairwise comparisons. For posthoc testing we recomend using `pairwise_test()` accordingly.
+#' Two-group tests on every pair of levels
 #'
-#' @param data Data frame from which `x` and `y` (and possibly `rowid` if provided) will be searched.
-#' @param x Character for the grouping factor. Must be present in data
-#' @param y Character for the response variable. Must be present in data.
-#' @param rowid Character for the subject-id column. If null, then is assumed that data is sorted for paired designs, creating one. So if your data is not sorted and you leave this argument unspecified, the results can be inaccurate when there are more than two levels in x and there are NAs present.
-#' @param type Set `"auto"` (default) for checking the normality and homogeneity of variances for test selection. Other options are `"p"` for parametric, `"np"` for non-parametric and `"r"` for robust tests.
-#' @param paired Logical that decides whether the experimental design is repeated measures/within-subjects or between-subjects. The default is `FALSE.`
-#' @param var.equal Logical variable indicating whether to treat the two variances as being equal. If TRUE then the pooled variance is used to estimate the variance otherwise the Welch (or Satterthwaite) approximation to the degrees of freedom is used.
-#' @param effsize.type Options are `"unbiased"` or `"g"` for Hedges g and `"biased"` or `"d"` for Cohen's d as a measure of effect size for parametric test. The rank-biserial correlation is used for non-parametric analysis.
-#' @param alternative A character string specifying the alternative hypothesis, must be one of "two.sided" (default), "greater" or "less".
-#' @param conf.level Confidence/Credible Interval (CI) level. Default to 0.95 (95%).
-#' @param markdown Logical (default FALSE). If `lbl` is TRUE, then this argument specify if the report-ready labels should be formated for inline code for R markdown (using mathjax and markdown syntax), or if the output should be in plain text (the default).
-#' @param character.only Logical. checks whether to use the unevaluated expression or its
-#' content (when TRUE), asumming is a character vector. Defaults to `FALSE`.
-#' @param ... Currently ignored.
-#' @importFrom data.table rbindlist
-#' @importFrom utils combn
+#' Runs [two_sample()] on every pair of levels of `x`, with the same test
+#' family for all pairs, and returns the full results (statistic, effect size
+#' and confidence interval) with adjusted p values. Use it when you want to
+#' report an effect size for each comparison; [pairwise_test()] gives the
+#' classic post-hoc procedures.
+#'
+#' With `type = "auto"` the family is chosen once, from the checks on all the
+#' groups (as in [k_sample()]), so that every pair is tested the same way.
+#'
+#' @inheritParams two_sample
+#' @param p.adjust.method Method of [stats::p.adjust()] for the p values of
+#'   all pairs. Default `"holm"`.
+#'
+#' @returns A `writR_pairs` table (a `data.table`) with one row per pair:
+#'   `group1`, `group2`, the fields of a [writR result][writR-result],
+#'   `p.adjusted` and `p.adjust.method`. [lablr()] gives the text of each row.
+#'
+#' @seealso [pairwise_test()], [two_sample()], [k_sample()].
+#'
+#' @examples
+#' res <- pairs_two_sample(iris, Species, Sepal.Length)
+#' res
+#' lablr(res)$full
 #' @export
-
 pairs_two_sample <- function(data, x, y,
                              rowid = NULL,
-                             type,
+                             type = "auto",
                              paired = FALSE,
                              var.equal = FALSE,
+                             trim = 0.2,
+                             nboot = 1000L,
                              effsize.type = "unbiased",
                              alternative = "two.sided",
                              conf.level = 0.95,
-                             markdown,
+                             p.adjust.method = "holm",
                              character.only = FALSE,
                              ...) {
-
-  # Data cleaning
+  .check_dots(..., .fn = "pairs_two_sample")
+  if (missing(data)) stop("`data` is missing.", call. = FALSE)
+  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
   x <- deparser(x, character.only)
   y <- deparser(y, character.only)
   rowid <- deparser(rowid, character.only)
+  type <- if (missing(type)) "auto" else .resolve_type(type)
+  .check_flag(paired, "paired")
+  .check_choice(p.adjust.method, "p.adjust.method", stats::p.adjust.methods)
 
-  data <- clean_data(data, x, y, rowid, paired, character.only = TRUE)
-
-  # Levels of 'x'
-  x_var <- data[[x]]
-  x_lvl <- levels(x_var)
-
-  # Checking assumptions
-  if (missing(type) || is.null(type)) {
-    # Create vectors of variables
-    y_var <- data[[y]]
-
-    # Check normality
-    normal <- vapply(x_lvl, function(i) is_normal(y_var[x_var == i]), NA)
-    type <- if (all(normal)) "check" else "np"
-
-    # Check homogeneity ov variances
-    if (!paired && type == "check") var.equal <- is_var.equal(y_var, x_var)
+  d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
+  .check_numeric(d[[y]], y)
+  g <- d[[x]]
+  if (nlevels(g) < 2L) stop(sprintf("`%s` must have at least two levels.", x), call. = FALSE)
+  selection <- if (type == "auto") "auto" else "user"
+  if (type == "auto") {
+    checks <- .assumption_table(d[[y]], g, variance = !paired)
+    normal <- all(checks[check == "normality", met])
+    type <- if (normal) "p" else "np"
+    if (normal && !paired) var.equal <- isTRUE(checks[check == "variance", met])
   }
 
-  .lab <- if (!missing(markdown) && isTRUE(markdown)) function(i) lablr(i, markdown = markdown) else `(`
-  # Rowbind list-wise every item of...
-  test <- data.table::rbindlist(
-    # lists of ...
-    l = lapply(
-      # Every possible pairwise combinations of 'x'
-      X = utils::combn(
-        x = x_lvl,
-        m = 2,
-        simplify = F
-      ),
-      FUN = function(i) {
-        append(
-          x = list(
-            group1 = i[1L],
-            group2 = i[2L]
-          ),
-          # After applying a two_sample test
-          values = .lab(
-            i = two_sample(
-              data = data[x_var %in% i],
-              x = x,
-              y = y,
-              rowid = "rowid",
-              type = type,
-              paired = paired,
-              var.equal = var.equal,
-              effsize.type = effsize.type,
-              alternative = alternative,
-              conf.level = conf.level,
-              character.only = TRUE
-            )
-          )
-        )
-      }
-    )
-  )
-  return(test)
+  pr <- .pairs(levels(g))
+  rows <- lapply(seq_len(nrow(pr)), function(i) {
+    sub <- d[g %in% pr[i, ]]
+    res <- two_sample(sub, x, y, rowid = "rowid", type = type, paired = paired,
+                      var.equal = var.equal, trim = trim, nboot = nboot,
+                      effsize.type = effsize.type, alternative = alternative,
+                      conf.level = conf.level, character.only = TRUE)
+    c(list(group1 = pr[i, 1L], group2 = pr[i, 2L]), unclass(res)[.result_fields])
+  })
+  out <- data.table::rbindlist(rows)
+  out[, p.adjusted := stats::p.adjust(p.value, p.adjust.method)]
+  out[, p.adjust.method := p.adjust.method]
+  data.table::setattr(out, "info", list(selection = selection, type = type, paired = paired,
+                                        x = x, y = y, kind = "pairs"))
+  data.table::setattr(out, "class", c("writR_pairs", class(out)))
+  out[]
+}
+
+#' @export
+print.writR_pairs <- function(x, ...) {
+  .check_dots(..., .fn = "print")
+  cat("<writR> Two-group tests on every pair:", x$method[1L], "\n")
+  cat(sprintf("  p values adjusted: %s\n", x$p.adjust.method[1L]))
+  tb <- data.table::data.table(group1 = x$group1, group2 = x$group2, text = lablr(x)$full,
+                               p.adjusted = style_p(x$p.adjusted, relation = FALSE))
+  print(tb, row.names = FALSE)
+  invisible(x)
 }

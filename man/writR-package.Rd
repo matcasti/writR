@@ -4,22 +4,23 @@
 \name{writR-package}
 \alias{writR}
 \alias{writR-package}
-\title{writR: Inferential statistics and reporting in APA style}
+\title{writR: Inferential Statistics and Reporting in APA Style}
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Perform and report basic inferential tests for group differences in APA style for articles writings in Markdown or plain text format.
+Chooses, runs and reports the usual inferential tests for one, two or more groups, independent or repeated measures, and for categorical data. Assumptions are checked (Shapiro-Wilk, Levene, Mauchly, expected counts) and kept with the result, so the choice of test can be audited. Parametric, rank-based and robust tests on trimmed means (Yuen, 1974 \doi{10.1093/biomet/61.1.165}; Mair and Wilcox, 2020 \doi{10.3758/s13428-019-01246-w}) come with effect sizes and two-sided confidence intervals, post-hoc comparisons (Games-Howell, Dunn, Durbin-Conover) and factorial ANOVA. Results are written as inline text in the style of the American Psychological Association, in plain text or Markdown, together with a methods paragraph with its references and a figure of the data.
 }
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://matcasti.github.io/writR/}
   \item \url{https://github.com/matcasti/writR}
   \item Report bugs at \url{https://github.com/matcasti/writR/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Matías Castillo-Aguilar \email{matcasti@umag.cl} (\href{https://orcid.org/0000-0001-7291-247X}{ORCID})
+\strong{Maintainer}: Matías Castillo-Aguilar \email{matcasti@umag.cl} (\href{https://orcid.org/0000-0001-7291-247X}{ORCID}) [copyright holder]
 
 }
 \keyword{internal}

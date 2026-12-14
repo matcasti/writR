@@ -1,0 +1,317 @@
+#' A methods paragraph for a result
+#'
+#' Writes what was done, and why, as a paragraph for the methods section of a
+#' paper: the assumption checks and their outcome, the test that was chosen,
+#' the effect size and the software, with the references to cite (each with
+#' its DOI when it has one).
+#'
+#' @param x A result of [one_sample()], [two_sample()], [k_sample()],
+#'   [rm_anova()], [contingency()], [autest()], [aov_r()],
+#'   [pairwise_test()] or [pairs_two_sample()].
+#' @param software `TRUE` (default) adds a sentence on the R and writR
+#'   versions.
+#' @param ... Not used; unknown arguments give a warning.
+#'
+#' @returns A list of class `writR_methods` with `text` (the paragraph) and
+#'   `references` (a character vector, one reference per element). It prints
+#'   both.
+#'
+#' @seealso [lablr()] for the results text, [summary()][writR-result].
+#'
+#' @examples
+#' res <- two_sample(ToothGrowth, supp, len)
+#' methods_text(res)
+#'
+#' methods_text(k_sample(stroop, time, score, rowid = subject, paired = TRUE))
+#' @export
+methods_text <- function(x, software = TRUE, ...) {
+  UseMethod("methods_text")
+}
+
+#' @rdname methods_text
+#' @export
+methods_text.default <- function(x, software = TRUE, ...) {
+  stop("`x` must be a writR result.", call. = FALSE)
+}
+
+#' @rdname methods_text
+#' @export
+methods_text.writR <- function(x, software = TRUE, ...) {
+  .check_dots(..., .fn = "methods_text")
+  .check_flag(software, "software")
+  info <- attr(x, "info") %||% list()
+  checks <- attr(x, "assumptions")
+  s <- character()
+  keys <- character()
+
+  if (identical(info$selection, "auto") && length(checks) && nrow(checks)) {
+    s <- c(s, .checks_sentence(checks, info))
+    keys <- c(keys, .check_keys(checks))
+  }
+  s <- c(s, .test_sentence(x, info))
+  keys <- c(keys, .method_keys(x$method, info))
+  if (!is.na(x$effectsize)) {
+    s <- c(s, sprintf("The effect size was %s%s.", .es_phrase(x$effectsize),
+                      if (!is.na(x$conf.low)) sprintf(", with its %s%% confidence interval",
+                                                      format(100 * x$conf.level)) else ""))
+    keys <- c(keys, .es_keys(x$effectsize))
+  }
+  .finish_methods(s, keys, software)
+}
+
+#' @rdname methods_text
+#' @export
+methods_text.writR_aov <- function(x, software = TRUE, ...) {
+  .check_dots(..., .fn = "methods_text")
+  info <- attr(x, "info")
+  design <- c(if (length(info$between)) sprintf("between-subject factor%s %s",
+                                               if (length(info$between) > 1L) "s" else "",
+                                               .and(info$between)),
+              if (length(info$within)) sprintf("within-subject factor%s %s",
+                                              if (length(info$within) > 1L) "s" else "",
+                                              .and(info$within)))
+  s <- sprintf("The response %s was analysed with an ANOVA with type %s sums of squares and %s.",
+               x$y[1L], info$ss_type, .and(design))
+  keys <- "afex"
+  if (length(info$within)) {
+    s <- c(s, switch(info$correction,
+      none = "Sphericity was checked with Mauchly's test and no correction was needed.",
+      GG = "Because Mauchly's test showed a violation of sphericity, degrees of freedom were corrected with the Greenhouse-Geisser epsilon.",
+      HF = "Because Mauchly's test showed a violation of sphericity, degrees of freedom were corrected with the Huynh-Feldt epsilon."))
+    keys <- c(keys, "mauchly", switch(info$correction, GG = "gg", HF = "hf", NULL))
+  }
+  s <- c(s, sprintf("Effect sizes were %s, with %s%% confidence intervals.",
+                    .es_phrase(x$effectsize[1L]), format(100 * x$conf.level[1L])))
+  .finish_methods(s, c(keys, .es_keys(x$effectsize[1L])), software)
+}
+
+#' @rdname methods_text
+#' @export
+methods_text.writR_pairwise <- function(x, software = TRUE, ...) {
+  .check_dots(..., .fn = "methods_text")
+  m <- x$method[1L]
+  adj <- x$p.adjust.method[1L]
+  s <- sprintf("Pairwise comparisons used %s%s.", .method_phrase(m),
+               if (grepl("^none", adj)) ", whose p values already account for the number of comparisons"
+               else sprintf(", with p values adjusted by the %s method", .adj_name(adj)))
+  keys <- c(.method_keys(m, list()), if (adj == "holm") "holm")
+  .finish_methods(s, keys, software)
+}
+
+#' @rdname methods_text
+#' @export
+methods_text.writR_pairs <- function(x, software = TRUE, ...) {
+  .check_dots(..., .fn = "methods_text")
+  adj <- x$p.adjust.method[1L]
+  s <- c(sprintf("Every pair of levels was compared with %s, with p values adjusted by the %s method.",
+                 .method_phrase(x$method[1L]), .adj_name(adj)),
+         sprintf("The effect size was %s.", .es_phrase(x$effectsize[1L])))
+  keys <- c(.method_keys(x$method[1L], list()), .es_keys(x$effectsize[1L]),
+            if (adj == "holm") "holm")
+  .finish_methods(s, keys, software)
+}
+
+#' @export
+print.writR_methods <- function(x, ...) {
+  cat(strwrap(x$text), sep = "\n")
+  if (length(x$references)) {
+    cat("\nReferences\n")
+    cat(paste0("- ", x$references), sep = "\n")
+  }
+  invisible(x)
+}
+
+#' A method name as it reads inside a sentence: "the" before it and common
+#' words in lower case ("the paired t-test", "the Welch Two Sample t-test").
+#' @noRd
+.method_phrase <- function(m) {
+  first <- sub(" .*", "", m)
+  if (first %in% c("One", "Paired", "Repeated", "Heteroscedastic", "Pooled-SD", "Trimmed",
+                   "Chi-squared"))
+    m <- paste0(tolower(substr(m, 1L, 1L)), substring(m, 2L))
+  if (m %in% c("Games-Howell")) m <- paste(m, "test")
+  paste("the", m)
+}
+
+#' Join words with commas and "and".
+#' @noRd
+.and <- function(v) {
+  if (length(v) <= 1L) return(paste(v, collapse = ""))
+  paste(paste(v[-length(v)], collapse = ", "), "and", v[length(v)])
+}
+
+#' Plain name of a p-value adjustment.
+#' @noRd
+.adj_name <- function(adj) {
+  switch(adj, holm = "Holm", hochberg = "Hochberg", hommel = "Hommel",
+         bonferroni = "Bonferroni", BH = "Benjamini-Hochberg", fdr = "Benjamini-Hochberg",
+         BY = "Benjamini-Yekutieli", none = "no", adj)
+}
+
+#' Sentence on the assumption checks.
+#' @noRd
+.checks_sentence <- function(checks, info) {
+  out <- character()
+  nm <- checks[check == "normality"]
+  if (nrow(nm)) {
+    ok <- all(nm$met)
+    what <- if (grepl("^difference", nm$group[1L])) "the paired differences"
+            else if (nrow(nm) == 1L) "the data" else "each group"
+    out <- c(out, sprintf("Normality of %s was checked with the Shapiro-Wilk test (%s).",
+                          what, if (ok) "not rejected" else "rejected in at least one group"))
+  }
+  vr <- checks[check == "variance"]
+  if (nrow(vr) && all(nm$met))
+    out <- c(out, sprintf("Homogeneity of variances was checked with %s (%s).", vr$test[1L],
+                          if (vr$met[1L]) "not rejected" else "rejected"))
+  sp <- checks[check == "sphericity"]
+  if (nrow(sp) && all(nm$met))
+    out <- c(out, sprintf("Sphericity was checked with Mauchly's test (%s).",
+                          if (sp$met[1L]) "not rejected" else "rejected"))
+  ex <- checks[check == "expected counts"]
+  if (nrow(ex))
+    out <- c(out, sprintf("Expected counts were %s 5 in every cell.",
+                          if (ex$met[1L]) "at least" else "not all at least"))
+  out <- c(out, "Assumptions were judged at alpha = .05.")
+  out
+}
+
+#' Sentence on the test that was run.
+#' @noRd
+.test_sentence <- function(x, info) {
+  m <- x$method
+  why <- if (identical(info$selection, "auto")) "Therefore, " else ""
+  what <- if (!is.na(x$x) && x$x != "") sprintf("The response %s was compared across the levels of %s", x$y, x$x)
+          else sprintf("The mean of %s was compared with %s", x$y, format(info$test_value %||% 0))
+  if (identical(info$kind, "contingency"))
+    what <- if (is.na(x$y)) sprintf("The distribution of %s was tested", x$x)
+            else sprintf("The association between %s and %s was tested", x$x, x$y)
+  tr <- if (!is.null(info$trim)) sprintf(" (%s%% trimming)", format(100 * info$trim)) else ""
+  alt <- if (!is.na(x$alternative) && x$alternative != "two.sided")
+    sprintf(", with a one-sided alternative (%s)", x$alternative) else ""
+  s <- sprintf("%s%s with %s%s%s.", why,
+               if (nzchar(why)) paste0(tolower(substr(what, 1, 1)), substring(what, 2)) else what,
+               .method_phrase(m), tr, alt)
+  if (isTRUE(info$paired) && !identical(info$kind, "contingency") && is.null(info$test_value))
+    s <- paste(s, "Measurements were paired within subjects.")
+  s
+}
+
+#' Plain description of an effect size.
+#' @noRd
+.es_phrase <- function(name) {
+  n <- tolower(name)
+  if (grepl("hedges", n)) return("Hedges' g (bias-corrected standardized mean difference)")
+  if (grepl("cohen's d", n)) return("Cohen's d")
+  if (grepl("akp", n)) return("the robust standardized difference of Algina, Keselman and Penfield (AKP)")
+  if (grepl("biserial", n)) return("the rank-biserial correlation")
+  if (grepl("omega", n)) return("partial omega squared")
+  if (grepl("eta", n)) return("partial eta squared")
+  if (grepl("epsilon", n)) return("rank epsilon squared")
+  if (grepl("kendall", n)) return("Kendall's W")
+  if (grepl("explanatory", n)) return("the explanatory measure of effect size (xi)")
+  if (grepl("cramer", n)) return("Cramer's V (bias-adjusted)")
+  if (grepl("pearson's c", n)) return("Pearson's contingency coefficient C")
+  if (grepl("cohen's g", n)) return("Cohen's g")
+  if (grepl("odds", n)) return("the conditional maximum-likelihood odds ratio")
+  name
+}
+
+#' Reference keys of the checks that were run.
+#' @noRd
+.check_keys <- function(checks) {
+  c(if (any(checks$check == "normality")) "shapiro",
+    if (any(grepl("Levene", checks$test))) "brown_forsythe",
+    if (any(checks$check == "sphericity")) "mauchly",
+    if (any(checks$check == "expected counts")) "cochran")
+}
+
+#' Reference keys of a method.
+#' @noRd
+.method_keys <- function(method, info) {
+  m <- tolower(method)
+  c(if (grepl("yuen", m)) c("yuen", "wrs2"),
+    if (grepl("trimmed mean t-test", m)) "tukey_mclaughlin",
+    if (grepl("trimmed", m) && !grepl("yuen", m)) "wrs2",
+    if (grepl("welch two sample", m)) "welch1947",
+    if (grepl("welch's anova", m)) "welch1951",
+    if (grepl("t-test", m) && !grepl("trimmed", m)) "student",
+    if (grepl("wilcoxon", m)) "wilcoxon",
+    if (grepl("rank sum test with continuity|wilcoxon rank sum", m)) "mann_whitney",
+    if (grepl("kruskal", m)) "kruskal",
+    if (grepl("friedman", m)) "friedman",
+    if (grepl("greenhouse", m)) "gg",
+    if (grepl("huynh", m)) "hf",
+    if (grepl("games-howell", m)) "games_howell",
+    if (grepl("dunn", m)) "dunn",
+    if (grepl("durbin", m)) "durbin",
+    if (grepl("chi-squared", m)) "pearson",
+    if (grepl("mcnemar", m)) "mcnemar",
+    if (grepl("fisher's exact", m)) "fisher")
+}
+
+#' Reference keys of an effect size.
+#' @noRd
+.es_keys <- function(name) {
+  n <- tolower(name)
+  c("effectsize",
+    if (grepl("hedges", n)) "hedges",
+    if (grepl("akp", n)) "akp",
+    if (grepl("biserial", n)) "kerby",
+    if (grepl("omega|eta", n)) "olejnik",
+    if (grepl("kendall", n)) "kendall",
+    if (grepl("explanatory", n)) "wilcox_tian")
+}
+
+#' Assemble text and references.
+#' @noRd
+.finish_methods <- function(s, keys, software) {
+  if (software) {
+    s <- c(s, sprintf("Analyses were run in R (version %s) with the writR package (version %s).",
+                      paste(R.version$major, R.version$minor, sep = "."),
+                      utils::packageVersion("writR")))
+    keys <- c(keys, "r", "writr")
+  }
+  keys <- unique(keys[!is.na(keys)])
+  refs <- unname(.references[keys[keys %in% names(.references)]])
+  structure(list(text = paste(s, collapse = " "), references = sort(refs)),
+            class = "writR_methods")
+}
+
+#' Reference list used by methods_text().
+#' @noRd
+.references <- c(
+  shapiro = "Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591",
+  brown_forsythe = "Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955",
+  mauchly = "Mauchly, J. W. (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics, 11(2), 204-209. https://doi.org/10.1214/aoms/1177731915",
+  cochran = "Cochran, W. G. (1954). Some methods for strengthening the common chi-squared tests. Biometrics, 10(4), 417-451. https://doi.org/10.2307/3001616",
+  student = "Student. (1908). The probable error of a mean. Biometrika, 6(1), 1-25. https://doi.org/10.1093/biomet/6.1.1",
+  welch1947 = "Welch, B. L. (1947). The generalization of 'Student's' problem when several different population variances are involved. Biometrika, 34(1-2), 28-35. https://doi.org/10.1093/biomet/34.1-2.28",
+  welch1951 = "Welch, B. L. (1951). On the comparison of several mean values: An alternative approach. Biometrika, 38(3-4), 330-336. https://doi.org/10.1093/biomet/38.3-4.330",
+  wilcoxon = "Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics Bulletin, 1(6), 80-83. https://doi.org/10.2307/3001968",
+  mann_whitney = "Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. The Annals of Mathematical Statistics, 18(1), 50-60. https://doi.org/10.1214/aoms/1177730491",
+  kruskal = "Kruskal, W. H., & Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. Journal of the American Statistical Association, 47(260), 583-621. https://doi.org/10.1080/01621459.1952.10483441",
+  friedman = "Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. Journal of the American Statistical Association, 32(200), 675-701. https://doi.org/10.1080/01621459.1937.10503522",
+  gg = "Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of profile data. Psychometrika, 24(2), 95-112. https://doi.org/10.1007/BF02289823",
+  hf = "Huynh, H., & Feldt, L. S. (1976). Estimation of the Box correction for degrees of freedom from sample data in randomized block and split-plot designs. Journal of Educational Statistics, 1(1), 69-82. https://doi.org/10.3102/10769986001001069",
+  yuen = "Yuen, K. K. (1974). The two-sample trimmed t for unequal population variances. Biometrika, 61(1), 165-170. https://doi.org/10.1093/biomet/61.1.165",
+  tukey_mclaughlin = "Tukey, J. W., & McLaughlin, D. H. (1963). Less vulnerable confidence and significance procedures for location based on a single sample: Trimming/Winsorization 1. Sankhya A, 25(3), 331-352.",
+  wrs2 = "Mair, P., & Wilcox, R. (2020). Robust statistical methods in R using the WRS2 package. Behavior Research Methods, 52, 464-488. https://doi.org/10.3758/s13428-019-01246-w",
+  games_howell = "Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison procedures with unequal n's and/or variances: A Monte Carlo study. Journal of Educational Statistics, 1(2), 113-125. https://doi.org/10.3102/10769986001002113",
+  dunn = "Dunn, O. J. (1964). Multiple comparisons using rank sums. Technometrics, 6(3), 241-252. https://doi.org/10.1080/00401706.1964.10490181",
+  durbin = "Durbin, J. (1951). Incomplete blocks in ranking experiments. British Journal of Statistical Psychology, 4(2), 85-90. https://doi.org/10.1111/j.2044-8317.1951.tb00299.x",
+  holm = "Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.",
+  pearson = "Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. Philosophical Magazine, 50(302), 157-175. https://doi.org/10.1080/14786440009463897",
+  mcnemar = "McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. Psychometrika, 12(2), 153-157. https://doi.org/10.1007/BF02295996",
+  fisher = "Fisher, R. A. (1922). On the interpretation of chi-squared from contingency tables, and the calculation of P. Journal of the Royal Statistical Society, 85(1), 87-94. https://doi.org/10.2307/2340521",
+  effectsize = "Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815",
+  hedges = "Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107",
+  akp = "Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to Cohen's standardized mean difference effect size: A robust parameter and confidence interval in the two independent groups case. Psychological Methods, 10(3), 317-328. https://doi.org/10.1037/1082-989X.10.3.317",
+  kerby = "Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. Comprehensive Psychology, 3, 11.IT.3.1. https://doi.org/10.2466/11.IT.3.1",
+  olejnik = "Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared statistics: Measures of effect size for some common research designs. Psychological Methods, 8(4), 434-447. https://doi.org/10.1037/1082-989X.8.4.434",
+  kendall = "Kendall, M. G., & Babington Smith, B. (1939). The problem of m rankings. The Annals of Mathematical Statistics, 10(3), 275-287. https://doi.org/10.1214/aoms/1177732186",
+  wilcox_tian = "Wilcox, R. R., & Tian, T. S. (2011). Measuring effect size: A robust heteroscedastic approach for two or more groups. Journal of Applied Statistics, 38(7), 1359-1368. https://doi.org/10.1080/02664763.2010.498507",
+  afex = "Singmann, H., Bolker, B., Westfall, J., Aust, F., & Ben-Shachar, M. S. (2024). afex: Analysis of factorial experiments. R package. https://CRAN.R-project.org/package=afex",
+  r = "R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/",
+  writr = "Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838"
+)

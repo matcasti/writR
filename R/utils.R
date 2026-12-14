@@ -1,203 +1,138 @@
-#' @title Style p value
-#' @name style.p
-#' @description Style p value for pretty printing
-#'
-#' @param p Vector of p value(s)
-#' @param k Number of decimal places
-#'
-#' @return Character vector of the same length of the input.
-#'
-#' @export
+#' Internal helpers: argument checks, column checks and small utilities.
+#' @noRd
+NULL
 
-style.p <- function(p, k = 3) {
-  p <- format.default(p, digits = 1, nsmall = 3, drop0trailing = FALSE, trim = TRUE)
+`%||%` <- function(a, b) if (is.null(a)) b else a
+
+#' Assert a single finite number inside an interval.
+#' @noRd
+.check_scalar <- function(x, name, lower = -Inf, upper = Inf,
+                          lower_open = FALSE, upper_open = FALSE) {
+  ok <- is.numeric(x) && length(x) == 1L && is.finite(x) &&
+    (if (lower_open) x > lower else x >= lower) &&
+    (if (upper_open) x < upper else x <= upper)
+  if (!ok)
+    stop(sprintf("`%s` must be a single finite number in %s%g, %g%s.", name,
+                 if (lower_open) "(" else "[", lower, upper,
+                 if (upper_open) ")" else "]"), call. = FALSE)
+  invisible(x)
 }
 
-#' @title Normality check
-#' @name is_normal
-#'
-#' @param x Numeric vector with or without NA's.
-#' @param alpha Threshold for rejection of the null hipotesis (of normality).
-#' @param test A function that returns a single numeric value (p.value) to be tested.
-#'
-#' @export
-
-is_normal <- function(x, alpha = 0.05, test) {
-  if (missing(test)) {
-    test <- function(i) stats::shapiro.test(i)$p.value
-  }
-  x <- x[!is.na(x)]
-  test(x) > alpha
+#' Assert a single TRUE/FALSE value.
+#' @noRd
+.check_flag <- function(x, name) {
+  if (!is.logical(x) || length(x) != 1L || is.na(x))
+    stop(sprintf("`%s` must be TRUE or FALSE.", name), call. = FALSE)
+  invisible(x)
 }
 
-#' @title Test for Homogeneity of Variances
-#' @name is_var.equal
-#'
-#' @param y Numeric vector (response).
-#' @param x Grouping factor.
-#' @param alpha Threshold for null hipotesis (of normality) rejection. Defaults to 0.05
-#' @param test A character indicating whether to use Levene's test ("levene", the default) or Fligner's test ("fligner"). The first letter will be used.
-#' @param center A function to compute the center of each group (valid only for Levene's Test). The mean gives the original Levene's test; the default, median, provides a more robust test.
-#'
-#' @return A logical of length one, indicating if the p.value of the test was greater than the alpha (which defaults to 0.05).
-#'
-#' @export
-
-is_var.equal <- function(y, x, alpha = 0.05, test = "levene", center = stats::median) {
-  test <- tolower(test)
-  if (grepl("^l", test)) {
-    valid <- stats::complete.cases(y, x)
-    meds <- tapply(y[valid], x[valid], center)
-    resp <- abs(y - meds[x])
-    stats::anova(stats::lm(resp ~ x))[["Pr(>F)"]][[1]] > alpha
-  } else if (grepl("^f", test)) {
-    stats::fligner.test(y, x)$p.value > alpha
-  }
+#' Match a single string against its allowed values, with a helpful error.
+#' @noRd
+.check_choice <- function(x, name, choices) {
+  if (!is.character(x) || length(x) != 1L || is.na(x) || !x %in% choices)
+    stop(sprintf("`%s` must be one of %s.", name,
+                 paste0("\"", choices, "\"", collapse = ", ")), call. = FALSE)
+  invisible(x)
 }
 
-#' @title Mauchly's Test of Sphericity
-#' @name mauchly
-#' @description Internal function inside `sphericity_check`. Return a p-value from Mauchly's Test for within-subjects factors.
-#'
-#' @param model A repeated measures ANOVA model using afex.
-
-mauchly <- function(model) {
-  .mauch <- function(SSPE, P, error.df) {
-    SSD <- SSPE
-    df <- error.df
-    if (nrow(SSD) < 2) return(NA)
-    Tr <- function(X) sum(diag(X))
-    p <- nrow(P)
-    I <- diag(p)
-    Psi <- t(P) %*% I %*% P
-    B <- SSD
-    pp <- nrow(SSD)
-    U <- solve(Psi, B)
-    n <- df
-    logW <- log(det(U)) - pp * log(Tr(U/pp))
-    rho <- 1 - (2 * pp^2 + pp + 2)/(6 * pp * n)
-    w2 <- (pp + 2) * (pp - 1) * (pp - 2) * (2 * pp^3 + 6 * pp^2 + 3 * p + 2)/(288 * (n * pp * rho)^2)
-    z <- -n * rho * logW
-    f <- pp * (pp + 1)/2 - 1
-    Pr1 <- stats::pchisq(z, f, lower.tail = FALSE)
-    Pr2 <- stats::pchisq(z, f + 4, lower.tail = FALSE)
-    pval <- Pr1 + w2 * (Pr2 - Pr1)
-    return(pval)
-  }
-
-  .m <- model$Anova
-  pval <- vapply(.m$terms, function(i) {
-    .mauch(
-      SSPE = .m$SSPE[[i]],
-      P = .m$P[[i]],
-      error.df = .m$error.df
-    )
-  }, 1)
-  pval <- pval[!is.na(pval)]
-  return(pval)
+#' Assert that the named columns exist in `data`.
+#' @noRd
+.check_columns <- function(data, cols, arg) {
+  if (!is.data.frame(data))
+    stop("`data` must be a data frame.", call. = FALSE)
+  if (!length(cols))
+    stop(sprintf("`%s` must name a column of `data`.", arg), call. = FALSE)
+  miss <- setdiff(cols, names(data))
+  if (length(miss))
+    stop(sprintf("`%s` names a column that is not in `data`: %s.", arg,
+                 paste0("\"", miss, "\"", collapse = ", ")), call. = FALSE)
+  invisible(cols)
 }
 
-#' @title Greenhouse-Geisser epsilon
-#' @name GG
-#' @description Internal function inside `sphericity_check`. Returns Greenhouse-Geisser epsilon for corrections for departure from sphericity
-#'
-#' @param model A repeated measures ANOVA model using afex.
-
-GG <- function(model) {
-  .gg <- function(SSPE, P) {
-    p <- nrow(SSPE)
-    if (p < 2) return(NA)
-    lambda <- eigen(SSPE %*% solve(t(P) %*% P))$values
-    lambda <- lambda[lambda > 0]
-    ((sum(lambda)/p)^2)/(sum(lambda^2)/p)
-  }
-  .m <- model$Anova
-  eps <- vapply(.m$terms, function(i) {
-    .gg(
-      SSPE = .m$SSPE[[i]],
-      P = .m$P[[i]]
-    )
-  }, 1)
-  return(eps)
+#' Assert that a response is numeric.
+#' @noRd
+.check_numeric <- function(v, name) {
+  if (!is.numeric(v))
+    stop(sprintf("The response \"%s\" must be numeric, not %s.", name, class(v)[1L]),
+         call. = FALSE)
+  invisible(v)
 }
 
-#' @title Hyunh-Feldt epsilon
-#' @name HF
-#' @description Internal function inside `sphericity_check`. Returns Hyunh-Feldt epsilon for corrections for departure from sphericity
+#' Map the `type` argument to a test family.
 #'
-#' @param model A repeated measures ANOVA model using afex.
-#' @param gg Greenhouse-Geisser epsilon. Used for posterior calculations. If is not supplied it will be calculated.
-
-HF <- function(model, gg = NULL) {
-  if (length(gg) == 0) {
-    gg <- GG(model)
-  }
-  .hf <- function(SSPE, P, error.df, gg) {
-    if (nrow(SSPE) < 2) return(NA)
-    p <- ncol(P)
-    ((error.df + 1) * p * gg - 2)/(p * (error.df - p * gg))
-  }
-  .m <- model$Anova
-  arg <- match.call()
-  eps <- vapply(.m$terms, function(i) {
-    .hf(
-      SSPE = .m$SSPE[[i]],
-      P = .m$P[[i]],
-      error.df = .m$error.df,
-      gg = gg[[i]]
-    )
-  }, 1)
-  return(eps)
+#' `"p"` parametric, `"np"` non-parametric, `"r"` robust, and `"auto"` (or a
+#' missing or NULL value) for automatic selection from the assumption checks.
+#' @noRd
+.resolve_type <- function(type) {
+  if (is.null(type)) return("auto")
+  if (!is.character(type) || length(type) != 1L || is.na(type))
+    stop("`type` must be one of \"auto\", \"p\", \"np\" or \"r\".", call. = FALSE)
+  type <- tolower(type)
+  .check_choice(type, "type", c("auto", "p", "np", "r"))
 }
 
-#' Suggested sphericity correction for repeated measures ANOVA
-#' @name sphericity_check
+#' Warn about arguments a function does not use, suggesting the closest name.
 #'
-#' @description Internal function inside `k_sample`. Return the Spherecity correction suggested based on Mauchly test in one-way repeated measures designs
-#'
-#' @param model A repeated measures ANOVA model using Afex.
-#' @export
-
-sphericity_check <- function(model) {
-  .m <- model$Anova
-  if (any(.m$singular) ||  all(mauchly(model) > 0.05)) "none" else {
-    is_hf <- all((gg.eps <- GG(model)) > 0.75, na.rm = TRUE)
-    is_hf_too <- all(HF(model, gg.eps) > 0.75, na.rm = TRUE)
-    if (is_hf || is_hf_too) "HF" else "GG"
-  }
+#' Called as `.check_dots(..., .fn = "name")` from inside a function with `...`.
+#' @noRd
+.check_dots <- function(..., .fn) {
+  nm <- names(substitute(list(...)))[-1]
+  nm <- nm[!is.na(nm) & nzchar(nm)]
+  if (!length(nm)) return(invisible(NULL))
+  allowed <- setdiff(names(formals(sys.function(sys.parent()))), "...")
+  parts <- vapply(nm, function(a) {
+    d <- if (length(allowed)) utils::adist(a, allowed, ignore.case = TRUE)[1, ] else Inf
+    if (min(d) <= max(2, nchar(a) %/% 3))
+      sprintf("`%s` (did you mean `%s`?)", a, allowed[which.min(d)])
+    else sprintf("`%s`", a)
+  }, character(1))
+  warning(sprintf("`%s()` ignored unknown argument(s): %s.", .fn,
+                  paste(parts, collapse = ", ")), call. = FALSE)
+  invisible(NULL)
 }
 
-#' Mauchly's Test of Sphericity
-#'
-#' Low-level function behind `mauchly.test()`
-#'
-#' @param object object of class SSD or mlm
-#' @param Sigma matrix to be proportional to.
-#' @param T transformation matrix. By default computed from M and X.
-#' @param M formula or matrix describing the outer projection.
-#' @param X formula or matrix describing the inner projection.
-#' @param idata data frame describing intra-block design.
-#'
-#' @export
-
-sphericity <- utils::getFromNamespace("sphericity", "stats")
-
-#' @export
-
-print.writR <- function(x, ...) {
-  x <- data.table::as.data.table(
-    x = x[!sapply(x, anyNA)]
-  )
-  print(x)
+#' Effect-size code from the `effsize.type` argument of two-group tests.
+#' @noRd
+.es_two <- function(effsize.type) {
+  e <- tolower(effsize.type)
+  if (e %in% c("unbiased", "g", "hedges")) return("g")
+  if (e %in% c("biased", "d", "cohen")) return("d")
+  stop("`effsize.type` must be \"unbiased\" (Hedges' g) or \"biased\" (Cohen's d).",
+       call. = FALSE)
 }
 
-#' @export
-
-as.data.frame.writR <- function(x, row.names = NULL, optional = FALSE, ...) {
-  as.data.frame(
-    x = x[!sapply(x, anyNA)],
-    row.names = row.names,
-    optional = optional
-  )
+#' Effect-size code from the `effsize.type` argument of ANOVA-type tests.
+#' @noRd
+.es_k <- function(effsize.type) {
+  e <- tolower(effsize.type)
+  if (e %in% c("unbiased", "omega")) return("omega")
+  if (e %in% c("biased", "eta")) return("eta")
+  stop("`effsize.type` must be \"unbiased\" (omega squared) or \"biased\" (eta squared).",
+       call. = FALSE)
 }
 
+#' The estimate of an effectsize result (its first numeric column that is not a CI).
+#' @noRd
+.es_value <- function(es) {
+  keep <- vapply(es, is.numeric, NA) & !names(es) %in% c("CI", "CI_low", "CI_high")
+  as.numeric(es[[which(keep)[1L]]])[1L]
+}
+
+#' Pull estimate and CI out of an effectsize data frame.
+#' @noRd
+.es_parts <- function(es, conf.level) {
+  list(estimate = .es_value(es), conf.level = conf.level,
+       conf.low = as.numeric(es$CI_low)[1L], conf.high = as.numeric(es$CI_high)[1L])
+}
+
+#' Empty effect size (for tests that have none).
+#' @noRd
+.es_none <- function(conf.level) {
+  list(estimate = NA_real_, conf.level = conf.level,
+       conf.low = NA_real_, conf.high = NA_real_)
+}
+
+#' Run an expression, silencing the messages and warnings of the packages
+#' we call (their content is reported through our own checks instead).
+#' @noRd
+.quiet <- function(expr) suppressWarnings(suppressMessages(expr))

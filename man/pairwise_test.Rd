@@ -2,7 +2,7 @@
 % Please edit documentation in R/pairwise_test.R
 \name{pairwise_test}
 \alias{pairwise_test}
-\title{Pairwise Comparisons}
+\title{Post-hoc comparisons between every pair of levels}
 \usage{
 pairwise_test(
   data,
@@ -13,43 +13,104 @@ pairwise_test(
   paired = FALSE,
   var.equal = FALSE,
   trim = 0.2,
-  nboot = 100L,
-  p.adjust.method = "none",
-  alternative = "two.sided",
-  conf.level = 0.95,
-  internal = FALSE,
+  p.adjust.method = "holm",
+  character.only = FALSE,
   ...
 )
 }
 \arguments{
-\item{data}{Data frame from which \code{x} and \code{y} (and possibly \code{rowid} if provided) will be searched.}
+\item{data}{A data frame.}
 
-\item{x}{Character for the grouping factor. Must be present in data}
+\item{x}{Name of the grouping variable (two or more levels).}
 
-\item{y}{Character for the response variable. Must be present in data.}
+\item{y}{Name of the numeric response, quoted or not.}
 
-\item{rowid}{Character for the subject-id column. If null, then is assumed that data is sorted for paired designs, creating one. So if your data is not sorted and you leave this argument unspecified, the results can be inaccurate when there are more than two levels in x and there are NAs present.}
+\item{rowid}{Name of the subject identifier, for paired data. If \code{NULL},
+values are paired by their order within each level of \code{x}.}
 
-\item{type}{Set \code{"auto"} (default) for checking the normality and homogeneity of variances for test selection. Other options are \code{"p"} for parametric, \code{"np"} for non-parametric and \code{"r"} for robust tests.}
+\item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
+(non-parametric) or \code{"r"} (robust).}
 
-\item{paired}{Logical that decides whether the experimental design is repeated measures/within-subjects or between-subjects. The default is \code{FALSE.}}
+\item{paired}{\code{TRUE} for repeated measures (the same subjects in both
+levels). Default \code{FALSE}.}
 
-\item{var.equal}{Logical variable indicating whether to treat the two variances as being equal. If TRUE then the pooled variance is used to estimate the variance otherwise the Welch (or Satterthwaite) approximation to the degrees of freedom is used.}
+\item{var.equal}{For the parametric test on independent groups: \code{TRUE} for
+Student's t-test, \code{FALSE} (default) for Welch's. With \code{type = "auto"}
+Levene's test decides.}
 
-\item{trim}{Trim level for the mean when carrying out robust tests. In case of an error, try reducing the value of tr, which is by default set to 0.2. Lowering the value might help.}
+\item{trim}{Proportion trimmed from each tail by the robust test. Default \code{0.2}.}
 
-\item{nboot}{Number of bootstrap samples for computing confidence interval for the effect size (Default: 100L).}
+\item{p.adjust.method}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}}. Default \code{"holm"}.}
 
-\item{p.adjust.method}{Adjustment method for p-values for multiple comparisons. Possible methods are: "holm", "hochberg", "hommel", "bonferroni", "BH", "BY", "fdr", "none" (default).}
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
 
-\item{alternative}{A character string specifying the alternative hypothesis, must be one of "two.sided" (default), "greater" or "less".}
-
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
-
-\item{internal}{Logical to whether this function is being used inside of other functions.}
-
-\item{...}{Currently ignored.}
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{writR_pairwise} table (a \code{data.table}) with one row per pair
+and the columns \code{group1}, \code{group2}, \code{estimate} (difference of means,
+mean ranks or trimmed means), \code{statistic}, \code{df}, \code{p.value}, \code{p.adjusted},
+\code{method} and \code{p.adjust.method}.
 }
 \description{
-Pairwise comparisons for Post-hoc testing.
+Compares every pair of levels of \code{x} after an omnibus test, with the
+post-hoc procedure that matches the omnibus test of \code{\link[=k_sample]{k_sample()}}, and
+adjusts the p values for multiple comparisons.
+}
+\details{
+\tabular{lll}{
+   \code{type} \tab Independent groups \tab Repeated measures \cr
+   \code{"p"} \tab Games-Howell (\code{var.equal = FALSE}) or pooled-SD t-tests \tab paired t-tests \cr
+   \code{"np"} \tab Dunn's test \tab Durbin-Conover test \cr
+   \code{"r"} \tab trimmed means (\code{\link[WRS2:t1way]{WRS2::lincon()}}) \tab trimmed means of the differences (\code{\link[WRS2:rmanova]{WRS2::rmmcp()}}) \cr
+}
+
+
+\code{type = "auto"} picks the family with the same checks as \code{\link[=k_sample]{k_sample()}}.
+The Games-Howell test already controls the family-wise error through the
+studentized range distribution, so its p values are not adjusted again;
+every other procedure uses \code{p.adjust.method} (Holm by default).
+
+The Games-Howell, Dunn and Durbin-Conover tests are computed in closed
+form, following the formulas of the PMCMRplus package (Pohlert, 2024):
+\itemize{
+\item Games-Howell: \eqn{t = (\bar{y}_i - \bar{y}_j) / \sqrt{s_i^2/n_i + s_j^2/n_j}}
+with Welch's degrees of freedom; the p value is that of
+\eqn{q = \sqrt{2}|t|} in the studentized range distribution with \code{k} means.
+\item Dunn: \eqn{z = (\bar{R}_i - \bar{R}_j) / \sqrt{(N(N+1)/12 - C)(1/n_i + 1/n_j)}},
+with the tie correction \eqn{C = \sum (t^3 - t) / (12(N - 1))}.
+\item Durbin-Conover: ranks within subjects, compared with a t statistic on
+\eqn{bk - b - k + 1} degrees of freedom.
+}
+}
+\examples{
+# After a Welch ANOVA: Games-Howell
+pairwise_test(iris, Species, Sepal.Length, type = "p")
+
+# After a Kruskal-Wallis test: Dunn's test with Holm's adjustment
+pairwise_test(iris, Species, Sepal.Length, type = "np")
+
+# Repeated measures
+pairwise_test(stroop, time, score, rowid = subject, paired = TRUE)
+}
+\references{
+Games, P. A., & Howell, J. F. (1976). Pairwise multiple comparison
+procedures with unequal n's and/or variances: A Monte Carlo study.
+\emph{Journal of Educational Statistics}, 1(2), 113-125.
+\doi{10.3102/10769986001002113}
+
+Dunn, O. J. (1964). Multiple comparisons using rank sums. \emph{Technometrics},
+6(3), 241-252. \doi{10.1080/00401706.1964.10490181}
+
+Durbin, J. (1951). Incomplete blocks in ranking experiments. \emph{British
+Journal of Statistical Psychology}, 4(2), 85-90.
+\doi{10.1111/j.2044-8317.1951.tb00299.x}
+
+Holm, S. (1979). A simple sequentially rejective multiple test procedure.
+\emph{Scandinavian Journal of Statistics}, 6(2), 65-70.
+}
+\seealso{
+\code{\link[=k_sample]{k_sample()}} for the omnibus test, \code{\link[=pairs_two_sample]{pairs_two_sample()}} for full
+two-group tests (with effect sizes) on every pair.
 }

@@ -1,50 +1,62 @@
-#' @title Inline summary descriptive
+#' Centre and dispersion as text
 #'
-#' @description This function returns a character vector with mean and sd or median and iqr as a inline summary statistics for reports or articles in R markdown or plain text.
-#' @param x Numeric vector.
-#' @param type To choose a parametric (`type = 'p'`) estimate (i.e. mean and sd) or a non-parametric one (`type = 'np'`, median and iqr). Can be choosen automatically with `type = 'auto`. It can be set to `'custom'` so you can insert your own expresions using glue syntax in `str.a` argument.
-#' @param str.a Works only when `type = 'custom'`. Allows you to set your own expresions using glue syntax, e.g. `str.a = "{median} (*MAD* = {mad}, *IQR* = {IQR})`
-#' @param k Number of decimals.
-#' @param markdown Whether you want the output formated for inline R markdown (TRUE) or as plain text (FALSE).
-#' @keywords cent_disp
-#' @return A character vector of length one.
+#' Writes the centre and spread of a numeric vector as report-ready text, for
+#' example `M = 5.8, SD = 0.8`.
+#'
+#' With `type = "auto"` (default) the Shapiro-Wilk test decides: the mean and
+#' standard deviation for normal-looking data, the median and interquartile
+#' range otherwise. `type = "r"` gives the 20% trimmed mean and the winsorized
+#' standard deviation. A custom template (`str.a`) can call any function by
+#' name inside braces, such as `"{mean} ({sd})"`.
+#'
+#' @param x A numeric vector. Missing values are dropped.
+#' @param type `"auto"` (default), `"p"` (mean and SD), `"np"` (median and
+#'   IQR), `"r"` (trimmed mean and winsorized SD) or `"custom"` (used when
+#'   `str.a` is given).
+#' @param str.a A template with function names in braces, such as
+#'   `"{median} [{IQR}]"`. Each function receives `x`.
+#' @param k Number of decimals. Default `1`.
+#' @param markdown `TRUE` (default) writes the symbols in italics for
+#'   R Markdown or Quarto.
+#'
+#' @returns A character string.
+#'
+#' @seealso [desc_table()] for every group of a data frame, [lablr()] for tests.
+#'
+#' @examples
+#' cent_disp(iris$Sepal.Length)
+#' cent_disp(iris$Sepal.Length, type = "np", markdown = FALSE)
+#' cent_disp(iris$Sepal.Length, str.a = "{mean} ({sd})", k = 2)
 #' @export
-
 cent_disp <- function(x,
                       type = if (is.null(str.a)) "auto" else "custom",
                       str.a = NULL,
                       k = 1,
                       markdown = TRUE) {
-
-  if (!is.numeric(x)) stop(deparse(substitute(x)), " is not numeric.")
-
+  if (!is.numeric(x)) stop("`x` must be numeric.", call. = FALSE)
+  .check_flag(markdown, "markdown")
+  .check_scalar(k, "k", 0, 10)
+  .check_choice(type, "type", c("auto", "p", "np", "r", "custom"))
   x <- x[!is.na(x)]
-  if (type != "custom") {
-    if (type == "auto") {
-      type <- if (is_normal(x)) "p" else "np"
+  if (!length(x)) stop("`x` has no non-missing values.", call. = FALSE)
+  fmt <- function(v) formatC(v, format = "f", digits = k)
+
+  if (type == "custom") {
+    if (!is.character(str.a) || length(str.a) != 1L)
+      stop("`str.a` must be a single string, such as \"{mean} ({sd})\".", call. = FALSE)
+    funs <- regmatches(str.a, gregexpr("\\{[^}]+\\}", str.a))[[1L]]
+    out <- str.a
+    for (f in unique(funs)) {
+      fun <- match.fun(gsub("[{}]", "", f))
+      out <- gsub(f, fmt(fun(x)), out, fixed = TRUE)
     }
-    if (type == "p")  .f <- list(cent = base::mean,   disp = stats::sd,  m = "M",   i = "SD")
-    if (type == "np") .f <- list(cent = stats::median, disp = stats::IQR, m = "Mdn", i = "IQR")
-
-    m <- round(.f$cent(x), k)
-    i <- round(.f$disp(x), k)
-    if (markdown) {
-      paste0("*", .f$m, "* = ", m, ", *", .f$i, "* = ", i)
-    } else {
-      paste0(.f$m, " = ", m, ", ", .f$i, " = ", i)
-    }
-  } else {
-    m <- gregexpr(pattern = "\\{(.*?)\\}", text = str.a)
-    m <- regmatches(str.a, m)[[1]]
-
-    str.b <- gsub("\\{|\\}", "", m)
-    str_eval <- function(i) {
-      .f <- eval(expr = as.name(x = i))
-      round(x = .f(x), digits = k)
-    }
-
-    res <- vapply(str.b, str_eval, FUN.VALUE = NA_real_)
-
-    glue::glue(str.a, .envir = as.list(res))
+    return(out)
   }
+  if (type == "auto") type <- if (is_normal(x)) "p" else "np"
+  s <- switch(type,
+              p = list(mean(x), stats::sd(x), "M", "SD"),
+              np = list(stats::median(x), stats::IQR(x), "Mdn", "IQR"),
+              r = list(mean(x, trim = 0.2), sqrt(.winvar(x, 0.2)), "M_tr", "SD_w"))
+  lab <- if (markdown) paste0("*", c(s[[3L]], s[[4L]]), "*") else c(s[[3L]], s[[4L]])
+  paste0(lab[1L], " = ", fmt(s[[1L]]), ", ", lab[2L], " = ", fmt(s[[2L]]))
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/clean_data.R
 \name{clean_data}
 \alias{clean_data}
-\title{Remove NA's from long to wide/long data.table}
+\title{Prepare data for a group comparison}
 \usage{
 clean_data(
   data,
@@ -16,33 +16,55 @@ clean_data(
 )
 }
 \arguments{
-\item{data}{Data from which \code{x} and \code{y} (and possibly \code{rowid} if provided) will
-be searched.}
+\item{data}{Data frame with the variables named in \code{x}, \code{y} and \code{rowid}.}
 
-\item{x}{Name for the grouping factor. Must be present in data}
+\item{x}{Grouping factor, quoted or unquoted.}
 
-\item{y}{Name for the response variable. Must be present in data.}
+\item{y}{Numeric response, quoted or unquoted.}
 
-\item{rowid}{Name for the subject-id column. If null, then is assumed that
-data is sorted for paired designs, creating one. So if your data is not sorted and you
-leave this argument unspecified, the results can be inaccurate when there are more than
-two levels in x and there are NAs present. Ignored if \code{paired} is \code{FALSE}.}
+\item{rowid}{Subject identifier for repeated measures, quoted or unquoted.
+If \code{NULL} with \code{paired = TRUE}, the data are assumed to be sorted so
+that the i-th value of each level belongs to the same subject.}
 
-\item{paired}{Logical that decides whether the experimental design is repeated
-measures/within-subjects or between-subjects. The default is \code{FALSE.}}
+\item{paired}{Logical. \code{TRUE} for repeated measures (within-subjects), the
+default \code{FALSE} for independent groups.}
 
-\item{wide}{Logical to whether return a data.frame in wide format (\code{TRUE}, i.e. one
-columns per group/time) or in long format (\code{FALSE}).}
+\item{wide}{Logical. \code{TRUE} returns one column per level of \code{x}; the
+default \code{FALSE} returns long data.}
 
-\item{character.only}{Logical. checks whether to use the unevaluated expression or its
-content (when TRUE), asumming is a character vector. Defaults to \code{FALSE}.}
+\item{character.only}{Logical. If \code{TRUE}, \code{x}, \code{y} and \code{rowid} are
+variables that hold the column names, instead of the names themselves.}
 
-\item{...}{Currently ignored.}
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{data.table}. In long format it has the columns \code{rowid}, \code{x}
+and \code{y} (named as in \code{data}), with \code{x} and \code{rowid} as factors. In wide
+format it has \code{rowid} and one column per level of \code{x}.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+Selects the grouping factor, the response and (for repeated measures) the
+subject identifier, removes missing values in the way the design needs, and
+returns the data in long or wide format. Every test in writR calls it
+first, so it is also a quick way to see which observations a test will use.
+}
+\details{
+For independent groups, rows with a missing group or response are dropped.
+For repeated measures (\code{paired = TRUE}), a subject is kept only when it has
+a value at every level of \code{x}, so that all levels are compared on the same
+subjects; levels with no values at all are dropped first.
+}
+\examples{
+# Independent groups: one row per observation
+clean_data(PlantGrowth, group, weight)
 
-This function allows removing NA's from long format data into wide (or long) format
-data, even suporting repeated measures designs (i.e., with more than one subject per
-factor level).
+# Repeated measures: only subjects measured at every time are kept
+st <- stroop
+st$score[c(1, 5)] <- NA
+nrow(clean_data(st, time, score, rowid = subject, paired = TRUE))
+clean_data(st, "time", "score", rowid = "subject", paired = TRUE, wide = TRUE)
+}
+\seealso{
+\code{\link[=two_sample]{two_sample()}}, \code{\link[=k_sample]{k_sample()}} and \code{\link[=check_assumptions]{check_assumptions()}}, which call
+it.
 }

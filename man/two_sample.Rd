@@ -2,16 +2,18 @@
 % Please edit documentation in R/two_sample.R
 \name{two_sample}
 \alias{two_sample}
-\title{Two Sample test}
+\title{Compare two groups}
 \usage{
 two_sample(
   data,
   x,
   y,
   rowid = NULL,
-  type,
+  type = "auto",
   paired = FALSE,
   var.equal = FALSE,
+  trim = 0.2,
+  nboot = 1000L,
   effsize.type = "unbiased",
   alternative = "two.sided",
   conf.level = 0.95,
@@ -20,30 +22,105 @@ two_sample(
 )
 }
 \arguments{
-\item{data}{Data frame from which \code{x} and \code{y} (and possibly \code{rowid} if provided) will be searched.}
+\item{data}{A data frame.}
 
-\item{x}{Character name for the grouping factor. Must be present in data}
+\item{x}{Name of the grouping variable, with two levels (after dropping
+missing values).}
 
-\item{y}{Character name for the response variable. Must be present in data.}
+\item{y}{Name of the numeric response, quoted or not.}
 
-\item{rowid}{Character name for the subject-id column. If null, then is assumed that data is sorted for paired designs, creating one. So if your data is not sorted and you leave this argument unspecified, the results can be inaccurate when there are more than two levels in x and there are NAs present.}
+\item{rowid}{Name of the subject identifier, for paired data. If \code{NULL},
+values are paired by their order within each level of \code{x}.}
 
-\item{type}{Set \code{"auto"} (default) for checking the normality and homogeneity of variances for test selection. Other options are \code{"p"} for parametric, \code{"np"} for non-parametric and \code{"r"} for robust tests.}
+\item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
+(non-parametric) or \code{"r"} (robust).}
 
-\item{paired}{Logical that decides whether the experimental design is repeated measures/within-subjects or between-subjects. The default is \code{FALSE.}}
+\item{paired}{\code{TRUE} for repeated measures (the same subjects in both
+levels). Default \code{FALSE}.}
 
-\item{var.equal}{Logical variable indicating whether to treat the two variances as being equal. If TRUE then the pooled variance is used to estimate the variance otherwise the Welch (or Satterthwaite) approximation to the degrees of freedom is used.}
+\item{var.equal}{For the parametric test on independent groups: \code{TRUE} for
+Student's t-test, \code{FALSE} (default) for Welch's. With \code{type = "auto"}
+Levene's test decides.}
 
-\item{effsize.type}{Options are \code{"unbiased"} or \code{"g"} for Hedges g and \code{"biased"} or \code{"d"} for Cohen's d as a measure of effect size. rank-biserial correlation is used for non-parametric analysis.}
+\item{trim}{Proportion trimmed from each tail by the robust test. Default \code{0.2}.}
 
-\item{alternative}{A character string specifying the alternative hypothesis, must be one of "two.sided" (default), "greater" or "less".}
+\item{nboot}{Bootstrap samples for the confidence interval of the robust
+effect size. Default \code{1000}.}
 
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
+\item{effsize.type}{\code{"unbiased"} for Hedges' g (default) or \code{"biased"} for
+Cohen's d. Only used by the parametric test.}
 
-\item{character.only}{whether to treat \code{x} as a character. Default is FALSE.}
+\item{alternative}{\code{"two.sided"} (default), \code{"less"} or \code{"greater"}.}
 
-\item{...}{Currently ignored.}
+\item{conf.level}{Confidence level of the effect-size interval. Default \code{0.95}.}
+
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
+
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{writR} result (see \link{writR-result}).
 }
 \description{
-A list containing results from a two-sample test and effect size plus confidence intervals.
+Compares a numeric response between the two levels of \code{x}, for independent
+groups or for repeated measures (\code{paired = TRUE}), and returns the test, an
+effect size with its confidence interval, and the checks behind the choice.
+}
+\details{
+With \code{type = "auto"} (the default) the Shapiro-Wilk test decides between a
+parametric and a non-parametric test. For independent groups each group is
+checked, and Levene's test (centred on the median) decides between
+Student's and Welch's t-test. For paired data the differences are checked,
+since that is what the paired t-test assumes.\tabular{llll}{
+   \code{type} \tab Independent groups \tab Paired \tab Effect size \cr
+   \code{"p"} \tab Student's or Welch's t-test \tab paired t-test \tab Hedges' g or Cohen's d \cr
+   \code{"np"} \tab Wilcoxon rank-sum (Mann-Whitney) \tab Wilcoxon signed-rank \tab rank-biserial r \cr
+   \code{"r"} \tab Yuen's test on trimmed means \tab Yuen's paired test \tab AKP robust d \cr
+}
+
+
+The effect size compares the first level of \code{x} with the second, so a
+positive value means the first group is higher.
+}
+\examples{
+# Independent groups: tooth length by supplement
+two_sample(ToothGrowth, supp, len)
+
+# Paired data: the same subjects at two times
+st <- stroop[stroop$time != "post", ]
+two_sample(st, time, score, rowid = subject, paired = TRUE)
+
+# Force Welch's t-test and report it in Markdown
+res <- two_sample(ToothGrowth, supp, len, type = "p")
+lablr(res, markdown = TRUE)$full
+
+\donttest{
+# Robust comparison of 20\% trimmed means
+two_sample(ToothGrowth, supp, len, type = "r")
+}
+}
+\references{
+Welch, B. L. (1947). The generalization of 'Student's' problem when several
+different population variances are involved. \emph{Biometrika}, 34(1-2), 28-35.
+\doi{10.1093/biomet/34.1-2.28}
+
+Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random
+variables is stochastically larger than the other. \emph{The Annals of
+Mathematical Statistics}, 18(1), 50-60. \doi{10.1214/aoms/1177730491}
+
+Yuen, K. K. (1974). The two-sample trimmed t for unequal population
+variances. \emph{Biometrika}, 61(1), 165-170. \doi{10.1093/biomet/61.1.165}
+
+Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect
+size and related estimators. \emph{Journal of Educational Statistics}, 6(2),
+107-128. \doi{10.3102/10769986006002107}
+
+Kerby, D. S. (2014). The simple difference formula: An approach to teaching
+nonparametric correlation. \emph{Comprehensive Psychology}, 3, 11.IT.3.1.
+\doi{10.2466/11.IT.3.1}
+}
+\seealso{
+\code{\link[=k_sample]{k_sample()}} for more than two groups, \code{\link[=pairwise_test]{pairwise_test()}} for every
+pair of levels, \code{\link[=autest]{autest()}} to choose the function from the data.
 }

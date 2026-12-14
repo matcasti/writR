@@ -1,67 +1,99 @@
-#' Remove NA's from long to wide/long data.table
+#' Prepare data for a group comparison
 #'
-#' @description
-#' `r lifecycle::badge("experimental")`
+#' Selects the grouping factor, the response and (for repeated measures) the
+#' subject identifier, removes missing values in the way the design needs, and
+#' returns the data in long or wide format. Every test in writR calls it
+#' first, so it is also a quick way to see which observations a test will use.
 #'
-#' This function allows removing NA's from long format data into wide (or long) format
-#' data, even suporting repeated measures designs (i.e., with more than one subject per
-#' factor level).
+#' For independent groups, rows with a missing group or response are dropped.
+#' For repeated measures (`paired = TRUE`), a subject is kept only when it has
+#' a value at every level of `x`, so that all levels are compared on the same
+#' subjects; levels with no values at all are dropped first.
 #'
-#' @param data Data from which `x` and `y` (and possibly `rowid` if provided) will
-#' be searched.
-#' @param x Name for the grouping factor. Must be present in data
-#' @param y Name for the response variable. Must be present in data.
-#' @param rowid Name for the subject-id column. If null, then is assumed that
-#' data is sorted for paired designs, creating one. So if your data is not sorted and you
-#' leave this argument unspecified, the results can be inaccurate when there are more than
-#' two levels in x and there are NAs present. Ignored if `paired` is `FALSE`.
-#' @param paired Logical that decides whether the experimental design is repeated
-#' measures/within-subjects or between-subjects. The default is `FALSE.`
-#' @param wide Logical to whether return a data.frame in wide format (`TRUE`, i.e. one
-#' columns per group/time) or in long format (`FALSE`).
-#' @param character.only Logical. checks whether to use the unevaluated expression or its
-#' content (when TRUE), asumming is a character vector. Defaults to `FALSE`.
-#' @param ... Currently ignored.
+#' @param data Data frame with the variables named in `x`, `y` and `rowid`.
+#' @param x Grouping factor, quoted or unquoted.
+#' @param y Numeric response, quoted or unquoted.
+#' @param rowid Subject identifier for repeated measures, quoted or unquoted.
+#'   If `NULL` with `paired = TRUE`, the data are assumed to be sorted so
+#'   that the i-th value of each level belongs to the same subject.
+#' @param paired Logical. `TRUE` for repeated measures (within-subjects), the
+#'   default `FALSE` for independent groups.
+#' @param wide Logical. `TRUE` returns one column per level of `x`; the
+#'   default `FALSE` returns long data.
+#' @param character.only Logical. If `TRUE`, `x`, `y` and `rowid` are
+#'   variables that hold the column names, instead of the names themselves.
+#' @param ... Not used; unknown arguments give a warning.
 #'
+#' @returns A `data.table`. In long format it has the columns `rowid`, `x`
+#'   and `y` (named as in `data`), with `x` and `rowid` as factors. In wide
+#'   format it has `rowid` and one column per level of `x`.
 #'
+#' @seealso [two_sample()], [k_sample()] and [check_assumptions()], which call
+#'   it.
+#'
+#' @examples
+#' # Independent groups: one row per observation
+#' clean_data(PlantGrowth, group, weight)
+#'
+#' # Repeated measures: only subjects measured at every time are kept
+#' st <- stroop
+#' st$score[c(1, 5)] <- NA
+#' nrow(clean_data(st, time, score, rowid = subject, paired = TRUE))
+#' clean_data(st, "time", "score", rowid = "subject", paired = TRUE, wide = TRUE)
 #' @export
-
 clean_data <- function(data, x, y,
                        rowid = NULL,
                        paired = FALSE,
                        wide = FALSE,
                        character.only = FALSE,
                        ...) {
-  if (missing(data)) stop("`data` can't be null", call. = FALSE)
-  if (missing(x) || missing(y)) stop("`x` and `y` can't be null", call. = FALSE)
+  .check_dots(..., .fn = "clean_data")
+  if (missing(data)) stop("`data` is missing.", call. = FALSE)
+  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
+  .check_flag(paired, "paired")
+  .check_flag(wide, "wide")
 
-  if (!"data.table" %in% class(data))
-    data <- data.table::as.data.table(data)
+  x_name <- deparser(x, character.only)
+  y_name <- deparser(y, character.only)
+  id_name <- deparser(rowid, character.only)
+  .check_columns(data, x_name, "x")
+  .check_columns(data, y_name, "y")
+  if (length(id_name)) .check_columns(data, id_name, "rowid")
 
-  y_label <- deparser(y, character.only); y <- as.name(y_label)
-  x_label <- deparser(x, character.only); x <- as.name(x_label)
-  rowid   <- deparser(rowid, character.only)
-
-  if (is.null(rowid) || length(rowid) == 0 || !paired) {
-    expr_j <- substitute(list("rowid" = factor(seq_len(.N)), y));
-    expr_by <- substitute(list(x <- factor(x)))
+  g <- factor(data[[x_name]])
+  dt <- data.table::data.table(x = g, y = data[[y_name]])
+  if (paired && length(id_name)) {
+    dt[, rowid := factor(data[[id_name]])]
   } else {
-    rowid <- as.name(x = rowid)
-    expr_j <- substitute(y);
-    expr_by <- substitute(list(x <- factor(x), "rowid" = factor(rowid)))
+    dt[, rowid := factor(seq_len(.N)), by = "x"]
+  }
+  dt <- dt[!is.na(x)]
+
+  if (paired) {
+    dt <- dt[!is.na(rowid)]
+    if (anyDuplicated(dt[, list(rowid, x)]))
+      stop("Some subjects have more than one value at the same level of `x`. ",
+           "Aggregate them (for example, take the mean) before the test.", call. = FALSE)
+    keep_levels <- dt[, list(any_value = any(!is.na(y))), by = "x"][any_value == TRUE, x]
+    dt <- dt[x %in% keep_levels]
+    dt[, x := droplevels(x)]
+    k <- nlevels(dt$x)
+    complete <- dt[, list(ok = sum(!is.na(y)) == k), by = "rowid"][ok == TRUE, rowid]
+    dt <- dt[rowid %in% complete]
+    dt[, rowid := droplevels(rowid)]
+    data.table::setorderv(dt, c("x", "rowid"))
+  } else {
+    dt <- dt[!is.na(y)]
+    dt[, x := droplevels(x)]
   }
 
-  data <- data[, eval(expr_j), eval(expr_by)]
-
-  if (paired || wide) {
-    expr <- stats::as.formula(paste("rowid ~", x_label))
-    data <- data.table::dcast(data = data, formula = expr, value.var = y_label, drop = c(F, T))
-    data <- data[, .SD, .SDcols = function(i) !all(is.na(i))]
+  data.table::setcolorder(dt, c("rowid", "x", "y"))
+  if (wide) {
+    dt <- data.table::dcast(dt, rowid ~ x, value.var = "y")
+    return(dt[])
   }
-
-  if (paired) data <- stats::na.omit(data)[, droplevels(.SD)]
-
-  if (!wide && paired) data <- data.table::melt(data, id.vars = 1, variable.name = x_label, value.name = y_label)
-
-  return(data)
+  data.table::setnames(dt, c("x", "y"), c(x_name, y_name))
+  dt[]
 }
+
+any_value <- ok <- NULL

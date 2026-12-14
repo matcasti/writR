@@ -2,15 +2,57 @@
 % Please edit documentation in R/lablr.R
 \name{lablr}
 \alias{lablr}
-\title{Generate report-ready labels for statistical report}
+\title{Inline results in APA style}
 \usage{
 lablr(t, markdown = FALSE)
 }
 \arguments{
-\item{t}{Output from any of the functions, k_sample, two_sample or one_sample.}
+\item{t}{A result of \code{\link[=one_sample]{one_sample()}}, \code{\link[=two_sample]{two_sample()}}, \code{\link[=k_sample]{k_sample()}},
+\code{\link[=rm_anova]{rm_anova()}}, \code{\link[=contingency]{contingency()}}, \code{\link[=autest]{autest()}}, \code{\link[=aov_r]{aov_r()}} or
+\code{\link[=pairs_two_sample]{pairs_two_sample()}}, or a data frame or list with the same fields.}
 
-\item{markdown}{Logical (default FALSE), indicating if the report-ready labels should be formated for inline code for R markdown (using mathjax and markdown syntax), or if the output should be in plain text (the default).}
+\item{markdown}{Logical. \code{TRUE} writes the labels with Markdown and LaTeX
+(for inline code in R Markdown or Quarto); the default \code{FALSE} writes
+plain text.}
+}
+\value{
+A list of class \code{writR_label} with the character elements
+\code{stats} (statistic and degrees of freedom), \code{p}, \code{es} (effect size), \code{ci}
+(its confidence interval) and \code{full} (all of them, separated by commas),
+each with one value per row of \code{t}. For \code{\link[=aov_r]{aov_r()}} results it is a
+\code{data.table} with one row per term and a column \code{x} naming the term.
 }
 \description{
-A list containing stats, p value, effectsize, confidence/credible interval and a concatenated string named 'full'.
+Writes the result of a test as the text that goes in a paper: the
+statistic with its degrees of freedom, the p value, the effect size and its
+confidence interval, for example
+\verb{t(98) = 2.51, p = .014, g = 0.50, 95\% CI [0.10, 0.89]}. With
+\code{markdown = TRUE} the symbols are written for R Markdown or Quarto, with
+italics and LaTeX math.
+}
+\details{
+Following APA style, p values have no leading zero and are shown as
+\code{p < .001} when smaller than that, effect sizes that cannot exceed one (r,
+eta and omega squared, W, V) also have no leading zero, and degrees of
+freedom are shown with decimals only when a correction (Welch,
+Greenhouse-Geisser, Huynh-Feldt) makes them fractional.
+}
+\examples{
+res <- two_sample(ToothGrowth, supp, len)
+lablr(res)
+lablr(res)$full
+lablr(res, markdown = TRUE)$full
+
+# Every term of a factorial ANOVA
+lablr(aov_r(stroop, score, between = gender, within = time, rowid = subject))
+}
+\references{
+American Psychological Association (2020). \emph{Publication manual
+of the American Psychological Association} (7th ed.).
+\doi{10.1037/0000165-000}
+}
+\seealso{
+\code{\link[=style_p]{style_p()}} for the p values, \code{\link[=methods_text]{methods_text()}} for the methods
+section, and the article \emph{Reporting in R Markdown and Quarto} on the
+package website.
 }

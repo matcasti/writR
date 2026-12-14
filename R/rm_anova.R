@@ -1,150 +1,127 @@
-#' Repeated measures ANOVA
+#' One-way repeated-measures ANOVA
 #'
-#' @description
-#' `r lifecycle::badge("experimental")`
+#' Fits a one-way repeated-measures ANOVA from the subject-by-condition table
+#' and applies the sphericity correction, either the one you choose or the one
+#' that Mauchly's test calls for.
 #'
-#' This functions allows you to perform a one way repeated measures ANOVA,
-#' making adjustments for violations of sphericity, with no dependencies
-#' related to `{afex}` or `{car}` packages.
+#' The sums of squares are computed exactly from the wide table of complete
+#' subjects: \eqn{SS_{cond} = n \sum_j (\bar{y}_{.j} - \bar{y})^2},
+#' \eqn{SS_{subj} = k \sum_i (\bar{y}_{i.} - \bar{y})^2} and
+#' \eqn{SS_{error} = SS_{total} - SS_{cond} - SS_{subj}}, with
+#' \eqn{F = MS_{cond} / MS_{error}} on \eqn{k - 1} and \eqn{(n - 1)(k - 1)}
+#' degrees of freedom. A correction multiplies both degrees of freedom by the
+#' Greenhouse-Geisser or Huynh-Feldt epsilon, estimated from orthonormal
+#' polynomial contrasts.
 #'
-#' @param data Data frame from which `x` and `y` (and possibly `rowid` if provided) will be searched.
-#' @param x Character name for the grouping factor. Must be present in data
-#' @param y Character name for the response variable. Must be present in data.
-#' @param is_spherical Logical. checks whether to assume that the sphericity assumptions holds or not, if missing (the default) it will be tested using mauchly test with a threshold of 0.05.
-#' @param adjust Character. correction for sphericity to be applied, it can be any character of length one starting with 'g' (indicating Greenhouse–Geisser correction) or 'h' (indicating Huynh–Feldt correction).
-#' @param effsize.type Options are `"unbiased"` or `"omega"` for partial omega squared and `"biased"` or `"eta"` for partial eta squared as a measure of effect size. For non-parametric analysis, Kendalls' W is used for paired designs, where rank epsilon squared is used for independent groups designs.
-#' @param conf.level Confidence/Credible Interval (CI) level. Default to 0.95 (95%).
-#' @param character.only Logical. checks whether to use the unevaluated expression or its
-#' content (when TRUE), asumming is a character vector. Defaults to `FALSE`.
-#' @param ... Currently not used.
+#' With `sphericity = "auto"`: no correction if Mauchly's test is not
+#' significant (or there are only two levels); otherwise Greenhouse-Geisser
+#' when its epsilon is 0.75 or less, and Huynh-Feldt when it is larger.
 #'
+#' The effect size is computed from the uncorrected F and degrees of freedom
+#' (the correction changes the test, not the size of the effect); for partial
+#' eta squared this equals \eqn{SS_{cond} / (SS_{cond} + SS_{error})}.
+#'
+#' @inheritParams k_sample
+#' @param rowid Name of the subject identifier. If `NULL`, values are paired
+#'   by their order within each level of `x`.
+#'
+#' @returns A `writR` result (see [writR-result]). Its `info` attribute holds
+#'   the epsilons, Mauchly's test and the correction used.
+#'
+#' @references
+#' Mauchly, J. W. (1940). Significance test for sphericity of a normal n-variate
+#' distribution. *The Annals of Mathematical Statistics*, 11(2), 204-209.
+#' \doi{10.1214/aoms/1177731915}
+#'
+#' Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
+#' profile data. *Psychometrika*, 24(2), 95-112. \doi{10.1007/BF02289823}
+#'
+#' Huynh, H., & Feldt, L. S. (1976). Estimation of the Box correction for
+#' degrees of freedom from sample data in randomized block and split-plot
+#' designs. *Journal of Educational Statistics*, 1(1), 69-82.
+#' \doi{10.3102/10769986001001069}
+#'
+#' Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared
+#' statistics: Measures of effect size for some common research designs.
+#' *Psychological Methods*, 8(4), 434-447. \doi{10.1037/1082-989X.8.4.434}
+#'
+#' @seealso [k_sample()], which calls this function for normal repeated
+#'   measures, [sphericity_check()], [pairwise_test()].
+#'
+#' @examples
+#' rm_anova(stroop, time, score, rowid = subject)
+#'
+#' # Force the Greenhouse-Geisser correction
+#' res <- rm_anova(stroop, time, score, rowid = subject, sphericity = "GG")
+#' attr(res, "info")$epsilon
 #' @export
-
 rm_anova <- function(data, x, y,
-                     is_spherical,
-                     adjust,
-                     effsize.type = "omega",
+                     rowid = NULL,
+                     sphericity = "auto",
+                     effsize.type = "unbiased",
                      conf.level = 0.95,
                      character.only = FALSE,
                      ...) {
-
-  # data = clean_data(swimmers, "period", "bmi", "subject", paired = TRUE)
-  # x = "period"
-  # y = "bmi"
-  # effsize.type = "omega"
-  # conf.level = 0.95
-  # character.only = TRUE
-
-# Escape variables ----------------------------------------------------------------------------
-
+  .check_dots(..., .fn = "rm_anova")
+  if (missing(data)) stop("`data` is missing.", call. = FALSE)
+  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
   x <- deparser(x, character.only)
   y <- deparser(y, character.only)
+  rowid <- deparser(rowid, character.only)
+  .check_choice(sphericity, "sphericity", c("auto", "none", "GG", "HF"))
+  .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
+  es_code <- .es_k(effsize.type)
 
-# Clean and transform data --------------------------------------------------------------------
+  d <- clean_data(data, x, y, rowid, paired = TRUE, character.only = TRUE)
+  .check_numeric(d[[y]], y)
+  g <- d[[x]]
+  if (nlevels(g) < 2L) stop(sprintf("`%s` must have at least two levels.", x), call. = FALSE)
+  wide <- .wide(d[[y]], g, d$rowid)
+  out <- .rm_core(wide, sphericity, es_code, conf.level)
+  checks <- if (sphericity == "auto")
+    .assumption_table(d[[y]], g, paired = TRUE, rowid = d$rowid, variance = FALSE,
+                      sphericity = TRUE)[check == "sphericity"]
+  else .no_checks()
 
-  wide <- do.call(
-    what = data.frame,
-    args = tapply(data[[y]], data[[x]], c)
-  )
+  .new_result("k", y = y, x = x, statistic = out$statistic, df = out$df,
+              df.error = out$df.error, p.value = out$p.value, method = out$method,
+              es = out$es, effectsize = out$effectsize, n_obs = nrow(wide),
+              data = d, assumptions = checks,
+              info = c(list(selection = "user", type = "p", paired = TRUE,
+                            levels = levels(g), kind = "k"), out$info))
+}
 
-  wide <- as.matrix(wide)
-
-# Run and specify model -----------------------------------------------------------------------
-
-  mlm <- stats::lm(wide ~ 1)
-  .SSD <- stats::SSD(mlm)
-
-  x_lvl <- unique(x = data[[x]])
-  idata <- `names<-`(as.data.frame(x_lvl), x)
-
-  # ANOVA computation
+#' Repeated-measures ANOVA from a complete subject x condition matrix.
+#' @noRd
+.rm_core <- function(wide, sphericity, es_code, conf.level) {
   n <- nrow(wide)
   k <- ncol(wide)
+  if (n < 2L) stop("Repeated measures need at least two complete subjects.", call. = FALSE)
+  grand <- mean(wide)
+  ss_cond <- n * sum((colMeans(wide) - grand)^2)
+  ss_subj <- k * sum((rowMeans(wide) - grand)^2)
+  ss_err <- sum((wide - grand)^2) - ss_cond - ss_subj
   df1 <- k - 1
-  df2 <- df1 * (n - 1)
-  y_t <- mean(wide)
-  # Systematic variance due to conditions
-  y_j <- colMeans(wide)
-  ss_condition <- n * sum((y_j - y_t)^2)
-  ms_condition <- ss_condition / df1
-  # Subject variance
-  y_s <- rowMeans(wide)
-  ss_subjects <- k * sum((y_s - y_t)^2)
-  ms_subjects <- ss_subjects / (n - 1)
-  # Unsystematic within-groups variance
-  s_s <- apply(wide, 2, function(i) i - mean(i))
-  ss_within <- sum(s_s ^ 2)
-  ms_within <- ss_within / (k * (n - 1))
-  # Unsystematic variance for the repeated measures
-  ss_resid <- ss_within - ss_subjects
-  ms_resid <- ss_resid / df2
-  # F-ratio calculation
-  f_ratio <- ms_condition / ms_resid
+  df2 <- (n - 1) * (k - 1)
+  F <- if (ss_err > 0) (ss_cond / df1) / (ss_err / df2) else Inf
 
-  # Effect size calculation
-  if (effsize.type %in% c("biased", "eta")) {
-    es <- ss_condition / (ss_resid + ss_condition)
-    effectsize <- "Eta squared (partial)"
-  } else if (effsize.type %in% c("unbiased", "omega")) {
-    es <- (ss_condition - df1 * ms_resid) / (ss_condition + ss_resid + ss_subjects + ms_subjects)
-    effectsize <- "Omega squared (partial)"
+  sph <- .sphericity(wide)
+  corr <- sphericity
+  if (corr == "auto") {
+    corr <- if (k < 3L || is.na(sph$p.value) || sph$p.value > 0.05) "none"
+            else if (sph$gg <= 0.75) "GG" else "HF"
   }
-  # Confidence interval
-  es <- pmax(0, es)
-  f <- (es / df1) / ((1 - es) / df2)
-  ci <- effectsize::F_to_eta2(f, df1, df2, ci = conf.level)[-1]
-
-# Corrections and diagnostics -----------------------------------------------------------------
-
-  if (is.nan(f_ratio)) {
-    warning(y, " is essentially constant", call. = FALSE)
-    is_spherical <- TRUE
-  }
-
-  if (missing(is_spherical) || is.null(is_spherical)) {
-    mch <- stats::mauchly.test(.SSD, idata = idata, X = ~ 1)
-    is_spherical <- mch$p.value > 0.05
-    is_spherical <- is.na(is_spherical) || is_spherical
-  }
-
-  if (!is_spherical) {
-    correction <- sphericity(.SSD, idata = idata, X = ~ 1)[1:2]
-    names(correction) <- c("Greenhouse-Geisser", "Huynh-Feldt")
-    correction[which(correction > 1)] <- 1
-
-    if (missing(adjust) || is.null(adjust)) {
-      method <- if (all(correction < 0.75)) "Greenhouse-Geisser" else "Huynh-Feldt"
-    } else {
-      adjust <- tolower(adjust)
-      if (grepl("^g", adjust)) method <- "Greenhouse-Geisser"
-      if (grepl("^h", adjust)) method <- "Huynh-Feldt"
-    }
-
-    # Correction for degrees of freedom in demanded
-    df1 <- df1 * correction[[method]]
-    df2 <- df2 * correction[[method]]
-  } else {
-    method <- "Fisher"
-  }
-
-  # p-value calculation
-  p <- stats::pf(f_ratio, df1, df2, lower.tail = FALSE)
-
-
-# Pretty printing -----------------------------------------------------------------------------
-
-  res <- list(
-    statistic = f_ratio,
-    p.value = p,
-    method = paste0(method, "'s rmANOVA"),
-    df_num = df1,
-    df_den = df2,
-    estimate = es,
-    effectsize = effectsize,
-    conf.level = conf.level,
-    conf.low = ci[[2L]],
-    conf.high = ci[[3L]]
-  )
-
-  return(res)
+  eps <- switch(corr, none = 1, GG = sph$gg, HF = sph$hf)
+  method <- switch(corr,
+                   none = "Repeated measures ANOVA",
+                   GG = "Repeated measures ANOVA with Greenhouse-Geisser correction",
+                   HF = "Repeated measures ANOVA with Huynh-Feldt correction")
+  list(statistic = F, df = df1 * eps, df.error = df2 * eps,
+       p.value = stats::pf(F, df1 * eps, df2 * eps, lower.tail = FALSE),
+       method = method, es = .es_from_F(F, df1, df2, es_code, conf.level),
+       effectsize = .es_k_name(es_code),
+       info = list(correction = corr,
+                   epsilon = c(GG = sph$gg, HF = sph$hf),
+                   mauchly = c(W = sph$W, p.value = sph$p.value),
+                   ss = c(condition = ss_cond, subject = ss_subj, error = ss_err)))
 }

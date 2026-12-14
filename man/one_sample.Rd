@@ -2,42 +2,103 @@
 % Please edit documentation in R/one_sample.R
 \name{one_sample}
 \alias{one_sample}
-\title{One Sample test}
+\title{One-sample test against a reference value}
 \usage{
 one_sample(
   data,
   y,
-  type,
+  type = "auto",
   test.value = 0,
+  trim = 0.2,
+  nboot = 1000L,
   effsize.type = "unbiased",
   alternative = "two.sided",
   conf.level = 0.95,
   character.only = FALSE,
-  markdown,
   ...
 )
 }
 \arguments{
-\item{data}{data frame from which \code{x} and \code{y} (and possibly \code{rowid} if provided) will be searched.}
+\item{data}{A data frame.}
 
-\item{y}{Character for the response variable Must be present in data}
+\item{y}{Name of the numeric response, quoted or not.}
 
-\item{type}{set \code{"auto"} (default) for checking the normality for test selection. Other options are \code{"p"} for parametric, \code{"np"} for non-parametric and \code{"r"} for robust tests.}
+\item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
+(non-parametric) or \code{"r"} (robust).}
 
-\item{test.value}{A number indicating the true value of the mean (Default: 0) to be tested.}
+\item{test.value}{The reference value (\eqn{\mu_0}). Default \code{0}.}
 
-\item{effsize.type}{options are \code{"unbiased"} or \code{"g"} for Hedges g and \code{"biased"} or \code{"d"} for Cohen's d as a measure of effect size. rank-biserial correlation is used for non-parametric analysis.}
+\item{trim}{Proportion trimmed from each tail by the robust test. Default \code{0.2}.}
 
-\item{alternative}{A character string specifying the alternative hypothesis, must be one of "two.sided" (default), "greater" or "less".}
+\item{nboot}{Bootstrap samples for the confidence interval of the robust
+effect size. Default \code{1000}.}
 
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
+\item{effsize.type}{\code{"unbiased"} for Hedges' g (default) or \code{"biased"} for
+Cohen's d. Only used by the parametric test.}
 
-\item{character.only}{whether to treat \code{x} as a character. Default is FALSE.}
+\item{alternative}{\code{"two.sided"} (default), \code{"less"} or \code{"greater"}.}
 
-\item{markdown}{Logical (default FALSE). If \code{lbl} is TRUE, then this argument specify if the report-ready labels should be formated for inline code for R markdown (using mathjax and markdown syntax), or if the output should be in plain text (the default).}
+\item{conf.level}{Confidence level of the effect-size interval. Default \code{0.95}.}
 
-\item{...}{Currently ignored.}
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
+
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{writR} result (see \link{writR-result}). Print it, pass it to
+\code{\link[=lablr]{lablr()}} for inline text, to \code{\link[=methods_text]{methods_text()}} for a methods paragraph or to
+\link[=plot.writR]{plot()} for a figure.
 }
 \description{
-A list containing results from a one-sample test.
+Tests whether the centre of a numeric variable differs from \code{test.value}
+and returns the test, an effect size with its confidence interval, and the
+checks behind the choice of test.
+}
+\details{
+With \code{type = "auto"} (the default) the Shapiro-Wilk test decides: if the
+values look normal, a one-sample Student's t-test is used; otherwise the
+Wilcoxon signed-rank test. You can force a family with \code{type}:\tabular{lll}{
+   \code{type} \tab Test \tab Effect size \cr
+   \code{"p"} \tab Student's t-test (\code{\link[stats:t.test]{stats::t.test()}}) \tab Hedges' g or Cohen's d \cr
+   \code{"np"} \tab Wilcoxon signed-rank test (\code{\link[stats:wilcox.test]{stats::wilcox.test()}}) \tab rank-biserial r \cr
+   \code{"r"} \tab Test on the trimmed mean (Tukey and McLaughlin, 1963) \tab AKP robust d (\code{\link[WRS2:yuend]{WRS2::dep.effect()}}) \cr
+}
+
+
+The robust test compares the \code{trim}-trimmed mean with \code{test.value} using
+the winsorized variance, \eqn{t = (\bar{x}_t - \mu_0) / (s_w / ((1 - 2\gamma)\sqrt{n}))}
+with \eqn{n - 2g - 1} degrees of freedom, where \eqn{g = \lfloor \gamma n \rfloor}.
+}
+\examples{
+# Is the mean tooth length different from 20?
+one_sample(ToothGrowth, len, test.value = 20)
+
+# Force the non-parametric test and get the text for a report
+res <- one_sample(ToothGrowth, len, type = "np", test.value = 20)
+lablr(res)$full
+
+\donttest{
+# Robust test on the 20\% trimmed mean
+one_sample(ToothGrowth, len, type = "r", test.value = 20)
+}
+}
+\references{
+Student (1908). The probable error of a mean. \emph{Biometrika}, 6(1), 1-25.
+\doi{10.1093/biomet/6.1.1}
+
+Wilcoxon, F. (1945). Individual comparisons by ranking methods.
+\emph{Biometrics Bulletin}, 1(6), 80-83. \doi{10.2307/3001968}
+
+Tukey, J. W., & McLaughlin, D. H. (1963). Less vulnerable confidence and
+significance procedures for location based on a single sample. \emph{Sankhya A},
+25(3), 331-352.
+
+Algina, J., Keselman, H. J., & Penfield, R. D. (2005). An alternative to
+Cohen's standardized mean difference effect size. \emph{Psychological Methods},
+10(3), 317-328. \doi{10.1037/1082-989X.10.3.317}
+}
+\seealso{
+\code{\link[=two_sample]{two_sample()}} for two groups, \code{\link[=autest]{autest()}} to choose the function
+from the data, \code{\link[=check_assumptions]{check_assumptions()}} for the checks alone.
 }

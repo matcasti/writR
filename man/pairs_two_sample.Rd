@@ -2,52 +2,88 @@
 % Please edit documentation in R/pairs_two_sample.R
 \name{pairs_two_sample}
 \alias{pairs_two_sample}
-\title{Pairwise Two Sample test}
+\title{Two-group tests on every pair of levels}
 \usage{
 pairs_two_sample(
   data,
   x,
   y,
   rowid = NULL,
-  type,
+  type = "auto",
   paired = FALSE,
   var.equal = FALSE,
+  trim = 0.2,
+  nboot = 1000L,
   effsize.type = "unbiased",
   alternative = "two.sided",
   conf.level = 0.95,
-  markdown,
+  p.adjust.method = "holm",
   character.only = FALSE,
   ...
 )
 }
 \arguments{
-\item{data}{Data frame from which \code{x} and \code{y} (and possibly \code{rowid} if provided) will be searched.}
+\item{data}{A data frame.}
 
-\item{x}{Character for the grouping factor. Must be present in data}
+\item{x}{Name of the grouping variable, with two levels (after dropping
+missing values).}
 
-\item{y}{Character for the response variable. Must be present in data.}
+\item{y}{Name of the numeric response, quoted or not.}
 
-\item{rowid}{Character for the subject-id column. If null, then is assumed that data is sorted for paired designs, creating one. So if your data is not sorted and you leave this argument unspecified, the results can be inaccurate when there are more than two levels in x and there are NAs present.}
+\item{rowid}{Name of the subject identifier, for paired data. If \code{NULL},
+values are paired by their order within each level of \code{x}.}
 
-\item{type}{Set \code{"auto"} (default) for checking the normality and homogeneity of variances for test selection. Other options are \code{"p"} for parametric, \code{"np"} for non-parametric and \code{"r"} for robust tests.}
+\item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
+(non-parametric) or \code{"r"} (robust).}
 
-\item{paired}{Logical that decides whether the experimental design is repeated measures/within-subjects or between-subjects. The default is \code{FALSE.}}
+\item{paired}{\code{TRUE} for repeated measures (the same subjects in both
+levels). Default \code{FALSE}.}
 
-\item{var.equal}{Logical variable indicating whether to treat the two variances as being equal. If TRUE then the pooled variance is used to estimate the variance otherwise the Welch (or Satterthwaite) approximation to the degrees of freedom is used.}
+\item{var.equal}{For the parametric test on independent groups: \code{TRUE} for
+Student's t-test, \code{FALSE} (default) for Welch's. With \code{type = "auto"}
+Levene's test decides.}
 
-\item{effsize.type}{Options are \code{"unbiased"} or \code{"g"} for Hedges g and \code{"biased"} or \code{"d"} for Cohen's d as a measure of effect size for parametric test. The rank-biserial correlation is used for non-parametric analysis.}
+\item{trim}{Proportion trimmed from each tail by the robust test. Default \code{0.2}.}
 
-\item{alternative}{A character string specifying the alternative hypothesis, must be one of "two.sided" (default), "greater" or "less".}
+\item{nboot}{Bootstrap samples for the confidence interval of the robust
+effect size. Default \code{1000}.}
 
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
+\item{effsize.type}{\code{"unbiased"} for Hedges' g (default) or \code{"biased"} for
+Cohen's d. Only used by the parametric test.}
 
-\item{markdown}{Logical (default FALSE). If \code{lbl} is TRUE, then this argument specify if the report-ready labels should be formated for inline code for R markdown (using mathjax and markdown syntax), or if the output should be in plain text (the default).}
+\item{alternative}{\code{"two.sided"} (default), \code{"less"} or \code{"greater"}.}
 
-\item{character.only}{Logical. checks whether to use the unevaluated expression or its
-content (when TRUE), asumming is a character vector. Defaults to \code{FALSE}.}
+\item{conf.level}{Confidence level of the effect-size interval. Default \code{0.95}.}
 
-\item{...}{Currently ignored.}
+\item{p.adjust.method}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}} for the p values of
+all pairs. Default \code{"holm"}.}
+
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
+
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{writR_pairs} table (a \code{data.table}) with one row per pair:
+\code{group1}, \code{group2}, the fields of a \link[=writR-result]{writR result},
+\code{p.adjusted} and \code{p.adjust.method}. \code{\link[=lablr]{lablr()}} gives the text of each row.
 }
 \description{
-A wrapper around \code{two_sample()} for pairwise comparisons. For posthoc testing we recomend using \code{pairwise_test()} accordingly.
+Runs \code{\link[=two_sample]{two_sample()}} on every pair of levels of \code{x}, with the same test
+family for all pairs, and returns the full results (statistic, effect size
+and confidence interval) with adjusted p values. Use it when you want to
+report an effect size for each comparison; \code{\link[=pairwise_test]{pairwise_test()}} gives the
+classic post-hoc procedures.
+}
+\details{
+With \code{type = "auto"} the family is chosen once, from the checks on all the
+groups (as in \code{\link[=k_sample]{k_sample()}}), so that every pair is tested the same way.
+}
+\examples{
+res <- pairs_two_sample(iris, Species, Sepal.Length)
+res
+lablr(res)$full
+}
+\seealso{
+\code{\link[=pairwise_test]{pairwise_test()}}, \code{\link[=two_sample]{two_sample()}}, \code{\link[=k_sample]{k_sample()}}.
 }

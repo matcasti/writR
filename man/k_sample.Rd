@@ -2,18 +2,19 @@
 % Please edit documentation in R/k_sample.R
 \name{k_sample}
 \alias{k_sample}
-\title{K Sample test}
+\title{Compare more than two groups}
 \usage{
 k_sample(
   data,
   x,
   y,
   rowid = NULL,
-  type,
+  type = "auto",
   paired = FALSE,
   var.equal = FALSE,
-  is_spherical = NULL,
-  adjust = NULL,
+  sphericity = "auto",
+  trim = 0.2,
+  nboot = 100L,
   effsize.type = "unbiased",
   conf.level = 0.95,
   character.only = FALSE,
@@ -21,33 +22,94 @@ k_sample(
 )
 }
 \arguments{
-\item{data}{Data frame from which \code{x} and \code{y} (and possibly \code{rowid} if provided) will be searched.}
+\item{data}{A data frame.}
 
-\item{x}{Character for the grouping factor. Must be present in data}
+\item{x}{Name of the grouping variable (two or more levels).}
 
-\item{y}{Character for the response variable. Must be present in data.}
+\item{y}{Name of the numeric response, quoted or not.}
 
-\item{rowid}{Character for the subject-id column. If null, then is assumed that data is sorted for paired designs, creating one. So if your data is not sorted and you leave this argument unspecified, the results can be inaccurate when there are more than two levels in x and there are NAs present.}
+\item{rowid}{Name of the subject identifier, for paired data. If \code{NULL},
+values are paired by their order within each level of \code{x}.}
 
-\item{type}{Missing (default) or \code{NULL} for checking the normality and homogeneity of variances for test selection. Other options are \code{"p"} for parametric, \code{"np"} for non-parametric and \code{"r"} for robust tests.}
+\item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}
+(non-parametric) or \code{"r"} (robust).}
 
-\item{paired}{Logical that decides whether the experimental design is repeated measures/within-subjects or between-subjects. The default is \code{FALSE.}}
+\item{paired}{\code{TRUE} for repeated measures (the same subjects in both
+levels). Default \code{FALSE}.}
 
-\item{var.equal}{Logical variable indicating whether to treat the two variances as being equal. If TRUE then the pooled variance is used to estimate the variance otherwise the Welch (or Satterthwaite) approximation to the degrees of freedom is used.}
+\item{var.equal}{For the parametric test on independent groups: \code{TRUE} for
+Student's t-test, \code{FALSE} (default) for Welch's. With \code{type = "auto"}
+Levene's test decides.}
 
-\item{is_spherical}{Logical. checks whether to assume that the sphericity assumptions holds or not, if \code{NULL} (the default) it will be tested using mauchly's test with a threshold of 0.05.}
+\item{sphericity}{Correction for repeated measures with the parametric
+test: \code{"auto"} (default; from Mauchly's test), \code{"none"}, \code{"GG"}
+(Greenhouse-Geisser) or \code{"HF"} (Huynh-Feldt).}
 
-\item{adjust}{Character. correction for sphericity to be applied, it can be any character of length one starting with 'g' (indicating Greenhouse–Geisser correction) or 'h' (indicating Huynh–Feldt correction).}
+\item{trim}{Proportion trimmed from each tail by the robust test. Default \code{0.2}.}
 
-\item{effsize.type}{Options are \code{"unbiased"} or \code{"omega"} for partial omega squared and \code{"biased"} or \code{"eta"} for partial eta squared as a measure of effect size. For non-parametric analysis, Kendalls' W is used for paired designs, where rank epsilon squared is used for independent groups designs.}
+\item{nboot}{Bootstrap samples for the confidence interval of the robust
+effect size (independent groups). Default \code{100}.}
 
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
+\item{effsize.type}{\code{"unbiased"} for omega squared (default) or \code{"biased"}
+for eta squared. Only used by the parametric tests.}
 
-\item{character.only}{Logical. checks whether to use the unevaluated expression or its
-content (when TRUE), asumming is a character vector. Defaults to \code{FALSE}.}
+\item{conf.level}{Confidence level of the effect-size interval. Default \code{0.95}.}
 
-\item{...}{Currently ignored.}
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
+
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{writR} result (see \link{writR-result}).
 }
 \description{
-A list containing results from a multi-sample test.
+Compares a numeric response across the levels of \code{x}, for independent
+groups or for repeated measures (\code{paired = TRUE}), and returns the omnibus
+test, an effect size with its confidence interval, and the checks behind the
+choice. Follow it with \code{\link[=pairwise_test]{pairwise_test()}} to see which levels differ.
+}
+\details{
+With \code{type = "auto"} (the default) the Shapiro-Wilk test is run in every
+group. If all look normal a parametric test is used: for independent groups
+Levene's test (centred on the median) decides between Fisher's and Welch's
+ANOVA; for repeated measures \code{\link[=rm_anova]{rm_anova()}} applies the sphericity correction
+that Mauchly's test calls for. Otherwise the rank-based test is used.\tabular{llll}{
+   \code{type} \tab Independent groups \tab Repeated measures \tab Effect size \cr
+   \code{"p"} \tab Fisher's or Welch's ANOVA \tab repeated-measures ANOVA \tab omega or eta squared (partial) \cr
+   \code{"np"} \tab Kruskal-Wallis \tab Friedman \tab epsilon squared / Kendall's W \cr
+   \code{"r"} \tab ANOVA on trimmed means (\code{\link[WRS2:t1way]{WRS2::t1way()}}) \tab RM ANOVA on trimmed means (\code{\link[WRS2:rmanova]{WRS2::rmanova()}}) \tab explanatory measure xi / none \cr
+}
+}
+\examples{
+# Independent groups: sepal length by species
+k_sample(iris, Species, Sepal.Length)
+
+# Repeated measures: the same subjects at three times
+k_sample(stroop, time, score, rowid = subject, paired = TRUE)
+
+# Force the Kruskal-Wallis test
+k_sample(iris, Species, Sepal.Length, type = "np")
+}
+\references{
+Welch, B. L. (1951). On the comparison of several mean values: An
+alternative approach. \emph{Biometrika}, 38(3-4), 330-336.
+\doi{10.1093/biomet/38.3-4.330}
+
+Kruskal, W. H., & Wallis, W. A. (1952). Use of ranks in one-criterion
+variance analysis. \emph{Journal of the American Statistical Association},
+47(260), 583-621. \doi{10.1080/01621459.1952.10483441}
+
+Friedman, M. (1937). The use of ranks to avoid the assumption of normality
+implicit in the analysis of variance. \emph{Journal of the American Statistical
+Association}, 32(200), 675-701. \doi{10.1080/01621459.1937.10503522}
+
+Mair, P., & Wilcox, R. (2020). Robust statistical methods in R using the
+WRS2 package. \emph{Behavior Research Methods}, 52, 464-488.
+\doi{10.3758/s13428-019-01246-w}
+}
+\seealso{
+\code{\link[=rm_anova]{rm_anova()}} for the repeated-measures ANOVA alone,
+\code{\link[=pairwise_test]{pairwise_test()}} for post-hoc comparisons, \code{\link[=aov_r]{aov_r()}} for factorial
+designs.
 }

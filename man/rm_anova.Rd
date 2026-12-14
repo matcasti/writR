@@ -2,44 +2,96 @@
 % Please edit documentation in R/rm_anova.R
 \name{rm_anova}
 \alias{rm_anova}
-\title{Repeated measures ANOVA}
+\title{One-way repeated-measures ANOVA}
 \usage{
 rm_anova(
   data,
   x,
   y,
-  is_spherical,
-  adjust,
-  effsize.type = "omega",
+  rowid = NULL,
+  sphericity = "auto",
+  effsize.type = "unbiased",
   conf.level = 0.95,
   character.only = FALSE,
   ...
 )
 }
 \arguments{
-\item{data}{Data frame from which \code{x} and \code{y} (and possibly \code{rowid} if provided) will be searched.}
+\item{data}{A data frame.}
 
-\item{x}{Character name for the grouping factor. Must be present in data}
+\item{x}{Name of the grouping variable (two or more levels).}
 
-\item{y}{Character name for the response variable. Must be present in data.}
+\item{y}{Name of the numeric response, quoted or not.}
 
-\item{is_spherical}{Logical. checks whether to assume that the sphericity assumptions holds or not, if missing (the default) it will be tested using mauchly test with a threshold of 0.05.}
+\item{rowid}{Name of the subject identifier. If \code{NULL}, values are paired
+by their order within each level of \code{x}.}
 
-\item{adjust}{Character. correction for sphericity to be applied, it can be any character of length one starting with 'g' (indicating Greenhouse–Geisser correction) or 'h' (indicating Huynh–Feldt correction).}
+\item{sphericity}{Correction for repeated measures with the parametric
+test: \code{"auto"} (default; from Mauchly's test), \code{"none"}, \code{"GG"}
+(Greenhouse-Geisser) or \code{"HF"} (Huynh-Feldt).}
 
-\item{effsize.type}{Options are \code{"unbiased"} or \code{"omega"} for partial omega squared and \code{"biased"} or \code{"eta"} for partial eta squared as a measure of effect size. For non-parametric analysis, Kendalls' W is used for paired designs, where rank epsilon squared is used for independent groups designs.}
+\item{effsize.type}{\code{"unbiased"} for omega squared (default) or \code{"biased"}
+for eta squared. Only used by the parametric tests.}
 
-\item{conf.level}{Confidence/Credible Interval (CI) level. Default to 0.95 (95\%).}
+\item{conf.level}{Confidence level of the effect-size interval. Default \code{0.95}.}
 
-\item{character.only}{Logical. checks whether to use the unevaluated expression or its
-content (when TRUE), asumming is a character vector. Defaults to \code{FALSE}.}
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
 
-\item{...}{Currently not used.}
+\item{...}{Not used; unknown arguments give a warning.}
+}
+\value{
+A \code{writR} result (see \link{writR-result}). Its \code{info} attribute holds
+the epsilons, Mauchly's test and the correction used.
 }
 \description{
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
+Fits a one-way repeated-measures ANOVA from the subject-by-condition table
+and applies the sphericity correction, either the one you choose or the one
+that Mauchly's test calls for.
+}
+\details{
+The sums of squares are computed exactly from the wide table of complete
+subjects: \eqn{SS_{cond} = n \sum_j (\bar{y}_{.j} - \bar{y})^2},
+\eqn{SS_{subj} = k \sum_i (\bar{y}_{i.} - \bar{y})^2} and
+\eqn{SS_{error} = SS_{total} - SS_{cond} - SS_{subj}}, with
+\eqn{F = MS_{cond} / MS_{error}} on \eqn{k - 1} and \eqn{(n - 1)(k - 1)}
+degrees of freedom. A correction multiplies both degrees of freedom by the
+Greenhouse-Geisser or Huynh-Feldt epsilon, estimated from orthonormal
+polynomial contrasts.
 
-This functions allows you to perform a one way repeated measures ANOVA,
-making adjustments for violations of sphericity, with no dependencies
-related to \code{{afex}} or \code{{car}} packages.
+With \code{sphericity = "auto"}: no correction if Mauchly's test is not
+significant (or there are only two levels); otherwise Greenhouse-Geisser
+when its epsilon is 0.75 or less, and Huynh-Feldt when it is larger.
+
+The effect size is computed from the uncorrected F and degrees of freedom
+(the correction changes the test, not the size of the effect); for partial
+eta squared this equals \eqn{SS_{cond} / (SS_{cond} + SS_{error})}.
+}
+\examples{
+rm_anova(stroop, time, score, rowid = subject)
+
+# Force the Greenhouse-Geisser correction
+res <- rm_anova(stroop, time, score, rowid = subject, sphericity = "GG")
+attr(res, "info")$epsilon
+}
+\references{
+Mauchly, J. W. (1940). Significance test for sphericity of a normal n-variate
+distribution. \emph{The Annals of Mathematical Statistics}, 11(2), 204-209.
+\doi{10.1214/aoms/1177731915}
+
+Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of
+profile data. \emph{Psychometrika}, 24(2), 95-112. \doi{10.1007/BF02289823}
+
+Huynh, H., & Feldt, L. S. (1976). Estimation of the Box correction for
+degrees of freedom from sample data in randomized block and split-plot
+designs. \emph{Journal of Educational Statistics}, 1(1), 69-82.
+\doi{10.3102/10769986001001069}
+
+Olejnik, S., & Algina, J. (2003). Generalized eta and omega squared
+statistics: Measures of effect size for some common research designs.
+\emph{Psychological Methods}, 8(4), 434-447. \doi{10.1037/1082-989X.8.4.434}
+}
+\seealso{
+\code{\link[=k_sample]{k_sample()}}, which calls this function for normal repeated
+measures, \code{\link[=sphericity_check]{sphericity_check()}}, \code{\link[=pairwise_test]{pairwise_test()}}.
 }
