@@ -237,24 +237,24 @@ description <- NULL
 #' @noRd
 .nls_models <- list(
   logistic = list(
-    formula = y ~ stats::SSlogis(x, Asym, xmid, scal), par = c("Asym", "xmid", "scal"),
+    formula = y ~ SSlogis(x, Asym, xmid, scal), par = c("Asym", "xmid", "scal"),
     self_start = TRUE, shown = "Asym / (1 + exp((xmid - x) / scal))",
     desc = c(Asym = "upper asymptote", xmid = "x at half the asymptote",
              scal = "x units to rise from half to 73% of the asymptote"),
     start = function(d) NULL),
   gompertz = list(
-    formula = y ~ stats::SSgompertz(x, Asym, b2, b3), par = c("Asym", "b2", "b3"),
+    formula = y ~ SSgompertz(x, Asym, b2, b3), par = c("Asym", "b2", "b3"),
     self_start = TRUE, shown = "Asym * exp(-b2 * b3^x)",
     desc = c(Asym = "upper asymptote", b2 = "displacement along x",
              b3 = "rate (between 0 and 1; smaller is faster)"),
     start = function(d) NULL),
   "michaelis-menten" = list(
-    formula = y ~ stats::SSmicmen(x, Vm, K), par = c("Vm", "K"),
+    formula = y ~ SSmicmen(x, Vm, K), par = c("Vm", "K"),
     self_start = TRUE, shown = "Vm * x / (K + x)",
     desc = c(Vm = "upper asymptote", K = "x at half the asymptote"),
     start = function(d) NULL),
   asymptotic = list(
-    formula = y ~ stats::SSasymp(x, Asym, R0, lrc), par = c("Asym", "R0", "lrc"),
+    formula = y ~ SSasymp(x, Asym, R0, lrc), par = c("Asym", "R0", "lrc"),
     self_start = TRUE, shown = "Asym + (R0 - Asym) * exp(-exp(lrc) * x)",
     desc = c(Asym = "asymptote", R0 = "value at x = 0",
              lrc = "natural logarithm of the rate constant"),
