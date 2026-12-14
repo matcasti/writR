@@ -54,6 +54,11 @@ references.
 - **Teach**: data with a known truth (`simulate_groups()`,
   `simulate_correlation()`) and a simulated trial (`clinic`).
 
+Every number is checked against the reference implementation (base R,
+afex, emmeans, effectsize, WRS2, PMCMRplus, sandwich, lmtest and car); the
+[validation article](https://matcasti.github.io/writR/articles/validation.html)
+shows each comparison.
+
 Documentation, articles and a visual tour are at
 <https://matcasti.github.io/writR/>.
 

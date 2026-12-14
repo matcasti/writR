@@ -1,0 +1,497 @@
+---
+title: "Validation against reference implementations"
+description: "Every statistic, degree of freedom, p value, interval and effect size that writR reports, recomputed with the established R packages that define them, and the size of every difference."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE, warning = FALSE)
+library(writR)
+```
+
+A results sentence is only as good as the numbers inside it. writR computes
+its tests either by calling base R and well established packages, or with its
+own code where that is faster or where no package reports what a paper needs.
+Either way, every number has to match the implementation that defines it.
+
+This article recomputes, each time the website is built, the results of every
+statistical function in writR with the reference implementation and prints
+both values side by side. The references are the functions that the
+literature and the R community already rely on: **stats** (base R),
+**afex** and **emmeans** for ANOVA, **effectsize** for effect sizes and their
+intervals, **WRS2** for robust methods, **PMCMRplus** for rank-based post hoc
+tests, **sandwich**, **lmtest** and **car** for regression diagnostics.
+
+```{r checks, include = FALSE}
+rows <- list()
+# One comparison: what writR reports next to what the reference reports.
+check <- function(fun, case, quantity, writr, reference, against) {
+  writr <- unname(as.numeric(writr))
+  reference <- unname(as.numeric(reference))
+  stopifnot(length(writr) == length(reference))
+  rows[[length(rows) + 1L]] <<- data.frame(
+    fun = fun, case = case, quantity = quantity, writr = writr,
+    reference = reference, against = against)
+}
+pick3 <- function(m) c(m[1, 1], m[2, 1], m[2, 2]) # lower triangle of a 3 x 3 p matrix
+oj <- ToothGrowth$len[ToothGrowth$supp == "OJ"]
+vc <- ToothGrowth$len[ToothGrowth$supp == "VC"]
+wide <- function(d) {
+  w <- reshape(d[c("subject", "time", "score")], idvar = "subject", timevar = "time",
+               direction = "wide")
+  as.matrix(w[, -1])
+}
+
+## One sample
+r <- one_sample(ToothGrowth, len, type = "p", test.value = 20)
+ref <- t.test(ToothGrowth$len, mu = 20)
+g <- effectsize::hedges_g(ToothGrowth$len, mu = 20, verbose = FALSE)
+check("one_sample()", "Student t", c("t", "df", "p", "Hedges' g", "CI low", "CI high"),
+      c(r$statistic, r$df, r$p.value, r$estimate, r$conf.low, r$conf.high),
+      c(ref$statistic, ref$parameter, ref$p.value, g$Hedges_g, g$CI_low, g$CI_high),
+      "stats::t.test(), effectsize::hedges_g()")
+r <- one_sample(ToothGrowth, len, type = "np", test.value = 20)
+ref <- suppressWarnings(wilcox.test(ToothGrowth$len, mu = 20))
+check("one_sample()", "Wilcoxon signed-rank", c("V", "p"),
+      c(r$statistic, r$p.value), c(ref$statistic, ref$p.value), "stats::wilcox.test()")
+
+## Two samples
+r <- two_sample(ToothGrowth, supp, len, type = "p")
+ref <- t.test(oj, vc)
+check("two_sample()", "Welch t", c("t", "df", "p"),
+      c(r$statistic, r$df, r$p.value), c(ref$statistic, ref$parameter, ref$p.value),
+      "stats::t.test()")
+r <- two_sample(ToothGrowth, supp, len, type = "p", var.equal = TRUE)
+ref <- t.test(oj, vc, var.equal = TRUE)
+g <- effectsize::hedges_g(oj, vc, verbose = FALSE)
+check("two_sample()", "Student t", c("t", "df", "p", "Hedges' g", "CI low", "CI high"),
+      c(r$statistic, r$df, r$p.value, r$estimate, r$conf.low, r$conf.high),
+      c(ref$statistic, ref$parameter, ref$p.value, g$Hedges_g, g$CI_low, g$CI_high),
+      "stats::t.test(), effectsize::hedges_g()")
+st <- stroop[stroop$time != "post", ]
+m <- wide(st)
+r <- two_sample(st, time, score, rowid = subject, paired = TRUE, type = "p")
+ref <- t.test(m[, 1], m[, 2], paired = TRUE)
+check("two_sample()", "Paired t", c("t", "df", "p"),
+      c(r$statistic, r$df, r$p.value), c(ref$statistic, ref$parameter, ref$p.value),
+      "stats::t.test()")
+r <- two_sample(ToothGrowth, supp, len, type = "np")
+ref <- suppressWarnings(wilcox.test(oj, vc))
+rb <- effectsize::rank_biserial(oj, vc, verbose = FALSE)
+check("two_sample()", "Mann-Whitney", c("W", "p", "rank-biserial r"),
+      c(r$statistic, r$p.value, r$estimate),
+      c(ref$statistic, ref$p.value, rb$r_rank_biserial),
+      "stats::wilcox.test(), effectsize::rank_biserial()")
+r <- two_sample(ToothGrowth, supp, len, type = "r", nboot = 50)
+ref <- WRS2::yuen(len ~ supp, data = ToothGrowth)
+check("two_sample()", "Yuen trimmed means", c("|t|", "df", "p"),
+      c(abs(r$statistic), r$df, r$p.value), c(ref$test, ref$df, ref$p.value), "WRS2::yuen()")
+r <- two_sample(st, time, score, rowid = subject, paired = TRUE, type = "r", nboot = 50)
+ref <- WRS2::yuend(m[, 1], m[, 2])
+check("two_sample()", "Paired Yuen", c("t", "p"),
+      c(r$statistic, r$p.value), c(ref$test, ref$p.value), "WRS2::yuend()")
+
+## k samples
+r <- k_sample(iris, Species, Sepal.Length, type = "p")
+ref <- oneway.test(Sepal.Length ~ Species, iris)
+check("k_sample()", "Welch ANOVA", c("F", "df", "df error", "p"),
+      c(r$statistic, r$df, r$df.error, r$p.value),
+      c(ref$statistic, ref$parameter, ref$p.value), "stats::oneway.test()")
+r <- k_sample(iris, Species, Sepal.Length, type = "p", var.equal = TRUE)
+ref <- oneway.test(Sepal.Length ~ Species, iris, var.equal = TRUE)
+om <- effectsize::F_to_omega2(ref$statistic, ref$parameter[1], ref$parameter[2],
+                              alternative = "two.sided")
+check("k_sample()", "Fisher ANOVA", c("F", "p", "omega squared"),
+      c(r$statistic, r$p.value, r$estimate),
+      c(ref$statistic, ref$p.value, om$Omega2_partial),
+      "stats::oneway.test(), effectsize::F_to_omega2()")
+r <- k_sample(iris, Species, Sepal.Length, type = "np")
+ref <- kruskal.test(Sepal.Length ~ Species, iris)
+eps <- effectsize::rank_epsilon_squared(Sepal.Length ~ Species, data = iris,
+                                        alternative = "two.sided", verbose = FALSE)
+check("k_sample()", "Kruskal-Wallis", c("H", "df", "p", "epsilon squared"),
+      c(r$statistic, r$df, r$p.value, r$estimate),
+      c(ref$statistic, ref$parameter, ref$p.value, eps$rank_epsilon_squared),
+      "stats::kruskal.test(), effectsize::rank_epsilon_squared()")
+r <- k_sample(stroop, time, score, rowid = subject, paired = TRUE, type = "np")
+ref <- friedman.test(score ~ time | subject, stroop)
+check("k_sample()", "Friedman", c("chi-squared", "df", "p"),
+      c(r$statistic, r$df, r$p.value), c(ref$statistic, ref$parameter, ref$p.value),
+      "stats::friedman.test()")
+r <- k_sample(iris, Species, Sepal.Length, type = "r", nboot = 20)
+ref <- WRS2::t1way(Sepal.Length ~ Species, iris)
+check("k_sample()", "Trimmed-means ANOVA", c("F", "p"),
+      c(r$statistic, r$p.value), c(ref$test, ref$p.value), "WRS2::t1way()")
+r <- k_sample(stroop, time, score, rowid = subject, paired = TRUE, type = "r")
+ref <- WRS2::rmanova(stroop$score, stroop$time, stroop$subject)
+check("k_sample()", "Repeated trimmed means", c("F", "p"),
+      c(r$statistic, r$p.value), c(ref$test, ref$p.value), "WRS2::rmanova()")
+
+## Repeated measures
+r <- rm_anova(stroop, time, score, rowid = subject, sphericity = "none")
+tab <- summary(aov(score ~ time + Error(subject / time), data = stroop))[["Error: subject:time"]][[1]]
+check("rm_anova()", "Uncorrected", c("F", "df", "df error", "p"),
+      c(r$statistic, r$df, r$df.error, r$p.value),
+      c(tab[["F value"]][1], tab$Df, tab[["Pr(>F)"]][1]), "stats::aov() with Error()")
+an <- summary(afex::aov_ez("subject", "score", stroop, within = "time"))
+gg <- rm_anova(stroop, time, score, rowid = subject, sphericity = "GG")
+hf <- rm_anova(stroop, time, score, rowid = subject, sphericity = "HF")
+check("rm_anova()", "Sphericity corrections",
+      c("GG epsilon", "p (GG)", "p (HF)", "Mauchly p"),
+      c(attr(gg, "info")$epsilon[["GG"]], gg$p.value, hf$p.value, attr(gg, "info")$mauchly["p.value"]),
+      c(an$pval.adjustments[1, "GG eps"], an$pval.adjustments[1, "Pr(>F[GG])"],
+        an$pval.adjustments[1, "Pr(>F[HF])"], an$sphericity.tests[1, "p-value"]),
+      "afex::aov_ez()")
+
+## Factorial ANOVA
+tg <- transform(ToothGrowth, id = seq_len(nrow(ToothGrowth)), dose = factor(dose))
+r <- aov_r(tg, len, between = c(supp, dose), rowid = id)
+fm <- afex::aov_ez("id", "len", tg, between = c("supp", "dose"), type = 3)
+om <- effectsize::omega_squared(fm, partial = TRUE, alternative = "two.sided", verbose = FALSE)
+check("aov_r()", "Two-way between, type III",
+      paste(rep(c("F", "p", "partial omega squared"), each = 3), r$x),
+      c(r$statistic, r$p.value, r$estimate),
+      c(fm$anova_table$F, fm$anova_table[["Pr(>F)"]], om$Omega2_partial),
+      "afex::aov_ez(), effectsize::omega_squared()")
+mx <- aov_r(stroop, score, between = gender, within = time, rowid = subject)
+fm <- afex::aov_ez("subject", "score", stroop, between = "gender", within = "time",
+                   anova_table = list(correction = attr(mx, "info")$correction))
+check("aov_r()", "Mixed design", paste(rep(c("F", "df error", "p"), each = nrow(mx)), mx$x),
+      c(mx$statistic, mx$df.error, mx$p.value),
+      c(fm$anova_table$F, fm$anova_table$`den Df`, fm$anova_table[["Pr(>F)"]]),
+      "afex::aov_ez()")
+p <- aov_pairs(r, "dose")
+em <- afex::aov_ez("id", "len", tg, between = c("supp", "dose"), type = 3)
+em <- as.data.frame(pairs(emmeans::emmeans(em, ~ dose), adjust = "holm"))
+check("aov_pairs()", "Dose contrasts (Holm)",
+      paste(rep(c("difference", "t", "p adjusted"), each = 3), p$x),
+      c(p$estimate, p$statistic, p$p.adjusted), c(em$estimate, em$t.ratio, em$p.value),
+      "emmeans::emmeans(), pairs()")
+
+## Post hoc
+r <- pairwise_test(iris, Species, Sepal.Length, type = "p")
+ref <- PMCMRplus::gamesHowellTest(Sepal.Length ~ Species, iris)
+check("pairwise_test()", "Games-Howell", paste("p", r$x), r$p.adjusted, pick3(ref$p.value),
+      "PMCMRplus::gamesHowellTest()")
+r <- pairwise_test(iris, Species, Sepal.Length, type = "p", var.equal = TRUE)
+ref <- pairwise.t.test(iris$Sepal.Length, iris$Species, p.adjust.method = "holm")
+check("pairwise_test()", "Pooled t (Holm)", paste("p", r$x), r$p.adjusted, pick3(ref$p.value),
+      "stats::pairwise.t.test()")
+r <- pairwise_test(iris, Species, Sepal.Length, type = "np", p.adjust.method = "none")
+ref <- suppressWarnings(PMCMRplus::kwAllPairsDunnTest(Sepal.Length ~ Species, iris,
+                                                      p.adjust.method = "none"))
+check("pairwise_test()", "Dunn", paste("p", r$x), r$p.value, pick3(ref$p.value),
+      "PMCMRplus::kwAllPairsDunnTest()")
+r <- pairwise_test(stroop, time, score, rowid = subject, paired = TRUE, type = "np",
+                   p.adjust.method = "none")
+ref <- PMCMRplus::durbinAllPairsTest(wide(stroop), p.adjust.method = "none")
+check("pairwise_test()", "Durbin-Conover", paste("p", r$x), r$p.value, pick3(ref$p.value),
+      "PMCMRplus::durbinAllPairsTest()")
+r <- pairwise_test(iris, Species, Sepal.Length, type = "r", p.adjust.method = "none")
+ref <- WRS2::lincon(Sepal.Length ~ Species, iris)
+check("pairwise_test()", "Trimmed-means contrasts", paste("p", r$x), r$p.value,
+      ref$comp[, "p.value"], "WRS2::lincon()")
+
+## Equivalence
+r <- equivalence_test(ToothGrowth, supp, len, bounds = 3)
+lo <- t.test(oj, vc, mu = -3, alternative = "greater")$p.value
+up <- t.test(oj, vc, mu = 3, alternative = "less")$p.value
+ci <- t.test(oj, vc, conf.level = 0.9)$conf.int
+check("equivalence_test()", "Welch TOST", c("p", "90% CI low", "90% CI high"),
+      c(r$p.value, r$conf.low, r$conf.high), c(max(lo, up), ci),
+      "two one-sided stats::t.test()")
+
+## Correlation
+r <- corr_test(mtcars, wt, mpg, type = "p")
+ref <- cor.test(mtcars$wt, mtcars$mpg)
+check("corr_test()", "Pearson", c("t", "df", "p", "r", "CI low", "CI high"),
+      c(r$statistic, r$df, r$p.value, r$estimate, r$conf.low, r$conf.high),
+      c(ref$statistic, ref$parameter, ref$p.value, ref$estimate, ref$conf.int),
+      "stats::cor.test()")
+r <- corr_test(mtcars, wt, mpg, type = "np")
+ref <- suppressWarnings(cor.test(mtcars$wt, mtcars$mpg, method = "spearman"))
+check("corr_test()", "Spearman", c("S", "p", "rho"),
+      c(r$statistic, r$p.value, r$estimate), c(ref$statistic, ref$p.value, ref$estimate),
+      "stats::cor.test()")
+r <- corr_test(mtcars, wt, mpg, type = "np", rank.method = "kendall")
+ref <- suppressWarnings(cor.test(mtcars$wt, mtcars$mpg, method = "kendall"))
+check("corr_test()", "Kendall", c("z", "p", "tau"),
+      c(r$statistic, r$p.value, r$estimate), c(ref$statistic, ref$p.value, ref$estimate),
+      "stats::cor.test()")
+r <- corr_test(mtcars, hp, qsec, type = "r", nboot = 50)
+ref <- WRS2::pbcor(mtcars$hp, mtcars$qsec)
+check("corr_test()", "Percentage bend", c("t", "p", "r"),
+      c(r$statistic, r$p.value, r$estimate), c(ref$test, ref$p.value, ref$cor),
+      "WRS2::pbcor()")
+
+## Categorical
+r <- contingency(mtcars, cyl, ratio = c(0.25, 0.25, 0.5))
+ref <- chisq.test(table(mtcars$cyl), p = c(0.25, 0.25, 0.5))
+check("contingency()", "Goodness of fit", c("chi-squared", "df", "p"),
+      c(r$statistic, r$df, r$p.value), c(ref$statistic, ref$parameter, ref$p.value),
+      "stats::chisq.test()")
+big <- as.data.frame(UCBAdmissions)
+big <- big[rep(seq_len(nrow(big)), big$Freq), c("Admit", "Gender")]
+r <- contingency(big, Admit, Gender, type = "p")
+tb <- table(big$Admit, big$Gender)
+ref <- chisq.test(tb)
+cv <- effectsize::cramers_v(tb, alternative = "two.sided")
+check("contingency()", "Independence", c("chi-squared", "p", "Cramer's V"),
+      c(r$statistic, r$p.value, r$estimate),
+      c(ref$statistic, ref$p.value, cv$Cramers_v_adjusted),
+      "stats::chisq.test(), effectsize::cramers_v()")
+small <- data.frame(a = rep(c("x", "y"), c(7, 5)), b = c(rep("u", 6), "v", "u", rep("v", 4)))
+r <- contingency(small, a, b)
+check("contingency()", "Fisher exact", "p", r$p.value,
+      fisher.test(table(small$a, small$b))$p.value, "stats::fisher.test()")
+r <- contingency(approval, first, second, paired = TRUE)
+ref <- mcnemar.test(table(approval$first, approval$second))
+check("contingency()", "McNemar", c("chi-squared", "p"),
+      c(r$statistic, r$p.value), c(ref$statistic, ref$p.value), "stats::mcnemar.test()")
+
+## Assumption checks
+y <- PlantGrowth$weight; g <- PlantGrowth$group
+a <- check_assumptions(PlantGrowth, group, weight)
+ref <- anova(lm(abs(y - ave(y, g, FUN = median)) ~ g))
+check("check_assumptions()", "Brown-Forsythe (Levene)", c("F", "p"),
+      unlist(a[a$check == "variance", c("statistic", "p.value")]),
+      c(ref[["F value"]][1], ref[["Pr(>F)"]][1]),
+      "stats::anova() on absolute deviations")
+sw <- vapply(split(y, g), function(v) shapiro.test(v)$p.value, 0)
+check("check_assumptions()", "Shapiro-Wilk per group", paste("p", names(sw)),
+      a$p.value[a$check == "normality"], sw, "stats::shapiro.test()")
+sp <- check_assumptions(stroop, time, score, rowid = subject, paired = TRUE)
+sp <- sp[sp$check == "sphericity", ]
+ref <- mauchly.test(lm(wide(stroop) ~ 1), X = ~1)
+check("check_assumptions()", "Mauchly sphericity", c("W", "p"),
+      c(sp$statistic, sp$p.value), c(ref$statistic, ref$p.value), "stats::mauchly.test()")
+
+## Regression
+mt <- transform(mtcars, am = factor(am, labels = c("automatic", "manual")))
+fit <- linear_reg(mt, formula = mpg ~ wt + hp + am)
+lmf <- lm(mpg ~ wt + hp + am, mt)
+s <- summary(lmf)
+check("linear_reg()", "Coefficients",
+      paste(rep(c("b", "SE", "t", "p", "CI low", "CI high"), each = 4), fit$x),
+      c(fit$estimate, fit$std.error, fit$statistic, fit$p.value, fit$conf.low, fit$conf.high),
+      c(coef(lmf), s$coefficients[, 2:4], confint(lmf)), "stats::lm(), summary(), confint()")
+info <- attr(fit, "info")$fit
+check("linear_reg()", "Model fit", c("F", "R squared", "adjusted R squared", "AIC", "BIC"),
+      c(info$statistic, info$r2, info$adj.r2, info$aic, info$bic),
+      c(s$fstatistic[1], s$r.squared, s$adj.r.squared, AIC(lmf), BIC(lmf)),
+      "stats::lm(), AIC(), BIC()")
+as <- attr(fit, "assumptions")
+bp <- lmtest::bptest(lmf)
+check("linear_reg()", "Breusch-Pagan", c("statistic", "p"),
+      unlist(as[as$check == "variance", c("statistic", "p.value")]), c(bp$statistic, bp$p.value),
+      "lmtest::bptest()")
+check("linear_reg()", "Cook's distance", "largest D",
+      as$statistic[as$check == "influence"], max(cooks.distance(lmf)), "stats::cooks.distance()")
+vf <- linear_reg(mtcars, formula = mpg ~ wt + hp + disp)
+check("linear_reg()", "Collinearity", "largest VIF",
+      with(attr(vf, "assumptions"), statistic[check == "multicollinearity"]),
+      max(car::vif(lm(mpg ~ wt + hp + disp, mtcars))), "car::vif()")
+hc <- linear_reg(mtcars, formula = mpg ~ wt + hp, type = "r")
+lm2 <- lm(mpg ~ wt + hp, mtcars)
+check("linear_reg()", "HC3 standard errors", paste("SE", hc$x), hc$std.error,
+      sqrt(diag(sandwich::vcovHC(lm2, type = "HC3"))), "sandwich::vcovHC()")
+tr <- Puromycin[Puromycin$state == "treated", ]
+nl <- nonlinear_reg(tr, conc, rate, model = "michaelis-menten")
+nm <- nls(rate ~ SSmicmen(conc, Vm, K), tr)
+ns <- summary(nm)$coefficients
+check("nonlinear_reg()", "Michaelis-Menten",
+      c(paste(rep(c("estimate", "SE", "t", "p"), each = 2), nl$x), "AIC"),
+      c(nl$estimate, nl$std.error, nl$statistic, nl$p.value, attr(nl, "info")$fit$aic),
+      c(ns, AIC(nm)), "stats::nls(), AIC()")
+lg <- nonlinear_reg(ChickWeight[ChickWeight$Chick == 1, ], Time, weight, model = "logistic")
+nm2 <- nls(weight ~ SSlogis(Time, Asym, xmid, scal), ChickWeight[ChickWeight$Chick == 1, ])
+check("nonlinear_reg()", "Logistic", paste("estimate", lg$x), lg$estimate, coef(nm2),
+      "stats::nls()")
+m1 <- linear_reg(mtcars, hp, mpg); m2 <- linear_reg(mtcars, hp, mpg, degree = 2)
+cm <- compare_models(line = m1, quadratic = m2)
+av <- anova(lm(mpg ~ hp, mtcars), lm(mpg ~ hp + I(hp^2), mtcars))
+check("compare_models()", "Nested F", c("F", "p"),
+      c(cm$statistic[2], cm$p.value[2]), c(av$F[2], av[["Pr(>F)"]][2]), "stats::anova()")
+
+res <- do.call(rbind, rows)
+res$diff <- abs(res$writr - res$reference)
+# Agreement: equal to within 1e-8, relative to the size of the value (or
+# absolute below 1), the default tolerance of all.equal() and testthat.
+res$agree <- res$diff <= 1.5e-8 * pmax(1, abs(res$reference))
+```
+
+```{r helpers, include = FALSE}
+num <- function(x) formatC(x, digits = 7, format = "g")
+dif <- function(x) ifelse(x == 0, "0", formatC(x, digits = 1, format = "e"))
+show <- function(f) {
+  d <- res[res$fun %in% f, ]
+  out <- data.frame(Case = ifelse(duplicated(d$case), "", d$case),
+                    Quantity = d$quantity, writR = num(d$writr),
+                    Reference = num(d$reference), Difference = dif(d$diff),
+                    `Compared with` = ifelse(duplicated(paste(d$case, d$against)), "",
+                                             d$against),
+                    check.names = FALSE)
+  knitr::kable(out, align = "llrrrl")
+}
+```
+
+## Summary
+
+All **`r sum(res$agree)` of `r nrow(res)`** values agree with their reference.
+The largest absolute difference is `r dif(max(res$diff))`, which is rounding
+error in the last digits of double precision arithmetic: none of them would
+change a single printed digit.
+
+```{r summary, echo = FALSE}
+fs <- unique(res$fun)
+sm <- data.frame(
+  Function = paste0("`", fs, "`"),
+  Comparisons = vapply(fs, function(f) sum(res$fun == f), 0L),
+  Agree = vapply(fs, function(f) sum(res$agree[res$fun == f]), 0L),
+  `Largest difference` = vapply(fs, function(f) dif(max(res$diff[res$fun == f])), ""),
+  check.names = FALSE, row.names = NULL)
+knitr::kable(sm, align = "lrrr")
+```
+
+Each section below lists the values that were compared. The difference is
+the absolute difference between the two numbers; `0` means they are
+identical to the last bit.
+
+## One and two samples
+
+`one_sample()` and `two_sample()` reproduce `t.test()`, `wilcox.test()` and
+the robust tests of WRS2, with the effect sizes and intervals of effectsize.
+The Yuen test is compared on the absolute value of t, because WRS2 reports
+it without sign.
+
+```{r, echo = FALSE}
+show(c("one_sample()", "two_sample()"))
+```
+
+The robust one-sample test is the Tukey-McLaughlin trimmed t, which WRS2
+does not export as a test of its own; its standard error is checked in the
+test suite against `WRS2::trimse()`.
+
+## Three or more groups
+
+`k_sample()` reproduces Welch's and Fisher's one-way ANOVA, the
+Kruskal-Wallis and Friedman tests, and the trimmed-means ANOVAs of WRS2.
+
+```{r, echo = FALSE}
+show("k_sample()")
+```
+
+## Repeated measures and factorial ANOVA
+
+`rm_anova()` is compared with the univariate repeated-measures ANOVA of
+`aov()` and with the Greenhouse-Geisser and Huynh-Feldt corrections of afex.
+`aov_r()` is compared with `afex::aov_ez()` (type III sums of squares) and
+the partial omega squared of effectsize, and the mixed design uses the same
+sphericity correction that writR chose. `aov_pairs()` is compared with the
+estimated marginal means of emmeans.
+
+```{r, echo = FALSE}
+show(c("rm_anova()", "aov_r()", "aov_pairs()"))
+```
+
+## Post hoc comparisons
+
+`pairwise_test()` is compared with `pairwise.t.test()`, with the Games-Howell,
+Dunn and Durbin-Conover tests of PMCMRplus, and with the robust linear
+contrasts of `WRS2::lincon()`.
+
+```{r, echo = FALSE}
+show("pairwise_test()")
+```
+
+## Equivalence
+
+`equivalence_test()` runs two one-sided tests (TOST). Its p value is the
+larger of the two one-sided `t.test()` p values, and its interval is the
+`(1 - 2 * alpha)` interval of the difference.
+
+```{r, echo = FALSE}
+show("equivalence_test()")
+```
+
+## Correlation
+
+`corr_test()` reproduces `cor.test()` for Pearson, Spearman and Kendall, and
+`WRS2::pbcor()` for the percentage bend correlation.
+
+```{r, echo = FALSE}
+show("corr_test()")
+```
+
+The confidence interval of Spearman's rho, which `cor.test()` does not give,
+uses Fisher's z with the Bonett and Wright (2000) standard error; the test
+suite checks it against that formula.
+
+## Categorical data
+
+`contingency()` reproduces `chisq.test()`, `fisher.test()` and
+`mcnemar.test()`, and the bias-corrected Cramer's V of effectsize.
+
+```{r, echo = FALSE}
+show("contingency()")
+```
+
+## Assumption checks
+
+The checks that decide which test `"auto"` runs are compared with their
+definitions: Shapiro-Wilk per group, the Brown-Forsythe (median-centred
+Levene) test, which is the one-way ANOVA of the absolute deviations from each
+group's median, and Mauchly's test of sphericity.
+
+```{r, echo = FALSE}
+show("check_assumptions()")
+```
+
+## Regression and model comparison
+
+`linear_reg()` computes its coefficients, standard errors and checks from a
+single QR decomposition, without the n-by-n matrices that some packages form,
+so it is compared carefully with `lm()`, `confint()`, `AIC()` and `BIC()`,
+with HC3 standard errors from sandwich, the studentized Breusch-Pagan test of
+lmtest, variance inflation factors from car and Cook's distances.
+`nonlinear_reg()` is compared with `nls()` and `compare_models()` with
+`anova()`.
+
+```{r, echo = FALSE}
+show(c("linear_reg()", "nonlinear_reg()", "compare_models()"))
+```
+
+The test suite repeats the HC3 and Cook's distance comparisons on a million
+rows, to show that the fast computation stays exact at that size.
+
+## What else is checked
+
+The comparisons above are a subset of the package's test suite, which runs on
+Linux, macOS and Windows and on several versions of R each time the code
+changes. The suite also checks what this page cannot show in a table:
+
+- Bootstrap intervals of robust effect sizes, with the same random seed as
+  `WRS2::akp.effect()`.
+- One-sided alternatives, and paired data given in any row order.
+- The text of `results_text()`, `methods_text()` and `lablr()`, and the
+  tables of `report_table()`, so that each number is printed where it
+  belongs.
+
+To run the whole suite on your own machine:
+
+```{r, eval = FALSE}
+# install.packages(c("testthat", "PMCMRplus", "lmtest", "sandwich", "car"))
+testthat::test_package("writR")
+```
+
+## Code
+
+This is the code that produced the tables above.
+
+```{r, ref.label = "checks", eval = FALSE}
+```
+
+## References
+
+Bonett, D. G., & Wright, T. A. (2000). Sample size requirements for estimating
+Pearson, Kendall and Spearman correlations. *Psychometrika, 65*(1), 23-28.
+<https://doi.org/10.1007/BF02294183>

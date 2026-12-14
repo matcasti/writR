@@ -118,6 +118,13 @@ described in a methods paragraph.
 * `PMCMRplus` moved to Suggests (it is used only in tests) and `glue` is no
   longer needed. R 4.1.0 or later is required.
 
+## Documentation
+
+* New article, "Validation against reference implementations", which
+  recomputes 180 results of the package with base R, afex, emmeans,
+  effectsize, WRS2, PMCMRplus, sandwich, lmtest and car at every website
+  build and shows the differences.
+
 ## Bug fixes
 
 * The repeated-measures ANOVA computes its sums of squares and the

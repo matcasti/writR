@@ -15,6 +15,8 @@ navbar:
         href: articles/function-guide.html
       - text: How writR chooses a test
         href: articles/choosing-a-test.html
+      - text: Validation against reference packages
+        href: articles/validation.html
       - text: -------
       - text: "Comparing groups"
       - text: One and two groups
