@@ -42,3 +42,19 @@ test_that("report_table formats every kind of result", {
   expect_error(report_table(1:3), "writR result")
   expect_error(report_table(list(1)), "writR results only")
 })
+
+test_that("columns can be named with or without quotes", {
+  q <- table_one(clinic, "arm", c("age", "sex", "bmi"))
+  expect_identical(table_one(clinic, arm, c(age, sex, bmi)), q)
+  v <- c("age", "sex", "bmi")
+  expect_identical(table_one(clinic, arm, v), q)
+  expect_identical(test_many(clinic, arm, age:bmi)$variable, c("age", "bmi"))
+  expect_identical(attr(desc_table(clinic, c(age, bmi), by = arm), "info")$by, "arm")
+  expect_setequal(unique(c(corr_matrix(mtcars, mpg:disp)$x, corr_matrix(mtcars, mpg:disp)$y)),
+                  c("mpg", "cyl", "disp"))
+  expect_error(table_one(clinic, armm), "Did you mean \"arm\"")
+  expect_error(test_many(clinic, arm, 1:2), "must name columns")
+  f <- function(g) nrow(table_one(clinic, g, "age"))
+  expect_identical(f("arm"), 1L)
+  expect_identical(table_one(clinic, arm, c(age, sex))$Test[1], "Two-sample t-test")
+})

@@ -1,0 +1,122 @@
+---
+title: "From data to paper"
+description: "One trial, from the raw data to a document with the methods, the results, the tables, the figures and the references, in five steps."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", message = FALSE)
+library(writR)
+```
+
+This article follows one study from the data frame to the text of a paper.
+The data are `clinic`: 120 adults with high blood pressure, randomised to a
+12-week exercise programme or to usual care. Every step below is one
+function, and every number in the text comes from the data.
+
+## 1. Describe the sample
+
+The first table of a paper compares the arms at baseline. Name the columns
+with or without quotes, or as a range:
+
+```{r}
+t1 <- table_one(clinic, arm, c(age, sex, bmi, smoker, sbp_pre))
+t1
+```
+
+## 2. Run the tests
+
+Each test checks its assumptions, chooses the test that fits and returns the
+effect size with its confidence interval:
+
+```{r}
+bp <- two_sample(clinic, arm, sbp_post)
+bp
+
+steps <- k_sample(clinic, activity, steps)
+steps
+```
+
+When a row has a missing value, the result says how many rows were left out,
+and so does the methods paragraph:
+
+```{r}
+with_missing <- clinic
+with_missing$sbp_post[c(3, 50, 90)] <- NA
+two_sample(with_missing, arm, sbp_post)
+```
+
+## 3. Write the results
+
+`results_text()` writes the sentence that a results section needs: what was
+compared, the direction, the descriptive statistics that go with the test
+and the statistics in APA style.
+
+```{r}
+results_text(bp)
+results_text(steps)
+```
+
+Variable names are replaced by the words of the paper with `labels`. Set
+them once with an option and every sentence uses them:
+
+```{r}
+options(writR.labels = c(sbp_post = "systolic pressure after 12 weeks",
+                         steps = "daily steps", activity = "physical activity"))
+results_text(bp)
+results_text(steps)
+```
+
+Tables of results are written too, one sentence per term, comparison or
+variable:
+
+```{r}
+results_text(pairwise_test(clinic, activity, steps))
+results_text(t1)
+```
+
+## 4. Write the methods
+
+`methods_text()` describes the checks, the tests and the effect sizes, names
+the software with its version and lists the references. Give it several
+analyses and it writes one paragraph, with each sentence once:
+
+```{r}
+methods_text(list(t1, bp, steps))
+```
+
+## 5. Write the document
+
+`write_report()` puts all of it in one document: the Methods and Results
+paragraphs, a numbered table for each analysis, a figure for each one that
+has a plot, and the references. The format follows the file name: `.docx`
+for Word, `.html` or `.md`. Names given to the analyses become the captions.
+
+```{r, eval = FALSE}
+write_report(
+  "Baseline characteristics" = t1,
+  "Systolic pressure after 12 weeks" = bp,
+  "Daily steps by activity level" = steps,
+  file = "trial-report.docx",
+  title = "Exercise and blood pressure"
+)
+```
+
+The document is a first draft to paste into the manuscript and edit: the
+sentences are plain, the numbers are exact, and a new run after a change to
+the data writes them all again.
+
+```{r, include = FALSE}
+options(writR.labels = NULL)
+```
+
+## Inside R Markdown or Quarto
+
+In a manuscript written in R Markdown or Quarto, the same sentences go inline,
+with the symbols in italics:
+
+``` markdown
+`r knitr::inline_expr("results_text(bp, markdown = TRUE)")`
+```
+
+See [Reporting in R Markdown and Quarto](reporting.html) for inline
+statistics and [Tables for papers](tables.html) for more on tables.

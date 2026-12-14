@@ -180,3 +180,53 @@ NULL
 #' we call (their content is reported through our own checks instead).
 #' @noRd
 .quiet <- function(expr) suppressWarnings(suppressMessages(expr))
+
+#' Column names from an argument written with or without quotes.
+#'
+#' Accepts a bare name (`arm`), a character vector (`"arm"`,
+#' `c("age", "bmi")`), names inside `c()` (`c(age, bmi)`), a range of
+#' adjacent columns (`age:bmi`) and variables that hold names. A bare name
+#' that is a column of `data` is taken as that column; anything else is
+#' evaluated where the function was called.
+#' @noRd
+.select_cols <- function(expr, data, env, arg) {
+  if (is.null(expr)) return(NULL)
+  nms <- names(data)
+  if (is.symbol(expr) && as.character(expr) %in% nms) return(as.character(expr))
+  if (is.call(expr) && identical(expr[[1L]], as.name("c")))
+    return(unlist(lapply(as.list(expr)[-1L], .select_cols, data = data, env = env, arg = arg)))
+  if (is.call(expr) && identical(expr[[1L]], as.name(":")) && length(expr) == 3L) {
+    ends <- vapply(as.list(expr)[2:3], function(e)
+      if (is.symbol(e) || is.character(e)) as.character(e) else NA_character_, "")
+    if (all(ends %in% nms)) {
+      i <- match(ends, nms)
+      return(nms[i[1L]:i[2L]])
+    }
+  }
+  val <- tryCatch(eval(expr, env), error = function(e) {
+    if (is.symbol(expr))
+      stop(sprintf("`%s` names a column that is not in `data`: \"%s\".%s", arg,
+                   as.character(expr), .did_you_mean(as.character(expr), nms)), call. = FALSE)
+    stop(e)
+  })
+  if (is.null(val)) return(NULL)
+  if (!is.character(val))
+    stop(sprintf("`%s` must name columns of `data`, with or without quotes.", arg), call. = FALSE)
+  val
+}
+
+#' A test's name as it reads in a table: "Two-sample t-test", not
+#' "Two Sample t-test".
+#' @noRd
+.test_name <- function(m) {
+  m <- gsub("^(One|Two) [Ss]ample ", "\\1-sample ", m)
+  m <- gsub(" (One|Two) Sample ", " \\L\\1-sample ", m, perl = TRUE)
+  m <- sub("^Pearson's Chi-squared test with Yates' continuity correction$",
+           "Chi-squared test (Yates' correction)", m)
+  m <- sub("^Pearson's Chi-squared test$", "Chi-squared test", m)
+  m <- sub("^Fisher's Exact Test for Count Data$", "Fisher's exact test", m)
+  m <- sub("^McNemar's Chi-squared test with continuity correction$",
+           "McNemar's test (continuity correction)", m)
+  m <- sub("^McNemar's Chi-squared test$", "McNemar's test", m)
+  sub(" with continuity correction$", "", m)
+}

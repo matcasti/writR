@@ -21,13 +21,14 @@ test_many(
 \arguments{
 \item{data}{A data frame.}
 
-\item{x}{Name of the grouping variable, as a string, or \code{NULL}.}
+\item{x}{The grouping variable, with or without quotes, or \code{NULL}.}
 
-\item{vars}{Names of the response variables, as a character vector.
+\item{vars}{The response variables, with or without quotes:
+\code{c(age, bmi)}, \code{c("age", "bmi")} or a range such as \code{age:bmi}.
 Defaults to every column except \code{x} and \code{rowid}.}
 
-\item{rowid}{Name of the subject identifier for paired designs, as a
-string.}
+\item{rowid}{The subject identifier for paired designs, with or without
+quotes.}
 
 \item{paired}{\code{TRUE} for repeated measures (the same subjects in both
 levels). Default \code{FALSE}.}

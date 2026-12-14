@@ -49,10 +49,10 @@ methods_text.writR <- function(x, software = TRUE, ...) {
     keys <- c(keys, .check_keys(checks))
   }
   if (identical(info$kind, "equivalence")) {
-    s <- c(s, .equivalence_sentence(x, info))
+    s <- c(s, .equivalence_sentence(x, info), .missing_sentence(info$removed))
     return(.finish_methods(s, c("schuirmann", "lakens"), software))
   }
-  s <- c(s, .test_sentence(x, info))
+  s <- c(s, .test_sentence(x, info), .missing_sentence(info$removed))
   keys <- c(keys, .method_keys(x$method, info))
   if (!is.null(info$correction) && !is.na(info$mauchly["p.value"])) {
     s <- c(s, .correction_sentence(info$correction, info$sphericity %||% "auto"))
@@ -81,6 +81,7 @@ methods_text.writR_aov <- function(x, software = TRUE, ...) {
                                               .and(info$within)))
   s <- sprintf("The response %s was analysed with an analysis of variance (ANOVA) with type %s sums of squares and %s.",
                x$y[1L], info$ss_type, .and(design))
+  s <- c(s, .missing_sentence(info$removed))
   keys <- "afex"
   if (length(info$within) && !isFALSE(info$sphericity_tested)) {
     s <- c(s, .correction_sentence(info$correction, info$sphericity %||% "auto"))
@@ -174,6 +175,23 @@ methods_text.writR_many <- function(x, software = TRUE, ...) {
 
 #' @rdname methods_text
 #' @export
+methods_text.list <- function(x, software = TRUE, ...) {
+  .check_dots(..., .fn = "methods_text")
+  .check_flag(software, "software")
+  if (!length(x)) stop("The list is empty.", call. = FALSE)
+  parts <- lapply(x, methods_text, software = FALSE)
+  # Sentences that several analyses share (the same check, the same effect
+  # size) are written once.
+  s <- unique(unlist(lapply(parts, function(m)
+    regmatches(m$text, gregexpr("[^.!?]+(?:\\.(?=\\d)[^.!?]*)*[.!?]", m$text, perl = TRUE))[[1L]])))
+  s <- trimws(s)
+  out <- .finish_methods(s, character(), software)
+  out$references <- sort(unique(c(unlist(lapply(parts, `[[`, "references")), out$references)))
+  out
+}
+
+#' @rdname methods_text
+#' @export
 methods_text.writR_report <- function(x, software = TRUE, ...) {
   tests <- attr(x, "tests")
   if (is.null(tests))
@@ -196,6 +214,8 @@ print.writR_methods <- function(x, ...) {
 #' words in lower case ("the paired t-test", "the Welch Two Sample t-test").
 #' @noRd
 .method_phrase <- function(m) {
+  m <- gsub("\\b(One|Two) Sample\\b", "\\L\\1-sample", m, perl = TRUE)
+  m <- sub("(.) Chi-squared", "\\1 chi-squared", m)
   first <- sub(" .*", "", m)
   if (first %in% c("One", "Paired", "Repeated", "Heteroscedastic", "Pooled-SD", "Trimmed",
                    "Chi-squared"))
@@ -206,6 +226,8 @@ print.writR_methods <- function(x, ...) {
     return(if (grepl("^Percentage", m)) paste("the", tolower(m), "test")
            else paste(m, "test"))
   }
+  # A name in the possessive needs no article: "Dunn's test", not "the Dunn's test".
+  if (grepl("^[A-Z][A-Za-z-]*'s ", m)) return(m)
   paste("the", m)
 }
 
@@ -242,7 +264,8 @@ print.writR_methods <- function(x, ...) {
   }
   vr <- checks[check == "variance"]
   if (nrow(vr) && all(nm$met))
-    out <- c(out, sprintf("Homogeneity of variances was checked with %s (%s).", vr$test[1L],
+    out <- c(out, sprintf("Homogeneity of variances was checked with %s (%s).",
+                          sub(" \\((.*)\\)$", " \\1", vr$test[1L]),
                           if (vr$met[1L]) "not rejected" else "rejected"))
   sp <- checks[check == "sphericity"]
   if (nrow(sp) && all(nm$met) && is.null(info$correction))
@@ -405,9 +428,25 @@ print.writR_methods <- function(x, ...) {
     keys <- c(keys, "r", "writr")
   }
   keys <- unique(keys[!is.na(keys)])
-  refs <- unname(.references[keys[keys %in% names(.references)]])
+  refs <- vapply(keys[keys %in% names(.references)], .reference, "", USE.NAMES = FALSE)
   structure(list(text = paste(s, collapse = " "), references = sort(refs)),
             class = "writR_methods")
+}
+
+#' One reference; R and writR are cited with the versions that ran the
+#' analysis.
+#' @noRd
+.reference <- function(key) {
+  switch(key,
+    r = sprintf("R Core Team. (%s). R: A language and environment for statistical computing (Version %s). R Foundation for Statistical Computing. https://www.R-project.org/",
+                R.version$year, paste(R.version$major, R.version$minor, sep = ".")),
+    writr = {
+      year <- format(suppressWarnings(utils::packageDate("writR")), "%Y")
+      if (!length(year) || is.na(year)) year <- format(Sys.Date(), "%Y")
+      sprintf("Castillo-Aguilar, M. (%s). writR: Inferential statistics and reporting in APA style (R package version %s). https://doi.org/10.5281/zenodo.4603838",
+              year, utils::packageVersion("writR"))
+    },
+    unname(.references[[key]]))
 }
 
 #' Reference list used by methods_text().
@@ -454,3 +493,14 @@ print.writR_methods <- function(x, ...) {
   r = "R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/",
   writr = "Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838"
 )
+
+#' "Rows with missing values were left out of the analysis (n = 3)."
+#' @noRd
+.missing_sentence <- function(removed) {
+  if (is.null(removed) || !isTRUE(removed$n > 0L)) return(character())
+  if (removed$n == 1L)
+    return(sprintf("One %s with missing values was left out of the analysis.",
+                   sub("s$", "", removed$unit)))
+  sprintf("%s with missing values were left out of the analysis (n = %d).",
+          .cap(removed$unit), removed$n)
+}

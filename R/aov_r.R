@@ -93,6 +93,7 @@ aov_r <- function(data,
     rowid <- ".rowid"
     d[, .rowid := seq_len(.N)]
   }
+  n_before <- data.table::uniqueN(d[[rowid]][!is.na(d[[rowid]])])
   d <- stats::na.omit(d)
   for (f in c(between, within)) data.table::set(d, j = f, value = droplevels(factor(d[[f]])))
 
@@ -132,7 +133,9 @@ aov_r <- function(data,
                                         sphericity = sphericity,
                                         sphericity_tested = length(within) > 0L &&
                                           length(mauchly(model)) > 0L,
-                                        ss_type = ss_type, kind = "aov"))
+                                        ss_type = ss_type, kind = "aov",
+                                        removed = .removed(n_before - nrow(model$data$wide),
+                                                           if (length(within)) "subjects" else "rows")))
   data.table::setattr(res, "class", c("writR_aov", class(res)))
   res
 }
@@ -178,6 +181,8 @@ print.writR_aov <- function(x, ...) {
   info <- attr(x, "info")
   cat("<writR> ANOVA for", x$y[1L], "\n")
   if (length(info$within)) cat("  Sphericity correction:", info$correction, "\n")
+  rm <- .removed_text(info$removed)
+  cat(sprintf("  n = %s%s\n", x$n_obs[1L], if (is.null(rm)) "" else sprintf(" (%s)", rm)))
   lab <- lablr(x)
   print(data.table::data.table(term = lab$x, text = lab$full), row.names = FALSE)
   invisible(x)

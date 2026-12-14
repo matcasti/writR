@@ -20,10 +20,20 @@ described in a methods paragraph.
   (the first table of a clinical paper, with a test per variable),
   `test_many()` (the same comparison for many outcomes, with one correction
   for multiplicity) and `report_table()` (any result as a table).
-* `methods_text()` writes the statistical analysis paragraph of any result,
-  naming the checks behind an automatic choice, the test, the effect size,
-  the correction for multiplicity and the software, with the references of
-  each.
+* From data to paper: `results_text()` writes the sentence of the results
+  section for any result (direction, descriptive statistics of each group
+  and the test in APA style), `methods_text()` writes the statistical
+  analysis paragraph of one result or of a list of them (the checks behind
+  an automatic choice, the test, the effect size, the correction for
+  multiplicity, the rows left out for missing values and the software), with
+  the references of each, and `write_report()` puts the methods, results,
+  tables, figures and references of several analyses in one Word, HTML or
+  Markdown document. Variable names can be replaced by labels, given in the
+  call or once with `options(writR.labels = ...)`.
+* `table_one()`, `test_many()`, `desc_table()` and `corr_matrix()` take
+  column names with or without quotes, in `c()` or as a range (`age:bmi`).
+* Every result says how many rows (or subjects, for repeated measures) were
+  left out for missing values.
 * `plot()` methods for every result: groups with every point, paired data
   with a line per subject, cell means of factorial designs, contingency
   tables, correlations, correlation matrices, equivalence tests and

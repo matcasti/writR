@@ -2,6 +2,7 @@
 % Please edit documentation in R/assumptions.R
 \name{check_assumptions}
 \alias{check_assumptions}
+\alias{print.writR_checks}
 \title{Check the assumptions behind a group comparison}
 \usage{
 check_assumptions(
@@ -13,6 +14,8 @@ check_assumptions(
   alpha = 0.05,
   character.only = FALSE
 )
+
+\method{print}{writR_checks}(x, ...)
 }
 \arguments{
 \item{data}{A data frame.}
@@ -32,6 +35,8 @@ levels). Default \code{FALSE}.}
 
 \item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
 inside functions and loops.}
+
+\item{...}{Not used; misspelled arguments are reported.}
 }
 \value{
 A \code{data.table} with one row per check and the columns \code{check}

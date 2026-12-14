@@ -18,9 +18,10 @@ table_one(
 \arguments{
 \item{data}{A data frame.}
 
-\item{x}{Name of the grouping variable, as a string.}
+\item{x}{The grouping variable, with or without quotes.}
 
-\item{vars}{Names of the response variables, as a character vector.
+\item{vars}{The response variables, with or without quotes:
+\code{c(age, bmi)}, \code{c("age", "bmi")} or a range such as \code{age:bmi}.
 Defaults to every column except \code{x} and \code{rowid}.}
 
 \item{type}{Test family: \code{"auto"} (default), \code{"p"} (parametric), \code{"np"}

@@ -8,10 +8,11 @@
 #' values.
 #'
 #' @param data A data frame.
-#' @param vars Names of the columns to describe, as a character vector.
+#' @param vars The columns to describe, with or without quotes:
+#'   `c(age, bmi)`, `c("age", "bmi")` or a range such as `age:bmi`.
 #'   Defaults to every column except `by`.
-#' @param by Name of a grouping column, as a string, or `NULL` (default) for
-#'   no grouping.
+#' @param by A grouping column, with or without quotes, or `NULL` (default)
+#'   for no grouping.
 #' @param type How the `text` column describes numeric variables: `"auto"`
 #'   (default; mean and SD when the Shapiro-Wilk test does not reject
 #'   normality in any group, median and IQR otherwise, the same for every
@@ -36,6 +37,9 @@
 desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1, ...) {
   .check_dots(..., .fn = "desc_table")
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  env <- parent.frame()
+  by <- .select_cols(substitute(by), data, env, "by")
+  vars <- .select_cols(substitute(vars), data, env, "vars")
   if (!is.null(by)) .check_columns(data, by, "by")
   vars <- vars %||% setdiff(names(data), by)
   if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
@@ -107,6 +111,8 @@ variable <- group <- percent <- text <- level <- n <- NULL
 #' @export
 print.writR_desc <- function(x, ...) {
   .check_dots(..., .fn = "print")
+  if (!all(c("variable", "level", "group", "n", "missing", "text") %in% names(x)))
+    return(NextMethod())
   by <- attr(x, "info")$by
   cat("<writR> Descriptive statistics", if (!is.null(by)) paste("by", by), "\n")
   out <- data.frame(variable = x$variable,

@@ -96,6 +96,7 @@ contingency <- function(data, x, y = NULL,
               data = out$table, assumptions = out$checks %||% .no_checks(),
               info = list(selection = out$selection %||% "user",
                           type = out$type %||% "p", paired = paired,
+                          removed = .removed(nrow(data) - sum(out$table)),
                           kind = "contingency"))
 }
 

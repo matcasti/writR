@@ -37,9 +37,11 @@ references.
 - **Relate variables**: correlations and correlation matrices
   (`corr_test()`, `corr_matrix()`) and contingency tables
   (`contingency()`).
-- **Report**: results as text (`lablr()`), figures (`plot()`), tables for
-  papers (`desc_table()`, `table_one()`, `report_table()`) and a methods
-  paragraph with references (`methods_text()`).
+- **From data to paper**: the sentence of the results section
+  (`results_text()`), a methods paragraph with references
+  (`methods_text()`), tables for papers (`desc_table()`, `table_one()`,
+  `report_table()`), figures (`plot()`) and all of them in one Word, HTML or
+  Markdown document (`write_report()`).
 - **Teach**: data with a known truth (`simulate_groups()`,
   `simulate_correlation()`) and a simulated trial (`clinic`).
 
@@ -65,11 +67,11 @@ res
 ```
 
 The groups looked normal and had similar variances, so writR ran Student's
-*t* test and reported Hedges' *g*. The result goes into text, a figure and a
-methods paragraph:
+*t* test and reported Hedges' *g*. The result goes into the sentence of the
+results section, a figure and a methods paragraph:
 
 ```{r}
-lablr(res)$full
+results_text(res)
 ```
 
 ```{r plot, fig.width = 7, fig.height = 4}
@@ -83,7 +85,15 @@ methods_text(res)
 The first table of a paper, with a test for each variable:
 
 ```{r}
-table_one(clinic, "arm", c("age", "sex", "bmi", "activity", "steps"))
+table_one(clinic, arm, c(age, sex, bmi, activity, steps))
+```
+
+And everything in one Word document, ready to edit:
+
+```{r, eval = FALSE}
+write_report("Baseline characteristics" = table_one(clinic, arm, c(age, sex, bmi)),
+             "Systolic pressure after 12 weeks" = res,
+             file = "report.docx")
 ```
 
 ## Citation

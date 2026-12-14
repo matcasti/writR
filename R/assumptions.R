@@ -202,8 +202,38 @@ check_assumptions <- function(data, x, y, rowid = NULL, paired = FALSE,
   .check_flag(paired, "paired")
   .check_scalar(alpha, "alpha", 0, 1, lower_open = TRUE, upper_open = TRUE)
   data <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
-  .assumption_table(data[[y]], data[[x]], paired = paired, rowid = data[["rowid"]],
-                    alpha = alpha, variance = !paired, sphericity = paired)
+  out <- .assumption_table(data[[y]], data[[x]], paired = paired, rowid = data[["rowid"]],
+                           alpha = alpha, variance = !paired, sphericity = paired)
+  data.table::setattr(out, "alpha", alpha)
+  data.table::setattr(out, "class", c("writR_checks", class(out)))
+  out
+}
+
+#' @rdname check_assumptions
+#' @param ... Not used; misspelled arguments are reported.
+#' @export
+print.writR_checks <- function(x, ...) {
+  .check_dots(..., .fn = "print")
+  alpha <- attr(x, "alpha") %||% 0.05
+  cat(sprintf("<writR> Assumption checks (alpha = %s)\n", format(alpha)))
+  print(.format_checks(x), row.names = FALSE, right = FALSE)
+  failed <- unique(x$check[!is.na(x$met) & !x$met])
+  cat(" ", if (length(failed)) sprintf("Not met: %s.", .and(failed)) else "All met.", "\n")
+  invisible(x)
+}
+
+#' The assumption table with rounded statistics and p values, for printing.
+#' @noRd
+.format_checks <- function(x) {
+  out <- data.frame(check = x$check, group = ifelse(is.na(x$group), "", x$group), test = x$test,
+             statistic = ifelse(is.na(x$statistic), "", formatC(x$statistic, digits = 3, format = "fg",
+                                                              flag = "#")),
+             p = ifelse(is.na(x$p.value), "", style_p(x$p.value, relation = FALSE)),
+             met = ifelse(is.na(x$met), "", ifelse(x$met, "yes", "no")),
+             note = ifelse(is.na(x$note), "", x$note),
+             stringsAsFactors = FALSE)
+  if (all(out$note == "")) out$note <- NULL
+  out
 }
 
 #' Build the assumption table used by the tests.

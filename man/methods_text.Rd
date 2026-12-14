@@ -9,6 +9,7 @@
 \alias{methods_text.writR_pairs}
 \alias{methods_text.writR_corr}
 \alias{methods_text.writR_many}
+\alias{methods_text.list}
 \alias{methods_text.writR_report}
 \title{A methods paragraph for a result}
 \usage{
@@ -27,6 +28,8 @@ methods_text(x, software = TRUE, ...)
 \method{methods_text}{writR_corr}(x, software = TRUE, ...)
 
 \method{methods_text}{writR_many}(x, software = TRUE, ...)
+
+\method{methods_text}{list}(x, software = TRUE, ...)
 
 \method{methods_text}{writR_report}(x, software = TRUE, ...)
 }

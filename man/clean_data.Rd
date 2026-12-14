@@ -35,7 +35,10 @@ default \code{FALSE} returns long data.}
 \item{character.only}{Logical. If \code{TRUE}, \code{x}, \code{y} and \code{rowid} are
 variables that hold the column names, instead of the names themselves.}
 
-\item{...}{Not used; unknown arguments give a warning.}
+\item{...}{Not used; unknown arguments give a warning.
+
+The number of rows (or, when \code{paired = TRUE}, subjects) left out for
+missing values is kept in the attribute \code{"removed"}.}
 }
 \value{
 A \code{data.table}. In long format it has the columns \code{rowid}, \code{x}

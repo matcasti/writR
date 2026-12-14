@@ -89,6 +89,20 @@ the test, and lists the references for everything it mentions:
 methods_text(res)
 ```
 
+## The results sentence and the whole report
+
+`results_text()` writes the sentence of the results section, with the
+direction of the difference and the descriptive statistics that go with the
+test:
+
+```{r}
+results_text(res)
+```
+
+`write_report()` puts the methods, results, tables, figures and references
+of one or more analyses in a Word, HTML or Markdown document. The article
+[From data to paper](data-to-paper.html) goes through a whole study.
+
 ## Choosing the test yourself
 
 Every test function has a `type` argument: `"p"` for parametric, `"np"` for

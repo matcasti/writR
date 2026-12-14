@@ -33,6 +33,8 @@ navbar:
         href: articles/categorical.html
       - text: -------
       - text: "Reporting"
+      - text: From data to paper
+        href: articles/data-to-paper.html
       - text: Tables for papers
         href: articles/tables.html
       - text: Reporting in R Markdown and Quarto
@@ -124,12 +126,17 @@ reference:
       - test_many
       - report_table
       - cent_disp
+  - title: "From data to paper"
+    desc: "The results and methods sections, written for you, and the whole report as a Word, HTML or Markdown document."
+    contents:
+      - results_text
+      - methods_text
+      - write_report
   - title: "Write and draw"
-    desc: "Results in APA style, methods paragraphs with references, and figures."
+    desc: "Results in APA style and figures."
     contents:
       - lablr
       - style_p
-      - methods_text
       - plot.writR
       - theme_writr
   - title: "Assumption checks"

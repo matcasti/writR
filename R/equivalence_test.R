@@ -99,6 +99,7 @@ equivalence_test <- function(data, x = NULL, y,
     v <- v[!is.na(v)]
     if (length(v) < 2L) stop("`y` needs at least two non-missing values.", call. = FALSE)
     d <- data.table::data.table(y = v)
+    data.table::setattr(d, "removed", .removed(length(data[[y]]) - length(v)))
     est <- mean(v) - test.value
     s <- stats::sd(v)
     se <- s / sqrt(length(v))

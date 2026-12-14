@@ -114,6 +114,7 @@ one_sample <- function(data, y,
               data = data.table::data.table(y = v),
               assumptions = checks,
               info = list(selection = selection, type = type, test_value = test.value,
+                          removed = .removed(length(data[[y]]) - length(v)),
                           trim = if (type == "r") trim else NULL, paired = FALSE,
                           kind = "one"))
 }

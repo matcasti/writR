@@ -249,14 +249,17 @@ print.writR_pairwise <- function(x, ...) {
   .check_dots(..., .fn = "print")
   info <- attr(x, "info")
   cat("<writR> Pairwise comparisons:", x$method[1L], "\n")
-  if (!is.null(info$y)) cat(sprintf("  %s by %s, p values adjusted: %s\n", info$y, info$x,
-                                    x$p.adjust.method[1L]))
+  adj <- x$p.adjust.method[1L]
+  if (!is.null(info$y)) cat(sprintf("  %s by %s, %s\n", info$y, info$x,
+                                    if (grepl("^none", adj)) "p values not adjusted"
+                                    else sprintf("p values adjusted by the %s method", .adj_name(adj))))
   tb <- data.table::as.data.table(unclass(x))
   num <- c("estimate", "statistic", "df")
   tb[, (num) := lapply(.SD, round, 3), .SDcols = num]
   tb[, `:=`(p.value = style_p(p.value, relation = FALSE),
             p.adjusted = style_p(p.adjusted, relation = FALSE))]
-  print(tb[, c("group1", "group2", num, "p.value", "p.adjusted"), with = FALSE],
-        row.names = FALSE)
+  keep <- c("group1", "group2", num, "p.value", "p.adjusted")
+  keep <- keep[vapply(keep, function(k) !all(is.na(tb[[k]])), NA)]
+  print(tb[, keep, with = FALSE], row.names = FALSE)
   invisible(x)
 }

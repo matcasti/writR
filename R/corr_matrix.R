@@ -10,8 +10,9 @@
 #' that all coefficients in the table are of the same kind.
 #'
 #' @inheritParams corr_test
-#' @param vars Names of two or more numeric columns of `data`, as a character
-#'   vector. Defaults to all the numeric columns.
+#' @param vars Two or more numeric columns of `data`, with or without
+#'   quotes: `c(mpg, wt)`, `c("mpg", "wt")` or a range such as `mpg:wt`.
+#'   Defaults to all the numeric columns.
 #' @param p.adjust.method Method of [stats::p.adjust()] for the p values of all
 #'   pairs. Default `"holm"`.
 #'
@@ -37,6 +38,7 @@ corr_matrix <- function(data, vars = NULL,
                         ...) {
   .check_dots(..., .fn = "corr_matrix")
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  vars <- .select_cols(substitute(vars), data, parent.frame(), "vars")
   vars <- vars %||% names(data)[vapply(data, is.numeric, NA)]
   if (!is.character(vars) || length(vars) < 2L)
     stop("`vars` must name two or more numeric columns.", call. = FALSE)

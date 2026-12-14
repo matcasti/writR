@@ -25,8 +25,9 @@ corr_matrix(
 \arguments{
 \item{data}{A data frame.}
 
-\item{vars}{Names of two or more numeric columns of \code{data}, as a character
-vector. Defaults to all the numeric columns.}
+\item{vars}{Two or more numeric columns of \code{data}, with or without
+quotes: \code{c(mpg, wt)}, \code{c("mpg", "wt")} or a range such as \code{mpg:wt}.
+Defaults to all the numeric columns.}
 
 \item{type}{\code{"auto"} (default), \code{"p"} (parametric), \code{"np"} (rank based) or
 \code{"r"} (robust). Longer spellings such as \code{"parametric"} are accepted.}

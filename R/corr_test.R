@@ -97,6 +97,7 @@ corr_test <- function(data, x, y,
   d <- data.table::data.table(x = data[[x]], y = data[[y]])
   .check_numeric(d$x, x)
   .check_numeric(d$y, y)
+  n_rows <- nrow(d)
   d <- d[stats::complete.cases(d)]
   if (nrow(d) < 4L) stop("A correlation needs at least four complete pairs.", call. = FALSE)
   if (stats::sd(d$x) == 0 || stats::sd(d$y) == 0)
@@ -124,6 +125,7 @@ corr_test <- function(data, x, y,
               es = out$es, effectsize = out$effectsize, n_obs = nrow(d),
               data = d, assumptions = checks,
               info = list(selection = selection, type = type, kind = "corr",
+                          removed = .removed(n_rows - nrow(d)),
                           rank.method = if (type == "np") rank.method else NULL,
                           beta = if (type == "r") beta else NULL))
 }

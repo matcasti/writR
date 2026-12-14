@@ -74,6 +74,7 @@ NULL
     n_obs = n_obs
   )
   if (is.null(assumptions)) assumptions <- .no_checks()
+  if (is.null(info$removed) && !is.null(attr(data, "removed"))) info$removed <- attr(data, "removed")
   structure(res, class = c("writR", paste0("writR.", kind), "list"),
             data = data, assumptions = assumptions, info = info)
 }
@@ -98,8 +99,10 @@ print.writR <- function(x, ...) {
   } else if (identical(info$kind, "corr")) sprintf("%s and %s (pairs)", x$x, x$y)
   else if (!is.na(x$x)) sprintf("%s by %s", x$y, x$x) else x$y
   if (!is.null(info$test_value)) what <- sprintf("%s against %s", what, format(info$test_value))
-  cat(sprintf("  %s, n = %s%s\n", what, x$n_obs,
-              if (isTRUE(info$paired)) " subjects" else ""))
+  rm <- .removed_text(info$removed)
+  cat(sprintf("  %s, n = %s%s%s\n", what, x$n_obs,
+              if (isTRUE(info$paired)) " subjects" else "",
+              if (is.null(rm)) "" else sprintf(" (%s)", rm)))
   cat(" ", lablr(x)$full, "\n")
   if (identical(info$kind, "equivalence"))
     cat(sprintf("  %s: the %s%% CI %s the bounds [%s, %s].\n",
@@ -126,10 +129,13 @@ summary.writR <- function(object, ...) {
 print.summary.writR <- function(x, ...) {
   cat("<writR>", x$result$method, "\n\n")
   tb <- x$table[, !vapply(x$table, function(v) all(is.na(v)), NA), drop = FALSE]
-  print(data.table::as.data.table(tb))
+  num <- vapply(tb, is.numeric, NA) & names(tb) != "p.value"
+  tb[num] <- lapply(tb[num], signif, 4)
+  if (!is.null(tb$p.value)) tb$p.value <- style_p(tb$p.value, relation = FALSE)
+  print(tb, row.names = FALSE)
   if (nrow(x$assumptions)) {
     cat("\nAssumption checks\n")
-    print(x$assumptions)
+    print(.format_checks(x$assumptions), row.names = FALSE, right = FALSE)
   }
   cat("\nReport:", lablr(x$result)$full, "\n")
   cat("\nMethods:", x$methods$text, "\n")

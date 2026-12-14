@@ -24,6 +24,8 @@
 #'   variables that hold the column names, instead of the names themselves.
 #' @param ... Not used; unknown arguments give a warning.
 #'
+#' The number of rows (or, when `paired = TRUE`, subjects) left out for
+#' missing values is kept in the attribute `"removed"`.
 #' @returns A `data.table`. In long format it has the columns `rowid`, `x`
 #'   and `y` (named as in `data`), with `x` and `rowid` as factors. In wide
 #'   format it has `rowid` and one column per level of `x`.
@@ -67,6 +69,8 @@ clean_data <- function(data, x, y,
   } else {
     dt[, rowid := factor(seq_len(.N)), by = "x"]
   }
+  n_rows <- nrow(dt)
+  n_ids <- data.table::uniqueN(dt$rowid[!is.na(dt$rowid)])
   dt <- dt[!is.na(x)]
 
   if (paired) {
@@ -87,13 +91,30 @@ clean_data <- function(data, x, y,
     dt[, x := droplevels(x)]
   }
 
+  removed <- if (paired) {
+    list(n = n_ids - nlevels(dt$rowid), unit = "subjects")
+  } else list(n = n_rows - nrow(dt), unit = "rows")
   data.table::setcolorder(dt, c("rowid", "x", "y"))
   if (wide) {
     dt <- data.table::dcast(dt, rowid ~ x, value.var = "y")
+    data.table::setattr(dt, "removed", removed)
     return(dt[])
   }
   data.table::setnames(dt, c("x", "y"), c(x_name, y_name))
+  data.table::setattr(dt, "removed", removed)
   dt[]
+}
+
+#' How many rows or subjects were left out for missing values.
+#' @noRd
+.removed <- function(n, unit = "rows") list(n = as.integer(n), unit = unit)
+
+#' "3 rows with missing values left out", or NULL when none were.
+#' @noRd
+.removed_text <- function(removed) {
+  if (is.null(removed) || !isTRUE(removed$n > 0L)) return(NULL)
+  unit <- if (removed$n == 1L) sub("s$", "", removed$unit) else removed$unit
+  sprintf("%d %s with missing values left out", removed$n, unit)
 }
 
 any_value <- ok <- NULL

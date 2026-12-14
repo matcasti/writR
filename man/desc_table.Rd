@@ -15,11 +15,12 @@ desc_table(data, vars = NULL, by = NULL, type = "auto", digits = 1, ...)
 \arguments{
 \item{data}{A data frame.}
 
-\item{vars}{Names of the columns to describe, as a character vector.
+\item{vars}{The columns to describe, with or without quotes:
+\code{c(age, bmi)}, \code{c("age", "bmi")} or a range such as \code{age:bmi}.
 Defaults to every column except \code{by}.}
 
-\item{by}{Name of a grouping column, as a string, or \code{NULL} (default) for
-no grouping.}
+\item{by}{A grouping column, with or without quotes, or \code{NULL} (default)
+for no grouping.}
 
 \item{type}{How the \code{text} column describes numeric variables: \code{"auto"}
 (default; mean and SD when the Shapiro-Wilk test does not reject

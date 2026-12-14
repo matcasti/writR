@@ -22,7 +22,7 @@ users what they can count on.
 | exported function | a help page with its value, runnable examples and links to related functions | `test-conventions.R`, `R CMD check` |
 | exported function | at least one test that calls it | `test-conventions.R` |
 | exported function and article | a place on the website | `test-conventions.R` |
-| result | `print()`, `plot()`, `as.data.frame()`, `lablr()` and `methods_text()` | `test-conventions.R` (the result contract) |
+| result | `print()`, `plot()`, `as.data.frame()`, `lablr()`, `results_text()` and `methods_text()` | `test-conventions.R` (the result contract) |
 | statistic | agreement with a reference implementation (stats, effectsize, WRS2, PMCMRplus, afex) | `test-*.R` |
 | function and method | a warning when an argument is misspelled, with the closest name | `test-conventions.R` |
 | line of code | ASCII only, with other characters as `\u` escapes | `test-conventions.R` |
@@ -40,11 +40,19 @@ names(unclass(two_sample(clinic, arm, sbp_post)))
 `y`, `x`, `statistic`, `df`, `df.error`, `p.value`, `method`, `alternative`,
 `estimate`, `conf.level`, `conf.low`, `conf.high`, `effectsize` and `n_obs`.
 The data, the assumption checks and the details a method needs are
-attributes (`"data"`, `"assumptions"`, `"info"`). Tables of results (ANOVA
+attributes (`"data"`, `"assumptions"`, `"info"`); `info$removed` counts the
+rows or subjects left out for missing values, which `print()` and
+`methods_text()` report. Tables of results (ANOVA
 terms, post-hoc comparisons, correlation matrices) are `data.table`s with the
 same columns, one row per term or pair. A new test adds a `kind`, not a new
-shape, so `lablr()`, `plot()`, `report_table()` and `methods_text()` keep
-working.
+shape, so `lablr()`, `plot()`, `report_table()`, `results_text()`,
+`methods_text()` and `write_report()` keep working.
+
+Functions that take several columns (`table_one()`, `test_many()`,
+`desc_table()`, `corr_matrix()`) accept them with or without quotes, in
+`c()` or as a range (`age:bmi`), through the internal `.select_cols()`. When
+one of these functions calls another, it passes the names as strings with
+`do.call()`.
 
 ## Names
 

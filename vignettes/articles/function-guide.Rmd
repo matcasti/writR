@@ -9,8 +9,8 @@ library(writR)
 ```
 
 Find your question in the left column. Every function returns a result that
-prints in APA style and works with `lablr()`, `plot()`, `report_table()` and
-`methods_text()`.
+prints in APA style and works with `lablr()`, `plot()`, `report_table()`,
+`results_text()` and `methods_text()`.
 
 ## Compare groups or conditions
 
@@ -59,7 +59,9 @@ prints in APA style and works with `lablr()`, `plot()`, `report_table()` and
 |---|---|
 | The statistic, *p* value and effect size as text | `lablr()` |
 | A *p* value in APA style | `style_p()` |
-| A methods paragraph with references | `methods_text()` |
+| The sentence of the results section | `results_text()` |
+| A methods paragraph with references, for one or several analyses | `methods_text()` |
+| Methods, results, tables, figures and references in a Word, HTML or Markdown document | `write_report()` |
 | The figure of a result | `plot()` |
 | The package theme and colours, for your own figures | `theme_writr()`, `writr_colors()` |
 

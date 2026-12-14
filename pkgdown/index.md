@@ -90,9 +90,10 @@ res
 #>   sbp_post by arm, n = 120
 #>   t(118) = 2.70, p = .008, g = 0.49, 95% CI [0.13, 0.85]
 
-lablr(res)$full      # the result as text
+results_text(res)    # the sentence of the results section
 plot(res)            # the figure
 methods_text(res)    # a methods paragraph with references
+write_report(res, file = "report.docx")   # all of it in a Word document
 ```
 
 ## Citation

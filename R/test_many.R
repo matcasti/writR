@@ -8,11 +8,12 @@
 #' of variables.
 #'
 #' @inheritParams autest
-#' @param vars Names of the response variables, as a character vector.
+#' @param vars The response variables, with or without quotes:
+#'   `c(age, bmi)`, `c("age", "bmi")` or a range such as `age:bmi`.
 #'   Defaults to every column except `x` and `rowid`.
-#' @param x Name of the grouping variable, as a string, or `NULL`.
-#' @param rowid Name of the subject identifier for paired designs, as a
-#'   string.
+#' @param x The grouping variable, with or without quotes, or `NULL`.
+#' @param rowid The subject identifier for paired designs, with or without
+#'   quotes.
 #' @param p.adjust.method Method of [stats::p.adjust()] across the variables.
 #'   Default `"none"`, as usual for a descriptive table; use `"holm"` when the
 #'   variables answer one question together.
@@ -34,6 +35,10 @@
 test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
                       type = "auto", p.adjust.method = "none", ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  env <- parent.frame()
+  x <- .select_cols(substitute(x), data, env, "x")
+  vars <- .select_cols(substitute(vars), data, env, "vars")
+  rowid <- .select_cols(substitute(rowid), data, env, "rowid")
   if (!is.null(x)) .check_columns(data, x, "x")
   vars <- vars %||% setdiff(names(data), c(x, rowid))
   if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
@@ -99,7 +104,7 @@ print.writR_many <- function(x, ...) {
 #' categorical variables as counts and percentages.
 #'
 #' @inheritParams test_many
-#' @param x Name of the grouping variable, as a string.
+#' @param x The grouping variable, with or without quotes.
 #' @param digits Decimals of the descriptive statistics. Default `1`.
 #' @param markdown `TRUE` writes the test labels for R Markdown or Quarto.
 #'
@@ -121,12 +126,18 @@ print.writR_many <- function(x, ...) {
 #' @export
 table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
                       p.adjust.method = "none", markdown = FALSE, ...) {
+  if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   if (missing(x)) stop("`x` must name the grouping column.", call. = FALSE)
+  env <- parent.frame()
+  x <- .select_cols(substitute(x), data, env, "x")
+  vars <- .select_cols(substitute(vars), data, env, "vars")
+  .check_columns(data, x, "x")
   .check_flag(markdown, "markdown")
   vars <- vars %||% setdiff(names(data), x)
   d <- data[!is.na(data[[x]]), , drop = FALSE]
-  desc <- desc_table(d, vars, by = x, type = type, digits = digits)
-  tests <- test_many(d, x = x, vars = vars, type = type, p.adjust.method = p.adjust.method, ...)
+  desc <- do.call(desc_table, list(d, vars, by = x, type = type, digits = digits))
+  tests <- do.call(test_many, c(list(d, x = x, vars = vars, type = type,
+                                     p.adjust.method = p.adjust.method), list(...)))
   lab <- lablr(tests, markdown = markdown)
   groups <- levels(droplevels(factor(d[[x]])))
   key <- paste(desc$variable, desc$level, sep = "\r")
@@ -142,7 +153,7 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
   out <- data.frame(Variable = ifelse(first, wide$variable, ""),
                     Level = ifelse(is.na(wide$level), "", wide$level),
                     as.data.frame(wide)[, groups, drop = FALSE],
-                    Test = ifelse(first, tests$method[m], ""),
+                    Test = ifelse(first, .test_name(tests$method[m]), ""),
                     Statistic = ifelse(first, lab$stats[m], ""),
                     p = ifelse(first, style_p(p[m], relation = FALSE), ""),
                     `Effect size` = ifelse(first, ifelse(is.na(lab$es[m]), "", lab$es[m]), ""),
@@ -211,7 +222,7 @@ report_table <- function(x, markdown = FALSE, ...) {
   p <- if (adjusted) tab$p.adjusted else tab$p.value
   lab <- lablr(tab, markdown = markdown)
   blank <- function(v) ifelse(is.na(v), "", v)
-  out <- data.frame(Effect = effect, Test = tab$method, Statistic = blank(lab$stats),
+  out <- data.frame(Effect = effect, Test = .test_name(tab$method), Statistic = blank(lab$stats),
                     p = style_p(p, relation = FALSE), `Effect size` = blank(lab$es),
                     CI = blank(sub("^\\d+% CI ", "", lab$ci)),
                     check.names = FALSE, stringsAsFactors = FALSE)

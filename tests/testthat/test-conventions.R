@@ -1,8 +1,8 @@
 # The style guide, checked. See vignettes/articles/style-guide.Rmd: every
 # exported function is documented with a value, examples and related
 # functions, is tested and listed on the website, and every result can be
-# printed, plotted, turned into a table, written as text and described for a
-# methods section.
+# printed, plotted, turned into a table, written as text and as a results
+# sentence, and described for a methods section.
 
 exports <- sort(getNamespaceExports("writR"))
 src_root <- function() {
@@ -115,7 +115,8 @@ contract <- function() {
                 exempt = c(plot = "different tests and effect sizes; plot each result")),
     desc = list(desc_table(clinic, c("age", "sex"), by = "arm"),
                 exempt = c(label = "descriptive statistics, not a test",
-                           methods = "descriptive statistics, not a test"))
+                           methods = "descriptive statistics, not a test",
+                           results = "descriptive statistics, not a test"))
   )
 }
 
@@ -129,6 +130,8 @@ check_result <- function(name, o, exempt = character()) {
   expect_true(is.data.frame(tb) && nrow(tb) > 0, label = paste(lab, "gives a table"))
   if (!"label" %in% names(exempt))
     expect_true(all(nzchar(lablr(o)$full)), label = paste(lab, "is written by lablr()"))
+  if (!"results" %in% names(exempt))
+    expect_true(all(nzchar(results_text(o))), label = paste(lab, "is written by results_text()"))
   if (!"methods" %in% names(exempt)) {
     mt <- methods_text(o, software = FALSE)
     expect_true(nzchar(mt$text), label = paste(lab, "is described by methods_text()"))
