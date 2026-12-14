@@ -262,8 +262,6 @@ point and their own rate of change (`random = "slope"`):
 
 sleep <- lme4::sleepstudy
 slopes <- mixed_reg(sleep, x = Days, y = Reaction, group = Subject, random = "slope")
-#> Warning: the 'findbars' function has moved to the reformulas package. Please
-#> update your imports, or ask an upstream package maintainer to do so.
 slopes
 #> <writR> Linear mixed model of Reaction
 #>   n = 180 in 18 groups of Subject

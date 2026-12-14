@@ -266,7 +266,6 @@ and mixed ANOVA of balanced designs.</p></div>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Repeated measures: each subject has its own intercept</span></span></span>
 <span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">mixed_reg</span><span class="op">(</span><span class="va">stroop</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">gender</span><span class="op">)</span>, <span class="va">score</span>, group <span class="op">=</span> <span class="va">subject</span><span class="op">)</span></span></span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>the ‘findbars’ function has moved to the reformulas package. Please update your imports, or ask an upstream package maintainer to do so.</span>
 <span class="r-in"><span><span class="va">fit</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Linear mixed model of score</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   n = 180 in 60 groups of subject</span>

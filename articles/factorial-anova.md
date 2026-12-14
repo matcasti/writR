@@ -196,8 +196,6 @@ its F test of each term matches the ANOVA:
 ``` r
 
 mixed_reg(stroop, formula = score ~ time * gender + (1 | subject))
-#> Warning: the 'findbars' function has moved to the reformulas package. Please
-#> update your imports, or ask an upstream package maintainer to do so.
 #> <writR> Linear mixed model of score
 #>   n = 180 in 60 groups of subject
 #>   Model: F(5, 129.72) = 22.92, p < .001, marginal R² = .27, conditional R² = .86, ICC = .81 

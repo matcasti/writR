@@ -115,8 +115,6 @@ each subject:
 ``` r
 
 plot(mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject, random = "slope"))
-#> Warning: the 'findbars' function has moved to the reformulas package. Please
-#> update your imports, or ask an upstream package maintainer to do so.
 ```
 
 ![](visual-tour_files/figure-html/unnamed-chunk-11-1.svg)

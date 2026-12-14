@@ -280,8 +280,6 @@ their own intercept, and their own slope if needed. For balanced data
 like these, its F test of each term matches the ANOVA:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">stroop</span>, formula <span class="op">=</span> <span class="va">score</span> <span class="op">~</span> <span class="va">time</span> <span class="op">*</span> <span class="va">gender</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">subject</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: the 'findbars' function has moved to the reformulas package. Please</span></span>
-<span><span class="co">#&gt; update your imports, or ask an upstream package maintainer to do so.</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Linear mixed model of score</span></span>
 <span><span class="co">#&gt;   n = 180 in 60 groups of subject</span></span>
 <span><span class="co">#&gt;   Model: F(5, 129.72) = 22.92, p &lt; .001, marginal R² = .27, conditional R² = .86, ICC = .81 </span></span>

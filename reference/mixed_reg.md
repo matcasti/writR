@@ -217,7 +217,6 @@ repeated-measures and mixed ANOVA of balanced designs.
 ``` r
 # Repeated measures: each subject has its own intercept
 fit <- mixed_reg(stroop, c(time, gender), score, group = subject)
-#> Warning: the ‘findbars’ function has moved to the reformulas package. Please update your imports, or ask an upstream package maintainer to do so.
 fit
 #> <writR> Linear mixed model of score
 #>   n = 180 in 60 groups of subject

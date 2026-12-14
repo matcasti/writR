@@ -192,9 +192,7 @@ when there is no single line to draw:</p>
 <p>A mixed model: the line of the fixed effects with the fitted line of
 each subject:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>, <span class="va">Days</span>, <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span>, random <span class="op">=</span> <span class="st">"slope"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: the 'findbars' function has moved to the reformulas package. Please</span></span>
-<span><span class="co">#&gt; update your imports, or ask an upstream package maintainer to do so.</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>, <span class="va">Days</span>, <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span>, random <span class="op">=</span> <span class="st">"slope"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="visual-tour_files/figure-html/unnamed-chunk-11-1.svg" class="r-plt" alt="" width="100%"></p>
 <p>A nonlinear curve, and several models of the same data:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">

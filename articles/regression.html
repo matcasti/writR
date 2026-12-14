@@ -363,8 +363,6 @@ point and their own rate of change (<code>random = "slope"</code>):</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sleep</span> <span class="op">&lt;-</span> <span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span></span>
 <span><span class="va">slopes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mixed_reg.html">mixed_reg</a></span><span class="op">(</span><span class="va">sleep</span>, x <span class="op">=</span> <span class="va">Days</span>, y <span class="op">=</span> <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span>, random <span class="op">=</span> <span class="st">"slope"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Warning: the 'findbars' function has moved to the reformulas package. Please</span></span>
-<span><span class="co">#&gt; update your imports, or ask an upstream package maintainer to do so.</span></span>
 <span><span class="va">slopes</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Linear mixed model of Reaction</span></span>
 <span><span class="co">#&gt;   n = 180 in 18 groups of Subject</span></span>
