@@ -50,7 +50,9 @@ Suggests:
     covr,
     knitr,
     lmtest,
+    performance,
     PMCMRplus,
+    reformulas,
     rmarkdown,
     sandwich,
     testthat (>= 3.0.0)

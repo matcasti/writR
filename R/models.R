@@ -573,7 +573,7 @@ full <- es <- ci <- stats <- p <- NULL
            else if (info$degree > 1L)
              sprintf("a polynomial of degree %d of %s", info$degree, .and(info$predictors))
            else if (.is_plain_model(info)) .and(info$predictors)
-           else sprintf("the terms of %s", deparse1(lme4::nobars(info$formula)))
+           else sprintf("the terms of %s", deparse1(.nobars(info$formula)))
   est <- if (info$REML) "restricted maximum likelihood (REML)" else "maximum likelihood"
   s <- sprintf(paste("The response %s was modelled with a linear mixed model with %s as fixed",
                      "effects and %s, fitted by %s with the lme4 package."),

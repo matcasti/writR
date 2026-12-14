@@ -132,7 +132,7 @@ weight <- delta_aic <- NULL
            else sub("^an? ", "", .curve_name(info)))
   fixed <- paste(f$x[f$x != "(Intercept)"], collapse = " + ")
   if (info$kind != "lmm") return(fixed)
-  bars <- vapply(lme4::findbars(info$formula), function(b) sprintf("(%s)", deparse1(b)), "")
+  bars <- vapply(.findbars(info$formula), function(b) sprintf("(%s)", deparse1(b)), "")
   paste(c(if (nzchar(fixed)) fixed, bars), collapse = " + ")
 }
 

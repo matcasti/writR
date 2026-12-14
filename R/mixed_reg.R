@@ -191,7 +191,7 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
       stop(sprintf("`formula` uses %s, which %s not in `data`.%s",
                    .and(sprintf("\"%s\"", miss)), if (length(miss) == 1L) "is" else "are",
                    .did_you_mean(miss[1L], names(data))), call. = FALSE)
-    if (is.null(lme4::findbars(formula)))
+    if (is.null(.findbars(formula)))
       stop(paste("`formula` has no random effects, such as (1 | subject). Add them, or use",
                  "linear_reg() for a model without random effects."), call. = FALSE)
     environment(formula) <- env
@@ -199,7 +199,7 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
 
   # Grouping columns are factors: a numeric id would otherwise be read as a
   # number in nested groups (school / class).
-  gv <- unique(unlist(lapply(lme4::findbars(formula), function(b) all.vars(b[[3L]]))))
+  gv <- unique(unlist(lapply(.findbars(formula), function(b) all.vars(b[[3L]]))))
   gv <- gv[vapply(gv, function(v) !is.factor(data[[v]]), NA)]
   if (length(gv)) {
     data <- as.data.frame(data)
@@ -473,4 +473,15 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
     "the optimizer did not report convergence" else
     "the gradient at the optimum is not close to zero; rescale the predictors or simplify the random part"
   list(ok = ok, gradient = grad, note = note)
+}
+
+# The formula helpers moved from lme4 to reformulas (lme4 >= 1.1-36); use
+# reformulas where it is installed, so that newer lme4 gives no warning.
+.findbars <- function(f) {
+  if (requireNamespace("reformulas", quietly = TRUE)) reformulas::findbars(f)
+  else lme4::findbars(f)
+}
+.nobars <- function(f) {
+  if (requireNamespace("reformulas", quietly = TRUE)) reformulas::nobars(f)
+  else lme4::nobars(f)
 }
