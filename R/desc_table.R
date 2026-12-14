@@ -122,6 +122,7 @@ print.writR_desc <- function(x, ...) {
 #' @param title,subtitle Plot labels.
 #' @export
 plot.writR_desc <- function(x, title = NULL, subtitle = NULL, ...) {
+  .plot_symbols()
   .check_dots(..., .fn = "plot")
   d <- as.data.frame(x)[is.na(x$level) & !is.na(x$mean), ]
   if (!nrow(d)) stop("There are no numeric variables to plot.", call. = FALSE)

@@ -32,9 +32,8 @@ jobs:
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
-          - {os: ubuntu-latest,  r: 'oldrel-2'}
-          - {os: ubuntu-latest,  r: 'oldrel-3'}
-          - {os: ubuntu-latest,  r: 'oldrel-4'}
+          # Older R on Linux is left out: afex needs pbkrtest -> doBy -> Deriv,
+          # and Deriv now needs R >= 4.5 when installed from source.
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}

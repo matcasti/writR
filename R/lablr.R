@@ -194,3 +194,29 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
 #' (for graphics devices without Unicode fonts, such as pdf()).
 #' @noRd
 .sym <- function(unicode, ascii) if (isTRUE(getOption("writR.ascii"))) ascii else unicode
+
+#' Whether the graphics device that will draw a plot lacks Unicode text: the
+#' pdf() and postscript() devices (the default outside interactive sessions)
+#' cannot measure Greek letters, and recent R versions stop with an error.
+#' @noRd
+.ascii_device <- function() {
+  dev <- names(grDevices::dev.cur())
+  if (identical(dev, "null device")) {
+    d <- getOption("device")
+    dev <- if (is.character(d)) d
+           else if (identical(d, grDevices::pdf)) "pdf"
+           else if (identical(d, grDevices::postscript)) "postscript"
+           else ""
+  }
+  dev %in% c("pdf", "postscript", "xfig", "pictex")
+}
+
+#' Within a plot method, use ASCII symbols when the device needs them.
+#' @noRd
+.plot_symbols <- function(envir = parent.frame()) {
+  if (!isTRUE(getOption("writR.ascii")) && .ascii_device()) {
+    op <- options(writR.ascii = TRUE)
+    do.call(on.exit, list(substitute(options(op), list(op = op)), add = TRUE), envir = envir)
+  }
+  invisible()
+}

@@ -92,6 +92,7 @@ print.writR_corr <- function(x, ...) {
 #' @param title,subtitle Plot labels.
 #' @export
 plot.writR_corr <- function(x, title = NULL, subtitle = NULL, ...) {
+  .plot_symbols()
   .check_dots(..., .fn = "plot")
   vars <- attr(x, "info")$vars %||% unique(c(x$x, x$y))
   d <- data.frame(a = factor(x$y, levels = vars), b = factor(x$x, levels = rev(vars)),

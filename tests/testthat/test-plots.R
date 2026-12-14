@@ -34,3 +34,16 @@ test_that("theme and colours can be set by options", {
   p <- plot(two_sample(ToothGrowth, supp, len))
   expect_identical(p$theme, ggplot2::theme_bw())
 })
+
+test_that("plots use ASCII symbols on devices without Unicode text", {
+  cm <- corr_matrix(mtcars, c("mpg", "wt", "hp"))
+  op <- options(device = grDevices::pdf)
+  on.exit(options(op), add = TRUE)
+  if (names(grDevices::dev.cur()) == "null device") {
+    expect_identical(plot(cm)$scales$get_scales("fill")$name, "rho")
+  }
+  options(device = function(...) NULL)
+  if (names(grDevices::dev.cur()) == "null device") {
+    expect_identical(plot(cm)$scales$get_scales("fill")$name, "ρ")
+  }
+})

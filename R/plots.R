@@ -91,6 +91,7 @@ writr_colors <- function() {
 #' plot(aov_r(ToothGrowth, len, between = c("supp", "dose")))
 #' @export
 plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
+  .plot_symbols()
   .check_dots(..., .fn = "plot")
   info <- attr(x, "info") %||% list()
   title <- title %||% x$method
@@ -229,6 +230,7 @@ plot.writR <- function(x, title = NULL, subtitle = NULL, ...) {
 #' @rdname plot.writR
 #' @export
 plot.writR_aov <- function(x, title = NULL, subtitle = NULL, ...) {
+  .plot_symbols()
   .check_dots(..., .fn = "plot")
   info <- attr(x, "info")
   model <- attr(x, "model")
