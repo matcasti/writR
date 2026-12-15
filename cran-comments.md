@@ -1,3 +1,10 @@
+## Resubmission
+
+This is a resubmission. In this version I have:
+
+* Changed the links in README.md to the contributing guide and the code of
+  conduct, which are not part of the package, into full URLs on GitHub.
+
 ## Submission
 
 This is a new submission. writR checks the assumptions of common inferential

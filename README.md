@@ -175,7 +175,7 @@ A BibTeX entry for LaTeX users is
 
 ## Contributing
 
-Please read the [contributing guide](.github/CONTRIBUTING.md) and the
+Please read the [contributing guide](https://github.com/matcasti/writR/blob/main/.github/CONTRIBUTING.md) and the
 [style
 guide](https://matcasti.github.io/writR/articles/style-guide.html). This
-project follows a [code of conduct](.github/CODE_OF_CONDUCT.md).
+project follows a [code of conduct](https://github.com/matcasti/writR/blob/main/.github/CODE_OF_CONDUCT.md).
