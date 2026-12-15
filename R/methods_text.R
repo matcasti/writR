@@ -3,11 +3,16 @@
 #' Writes what was done, and why, as a paragraph for the methods section of a
 #' paper: the assumption checks and their outcome, the test that was chosen,
 #' the effect size and the software, with the references to cite (each with
-#' its DOI when it has one).
+#' its DOI when it has one). Variables are named by their labels when
+#' labels are set with `options(writR.labels = ...)` (see [var_labels()]).
 #'
-#' @param x A result of [one_sample()], [two_sample()], [k_sample()],
-#'   [rm_anova()], [contingency()], [autest()], [aov_r()],
-#'   [pairwise_test()] or [pairs_two_sample()].
+#' @param x Any result of writR: a test ([one_sample()], [two_sample()],
+#'   [k_sample()], [rm_anova()], [aov_r()], [equivalence_test()],
+#'   [contingency()], [autest()]), a correlation ([corr_test()],
+#'   [corr_matrix()]), post hoc comparisons ([pairwise_test()],
+#'   [pairs_two_sample()], [aov_pairs()]), a model ([linear_reg()],
+#'   [mixed_reg()], [nonlinear_reg()], [compare_models()]), [test_many()] or
+#'   [table_one()], or a list of them for one paragraph with every reference.
 #' @param software `TRUE` (default) adds a sentence on the R and writR
 #'   versions.
 #' @param ... Not used; unknown arguments give a warning.
@@ -16,7 +21,8 @@
 #'   `references` (a character vector, one reference per element). It prints
 #'   both.
 #'
-#' @seealso [lablr()] for the results text, [summary()][writR-result].
+#' @seealso [results_text()] for the results section, [write_report()] for
+#'   the whole report, [summary()][writR-result].
 #'
 #' @examples
 #' res <- two_sample(ToothGrowth, supp, len)
@@ -119,12 +125,12 @@ methods_text.writR_aov <- function(x, software = TRUE, ...) {
   info <- attr(x, "info")
   design <- c(if (length(info$between)) sprintf("between-subject factor%s %s",
                                                if (length(info$between) > 1L) "s" else "",
-                                               .and(info$between)),
+                                               .and(.lab_name(info$between, NULL))),
               if (length(info$within)) sprintf("within-subject factor%s %s",
                                               if (length(info$within) > 1L) "s" else "",
-                                              .and(info$within)))
+                                              .and(.lab_name(info$within, NULL))))
   s <- sprintf("The response %s was analysed with an analysis of variance (ANOVA) with type %s sums of squares and %s.",
-               x$y[1L], info$ss_type, .and(design))
+               .lab_name(x$y[1L], NULL), info$ss_type, .and(design))
   s <- c(s, .missing_sentence(info$removed))
   keys <- "afex"
   if (length(info$within) && !isFALSE(info$sphericity_tested)) {
@@ -192,7 +198,7 @@ methods_text.writR_corr <- function(x, software = TRUE, ...) {
   s <- c(s, sprintf(paste("%sssociations between every pair of %s were estimated with %s,",
                           "using all complete pairs, with p values adjusted by the %s method."),
                     if (identical(info$selection, "auto")) "Therefore, a" else "A",
-                    .and(info$vars), .es_phrase(x$effectsize[1L]), .adj_name(adj)))
+                    .and(.lab_name(info$vars, NULL)), .es_phrase(x$effectsize[1L]), .adj_name(adj)))
   keys <- c(keys, .method_keys(x$method[1L], info), if (adj == "holm") "holm")
   .finish_methods(s, keys, software)
 }
@@ -382,10 +388,10 @@ print.writR_methods <- function(x, ...) {
 #' @noRd
 .equivalence_sentence <- function(x, info) {
   what <- switch(info$design,
-                 one = sprintf("the mean of %s and %s", x$y, format(info$test_value)),
-                 paired = sprintf("the paired measurements of %s at %s and %s", x$y,
+                 one = sprintf("the mean of %s and %s", .lab_name(x$y, NULL), format(info$test_value)),
+                 paired = sprintf("the paired measurements of %s at %s and %s", .lab_name(x$y, NULL),
                                   info$levels[1L], info$levels[2L]),
-                 two = sprintf("%s in the %s groups %s and %s", x$y, x$x,
+                 two = sprintf("%s in the %s groups %s and %s", .lab_name(x$y, NULL), .lab_name(x$x, NULL),
                                info$levels[1L], info$levels[2L]))
   b <- if (info$bounds.type == "d")
     sprintf("standardized bounds of %s and %s standard deviations (%s and %s in raw units)",
@@ -405,13 +411,15 @@ print.writR_methods <- function(x, ...) {
 .test_sentence <- function(x, info) {
   m <- x$method
   why <- if (identical(info$selection, "auto")) "Therefore, " else ""
-  what <- if (!is.na(x$x) && x$x != "") sprintf("The response %s was compared across the levels of %s", x$y, x$x)
-          else sprintf("The mean of %s was compared with %s", x$y, format(info$test_value %||% 0))
+  xl <- .lab_name(x$x, NULL)
+  yl <- .lab_name(x$y, NULL)
+  what <- if (!is.na(x$x) && x$x != "") sprintf("The response %s was compared across the levels of %s", yl, xl)
+          else sprintf("The mean of %s was compared with %s", yl, format(info$test_value %||% 0))
   if (identical(info$kind, "corr"))
-    what <- sprintf("The association between %s and %s was tested", x$x, x$y)
+    what <- sprintf("The association between %s and %s was tested", xl, yl)
   if (identical(info$kind, "contingency"))
-    what <- if (is.na(x$y)) sprintf("The distribution of %s was tested", x$x)
-            else sprintf("The association between %s and %s was tested", x$x, x$y)
+    what <- if (is.na(x$y)) sprintf("The distribution of %s was tested", xl)
+            else sprintf("The association between %s and %s was tested", xl, yl)
   if (!is.null(info$beta)) info$trim <- NULL
   tr <- if (!is.null(info$trim)) sprintf(" (%s%% trimming)", format(100 * info$trim)) else ""
   alt <- if (!is.na(x$alternative) && x$alternative != "two.sided")

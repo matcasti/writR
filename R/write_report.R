@@ -106,6 +106,11 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
   has_tests <- vapply(objs, function(o)
     !inherits(o, c("writR_desc", "writR_report")) || !is.null(attr(o, "tests")), NA)
 
+  # The methods use the labels too: those given here, on top of the option.
+  if (length(labels)) {
+    old <- options(writR.labels = c(getOption("writR.labels"), labels))
+    on.exit(options(old), add = TRUE)
+  }
   methods <- if (any(has_tests))
     methods_text(unname(objs[has_tests]), software = software) else NULL
   results <- vapply(objs[has_tests], function(o)

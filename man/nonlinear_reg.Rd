@@ -48,7 +48,7 @@ and the columns of a \link[=writR-result]{writR result}: \code{x} holds the
 parameter and \code{estimate} its value with its confidence interval;
 \code{std.error} and \code{description} (what the parameter means) are added. The
 residual standard deviation, pseudo R squared, AIC and BIC are in
-\code{attr(, "info")$fit}, the checks in \code{attr(, "assumptions")} and the
+\code{attr(, "info")$fit}, the checks in \code{\link[=check_assumptions]{check_assumptions()}} and the
 fitted \code{\link[stats:nls]{stats::nls()}} model in \code{attr(, "model")}.
 }
 \description{

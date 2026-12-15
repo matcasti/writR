@@ -61,7 +61,7 @@ coefficient and the columns of a \link[=writR-result]{writR result}, as from
 and conditional R squared, the ICC, AIC and BIC), the test of each term
 (\verb{$anova}), the standard deviations of the random effects (\verb{$random}) and
 their correlations (\verb{$correlations}); the checks are in
-\code{attr(, "assumptions")} and the fitted model in \code{attr(, "model")}.
+\code{\link[=check_assumptions]{check_assumptions()}} and the fitted model in \code{attr(, "model")}.
 }
 \description{
 Fits a linear mixed model (a regression with random effects) for data in

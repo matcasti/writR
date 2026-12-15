@@ -193,6 +193,7 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
 #' A variable name, or its label.
 #' @noRd
 .lab_name <- function(v, labels) {
+  # NULL uses the labels set in options(writR.labels); character() uses none.
   labels <- labels %||% getOption("writR.labels")
   out <- v
   hit <- !is.na(v) & v %in% names(labels)

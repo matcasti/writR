@@ -48,7 +48,7 @@
 #' res
 #' as.data.frame(res)
 #' summary(res)
-#' attr(res, "assumptions")
+#' check_assumptions(res)  # the checks behind the choice of test
 #' @name writR-result
 NULL
 

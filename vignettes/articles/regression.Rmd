@@ -69,7 +69,7 @@ plot(fit)
 Four checks are run on every linear model:
 
 ```{r}
-attr(fit, "assumptions")
+check_assumptions(fit)
 ```
 
 - **Normality of the residuals** (Shapiro-Wilk). With more than 5000 rows

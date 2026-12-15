@@ -16,8 +16,12 @@ A \code{writR_models} table (a \code{data.table}) with one row per model
 and the columns of a \link[=writR-result]{writR result}: \code{x} names the model,
 \code{estimate} is its Akaike weight, and \code{statistic}, \code{df}, \code{df.error} and
 \code{p.value} hold the F test or likelihood-ratio test against the model
-before it, when the two are nested linear or mixed models. \code{model} describes the model, and \code{n_par}, \code{r2},
-\code{adj.r2}, \code{aic}, \code{bic}, \code{delta_aic}, \code{delta_bic} and \code{weight} are added.
+before it, when the two are nested linear or mixed models. \code{model}
+describes the model; \code{n_par} is the number of parameters counted by AIC
+and BIC (the coefficients, the residual variance and, for mixed models,
+the variances and correlations of the random effects); \code{r2} (the
+marginal R squared for mixed models), \code{adj.r2}, \code{aic}, \code{bic},
+\code{delta_aic}, \code{delta_bic} and \code{weight} are added.
 }
 \description{
 Compares two or more models of the same response, fitted to the same rows

@@ -30,3 +30,18 @@ test_that("write_report checks its input before writing", {
   expect_error(write_report(two_sample(clinic, arm, age), file = "x.pdf"), "\\.docx, \\.html or \\.md")
   expect_error(write_report(two_sample(clinic, arm, age)), "path of the document")
 })
+
+test_that("labels reach the methods, from the option or from write_report()", {
+  old <- options(writR.labels = c(sbp_post = "systolic pressure", arm = "treatment arm"))
+  on.exit(options(old))
+  expect_match(methods_text(two_sample(clinic, arm, sbp_post))$text,
+               "systolic pressure was compared across the levels of treatment arm")
+  expect_match(methods_text(linear_reg(clinic, arm, sbp_post))$text, "The response systolic pressure")
+  options(writR.labels = NULL)
+  skip_if_not(rmarkdown::pandoc_available())
+  f <- tempfile(fileext = ".md")
+  write_report(two_sample(clinic, arm, sbp_post), file = f,
+               labels = c(sbp_post = "systolic pressure"))
+  expect_match(paste(readLines(f), collapse = " "), "response systolic pressure was compared")
+  expect_null(getOption("writR.labels"))
+})

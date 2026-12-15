@@ -132,7 +132,7 @@ test_that("random slopes use the predictors that change within groups", {
 })
 
 test_that("mixed_reg() gives clear errors and warnings", {
-  expect_error(mixed_reg(sleep, Days, Reaction), "groups `group`")
+  expect_error(mixed_reg(sleep, Days, Reaction), "`group` must name")
   expect_error(mixed_reg("a", Days, Reaction, group = Subject), "data frame")
   expect_error(mixed_reg(sleep, Days, Reaction, group = Subject, random = "slopes"),
                "Did you mean \"slope\"")
@@ -332,4 +332,48 @@ test_that("mixed models go into write_report()", {
   expect_match(txt, "Satterthwaite")
   expect_match(txt, "likelihood-ratio tests")
   expect_match(txt, "Kuznetsova")
+})
+
+test_that("the final UX review holds: guidance, labels, checks and parameter counts", {
+  sleep <- lme4::sleepstudy
+  expect_error(linear_reg(sleep, formula = Reaction ~ Days + (1 | Subject)), "mixed_reg\\(\\)")
+  expect_error(mixed_reg(sleep, Days, Reaction), "without it, use linear_reg\\(\\)")
+  ri <- mixed_reg(sleep, Days, Reaction, group = Subject)
+  # check_assumptions() shows the checks a result kept.
+  ck <- check_assumptions(ri)
+  expect_s3_class(ck, "writR_checks")
+  expect_identical(ck$check, attr(ri, "assumptions")$check)
+  expect_output(print(ck), "singular fit")
+  expect_s3_class(check_assumptions(linear_reg(mtcars, hp, mpg)), "writR_checks")
+  expect_s3_class(check_assumptions(two_sample(ToothGrowth, supp, len)), "writR_checks")
+  # Model labels follow the formula, not the coefficient names.
+  q <- mixed_reg(sleep, formula = Reaction ~ poly(Days, 2) + (Days | Subject))
+  cm <- compare_models(ri, q)
+  expect_identical(cm$model, c("Days + (1 | Subject)", "poly(Days, 2) + (Days | Subject)"))
+  expect_error(check_assumptions(cm), "each model")
+  f <- compare_models(linear_reg(stroop, c(time, gender), score),
+                      linear_reg(stroop, formula = score ~ time * gender),
+                      linear_reg(stroop, formula = score ~ 1))
+  expect_identical(f$model[1], "time + gender")
+  expect_match(f$model[2], "^time \\+ gender \\+ time .* gender$")
+  expect_identical(f$model[3], "intercept only")
+  # The R squared of a mixed model is named as the marginal one.
+  expect_output(print(cm), "Marginal R")
+  expect_output(print(compare_models(linear_reg(sleep, Days, Reaction), ri)), "marginal if mixed")
+  # Parameters are those counted by AIC, for every kind of model.
+  lm0 <- linear_reg(sleep, Days, Reaction)
+  nl <- nonlinear_reg(data.frame(x = 1:30, y = 10 / (1 + exp(-(1:30 - 15) / 3)) +
+                                   stats::rnorm(30, 0, 0.3)), x, y)
+  three <- compare_models(lm0, ri, q)
+  expect_identical(three$n_par, c(3, 4, 7))
+  expect_identical(compare_models(nl, nl)$n_par[1], 4)
+  expect_equal(three$aic, unname(c(AIC(stats::lm(Reaction ~ Days, sleep)),
+                                   AIC(lme4::refitML(attr(ri, "model"))),
+                                   AIC(lme4::refitML(attr(q, "model"))))))
+  # The methods use the labels, as the results do.
+  old <- options(writR.labels = c(Subject = "participant", Reaction = "reaction time"))
+  on.exit(options(old))
+  m <- methods_text(ri, software = FALSE)$text
+  expect_match(m, "The response reaction time .* random intercepts for participant")
+  expect_match(paste(results_text(ri), collapse = " "), "model of reaction time on Days")
 })

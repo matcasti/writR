@@ -9,7 +9,9 @@ described in a methods paragraph.
 
 * `autest()` chooses the test from the data: one-sample, two-sample, k-sample
   or contingency, parametric or rank-based, from the assumption checks.
-  `check_assumptions()` runs the checks on their own.
+  `check_assumptions()` runs the checks on their own, and
+  `check_assumptions(result)` shows the full checks that any result kept
+  (for a model, those behind the one-line summary of `print()`).
 * Correlations: `corr_test()` (Pearson, Spearman, Kendall and the percentage
   bend correlation, each with its confidence interval) and `corr_matrix()`
   (every pair, with adjusted p values and a heat map).
@@ -60,7 +62,8 @@ described in a methods paragraph.
     curve given as a formula with its starting values, and reports each
     parameter with what it means.
   - `compare_models()` compares models of the same rows by AIC, BIC and
-    Akaike weights, nested linear models with the extra sum-of-squares
+    Akaike weights (each model described by the terms of its formula, with
+    the number of parameters that AIC counts), nested linear models with the extra sum-of-squares
     F test and nested mixed models with a likelihood-ratio test (refitting
     REML fits by maximum likelihood).
   - All four print, plot (the fitted line or curve with its confidence

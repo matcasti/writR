@@ -70,7 +70,7 @@ res <- two_sample(ToothGrowth, supp, len)
 res
 as.data.frame(res)
 summary(res)
-attr(res, "assumptions")
+check_assumptions(res)  # the checks behind the choice of test
 }
 \seealso{
 \code{\link[=lablr]{lablr()}}, \code{\link[=methods_text]{methods_text()}}, \code{\link[=plot.writR]{plot.writR()}}, \code{\link[=check_assumptions]{check_assumptions()}}.

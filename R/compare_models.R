@@ -37,8 +37,12 @@
 #'   and the columns of a [writR result][writR-result]: `x` names the model,
 #'   `estimate` is its Akaike weight, and `statistic`, `df`, `df.error` and
 #'   `p.value` hold the F test or likelihood-ratio test against the model
-#'   before it, when the two are nested linear or mixed models. `model` describes the model, and `n_par`, `r2`,
-#'   `adj.r2`, `aic`, `bic`, `delta_aic`, `delta_bic` and `weight` are added.
+#'   before it, when the two are nested linear or mixed models. `model`
+#'   describes the model; `n_par` is the number of parameters counted by AIC
+#'   and BIC (the coefficients, the residual variance and, for mixed models,
+#'   the variances and correlations of the random effects); `r2` (the
+#'   marginal R squared for mixed models), `adj.r2`, `aic`, `bic`,
+#'   `delta_aic`, `delta_bic` and `weight` are added.
 #'
 #' @references
 #' Akaike, H. (1974). A new look at the statistical model identification.
@@ -116,6 +120,7 @@ compare_models <- function(...) {
   data.table::setattr(res, "info", list(
     kind = "models", response = info[[1L]]$response,
     refit = any(vapply(info, function(i) identical(i$kind, "lmm") && isTRUE(i$REML), NA)),
+    mixed = vapply(info, function(i) identical(i$kind, "lmm"), NA),
     boundary = any(vapply(ftest, function(t) isTRUE(t$boundary), NA))))
   data.table::setattr(res, "class", c("writR_models", class(res)))
   res[]
@@ -130,7 +135,13 @@ weight <- delta_aic <- NULL
   if (info$kind == "nls")
     return(if (info$model_name == "custom") info$curve
            else sub("^an? ", "", .curve_name(info)))
-  fixed <- paste(f$x[f$x != "(Intercept)"], collapse = " + ")
+  # Terms as written in the model formula (time + gender, hp + hp^2), not
+  # the names of the coefficients (time [mid], poly(hp, 2)1).
+  fx <- if (info$kind == "lmm") .nobars(info$formula) else info$formula
+  tl <- attr(stats::terms(fx), "term.labels")
+  tl <- gsub(":", paste0(" ", .sym("\u00d7", "x"), " "), sub("^I\\((.*)\\)$", "\\1", tl))
+  fixed <- if (length(tl)) paste(tl, collapse = " + ")
+           else if (info$kind == "lmm") "1" else "intercept only"
   if (info$kind != "lmm") return(fixed)
   bars <- vapply(.findbars(info$formula), function(b) sprintf("(%s)", deparse1(b)), "")
   paste(c(if (nzchar(fixed)) fixed, bars), collapse = " + ")
@@ -244,6 +255,9 @@ print.writR_models <- function(x, ...) {
                     Test = ifelse(is.na(x$statistic), "",
                                   paste(lab$stats, lab$p, sep = ", ")),
                     check.names = FALSE, stringsAsFactors = FALSE)
+  # A mixed model's R squared is the marginal one (fixed effects only).
+  mixed <- attr(x, "info")$mixed
+  if (any(mixed)) r2 <- if (all(mixed)) paste("Marginal", r2) else paste0(r2, " (marginal if mixed)")
   names(out)[c(4L, 6L, 7L)] <- c(r2, paste0(delta, "AIC"), "Akaike weight")
   if (all(out$Test == "")) out$Test <- NULL
   else names(out)[names(out) == "Test"] <- if (all(x$method %in% c("Information criteria",

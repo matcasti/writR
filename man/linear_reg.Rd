@@ -43,7 +43,7 @@ the coefficient, \code{estimate} the unstandardized coefficient \emph{b} with it
 confidence interval, \code{statistic} and \code{df} its t test; \code{std.error},
 \code{beta}, \code{beta.low} and \code{beta.high} are added. The model test, R squared,
 adjusted R squared, AIC and BIC are in \code{attr(, "info")$fit}, the checks in
-\code{attr(, "assumptions")} and the fitted \code{\link[stats:lm]{stats::lm()}} model in
+\code{\link[=check_assumptions]{check_assumptions()}} and the fitted \code{\link[stats:lm]{stats::lm()}} model in
 \code{attr(, "model")}.
 }
 \description{

@@ -90,7 +90,7 @@
 #'   and conditional R squared, the ICC, AIC and BIC), the test of each term
 #'   (`$anova`), the standard deviations of the random effects (`$random`) and
 #'   their correlations (`$correlations`); the checks are in
-#'   `attr(, "assumptions")` and the fitted model in `attr(, "model")`.
+#'   [check_assumptions()] and the fitted model in `attr(, "model")`.
 #'
 #' @references
 #' Bates, D., Maechler, M., Bolker, B., & Walker, S. (2015). Fitting linear
@@ -169,7 +169,11 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
                "df.method = \"satterthwaite\"."), call. = FALSE)
   env <- parent.frame()
   if (is.null(formula)) {
-    if (missing(x) || missing(y) || missing(group))
+    if (!missing(x) && !missing(y) && missing(group))
+      stop(paste("`group` must name the column that identifies who or what was measured",
+                 "repeatedly (such as group = subject); without it, use linear_reg()."),
+           call. = FALSE)
+    if (missing(x) || missing(y))
       stop("Give the predictors `x`, the response `y` and the groups `group`, or a `formula`.",
            call. = FALSE)
     x <- .select_cols(substitute(x), data, env, "x")

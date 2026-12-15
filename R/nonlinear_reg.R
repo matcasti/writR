@@ -50,7 +50,7 @@
 #'   parameter and `estimate` its value with its confidence interval;
 #'   `std.error` and `description` (what the parameter means) are added. The
 #'   residual standard deviation, pseudo R squared, AIC and BIC are in
-#'   `attr(, "info")$fit`, the checks in `attr(, "assumptions")` and the
+#'   `attr(, "info")$fit`, the checks in [check_assumptions()] and the
 #'   fitted [stats::nls()] model in `attr(, "model")`.
 #'
 #' @references
@@ -197,7 +197,7 @@ nonlinear_reg <- function(data, x, y, model = "logistic", formula = NULL, start 
     fit = list(statistic = NA_real_, df = NA_real_, df.error = df, p.value = NA_real_,
                r2 = if (tss > 0) 1 - rss / tss else NA_real_, adj.r2 = NA_real_,
                sigma = sqrt(rss / df), logLik = ll, aic = -2 * ll + 2 * k,
-               bic = -2 * ll + log(n) * k, n_par = length(b), n = n,
+               bic = -2 * ll + log(n) * k, n_par = k, n = n,
                iterations = fit$convInfo$finIter),
     removed = .removed(removed, "rows")))
   data.table::setattr(res, "class", c("writR_reg", class(res)))

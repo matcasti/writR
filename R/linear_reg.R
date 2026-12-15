@@ -53,7 +53,7 @@
 #'   confidence interval, `statistic` and `df` its t test; `std.error`,
 #'   `beta`, `beta.low` and `beta.high` are added. The model test, R squared,
 #'   adjusted R squared, AIC and BIC are in `attr(, "info")$fit`, the checks in
-#'   `attr(, "assumptions")` and the fitted [stats::lm()] model in
+#'   [check_assumptions()] and the fitted [stats::lm()] model in
 #'   `attr(, "model")`.
 #'
 #' @references
@@ -115,6 +115,9 @@ linear_reg <- function(data, x, y, formula = NULL, type = "auto", degree = 1,
   } else {
     if (!inherits(formula, "formula") || length(formula) != 3L)
       stop("`formula` must be a two-sided formula, such as y ~ a + b.", call. = FALSE)
+    if (length(.findbars(formula)))
+      stop("`formula` has random effects, such as (1 | subject): fit it with mixed_reg().",
+           call. = FALSE)
     miss <- setdiff(all.vars(formula), names(data))
     if (length(miss))
       stop(sprintf("`formula` uses %s, which %s not in `data`.%s",
@@ -279,7 +282,7 @@ beta <- beta.low <- beta.high <- check <- met <- NULL
   k <- p + 1
   list(statistic = stat, df = q, df.error = df2, p.value = pval, r2 = r2, adj.r2 = adj,
        sigma = sqrt(core$s2), logLik = ll, aic = -2 * ll + 2 * k, bic = -2 * ll + log(n) * k,
-       n_par = p, n = n, test = if (type == "r") "Wald F test with HC3 standard errors"
+       n_par = k, n = n, test = if (type == "r") "Wald F test with HC3 standard errors"
                                else "F test")
 }
 

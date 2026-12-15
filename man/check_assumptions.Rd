@@ -18,7 +18,8 @@ check_assumptions(
 \method{print}{writR_checks}(x, ...)
 }
 \arguments{
-\item{data}{A data frame.}
+\item{data}{A data frame, or a result of writR to show the checks it
+kept (then \code{x} and \code{y} are left out).}
 
 \item{x}{Name of the grouping variable, with two levels (after dropping
 missing values).}
@@ -52,14 +53,19 @@ or more repeated measures, sphericity (Mauchly's test).
 }
 \details{
 Every result of writR keeps this table, so that the choice of test can be
-audited later with \code{attr(result, "assumptions")} or explained with
-\code{\link[=methods_text]{methods_text()}}.
+audited later with \code{check_assumptions(result)} (or
+\code{attr(result, "assumptions")}) or explained with \code{\link[=methods_text]{methods_text()}}. For
+models (\code{\link[=linear_reg]{linear_reg()}}, \code{\link[=mixed_reg]{mixed_reg()}}, \code{\link[=nonlinear_reg]{nonlinear_reg()}}) this is the way
+to see the full checks behind the one-line summary that \code{print()} shows.
 }
 \examples{
 check_assumptions(PlantGrowth, group, weight)
 
 # Repeated measures: normality of each occasion and sphericity
 check_assumptions(stroop, time, score, rowid = subject, paired = TRUE)
+
+# The checks kept by a result, such as a regression model
+check_assumptions(linear_reg(mtcars, c(hp, wt), mpg))
 }
 \references{
 Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance

@@ -40,9 +40,13 @@ methods_text(x, software = TRUE, ...)
 \method{methods_text}{writR_reg}(x, software = TRUE, ...)
 }
 \arguments{
-\item{x}{A result of \code{\link[=one_sample]{one_sample()}}, \code{\link[=two_sample]{two_sample()}}, \code{\link[=k_sample]{k_sample()}},
-\code{\link[=rm_anova]{rm_anova()}}, \code{\link[=contingency]{contingency()}}, \code{\link[=autest]{autest()}}, \code{\link[=aov_r]{aov_r()}},
-\code{\link[=pairwise_test]{pairwise_test()}} or \code{\link[=pairs_two_sample]{pairs_two_sample()}}.}
+\item{x}{Any result of writR: a test (\code{\link[=one_sample]{one_sample()}}, \code{\link[=two_sample]{two_sample()}},
+\code{\link[=k_sample]{k_sample()}}, \code{\link[=rm_anova]{rm_anova()}}, \code{\link[=aov_r]{aov_r()}}, \code{\link[=equivalence_test]{equivalence_test()}},
+\code{\link[=contingency]{contingency()}}, \code{\link[=autest]{autest()}}), a correlation (\code{\link[=corr_test]{corr_test()}},
+\code{\link[=corr_matrix]{corr_matrix()}}), post hoc comparisons (\code{\link[=pairwise_test]{pairwise_test()}},
+\code{\link[=pairs_two_sample]{pairs_two_sample()}}, \code{\link[=aov_pairs]{aov_pairs()}}), a model (\code{\link[=linear_reg]{linear_reg()}},
+\code{\link[=mixed_reg]{mixed_reg()}}, \code{\link[=nonlinear_reg]{nonlinear_reg()}}, \code{\link[=compare_models]{compare_models()}}), \code{\link[=test_many]{test_many()}} or
+\code{\link[=table_one]{table_one()}}, or a list of them for one paragraph with every reference.}
 
 \item{software}{\code{TRUE} (default) adds a sentence on the R and writR
 versions.}
@@ -58,7 +62,8 @@ both.
 Writes what was done, and why, as a paragraph for the methods section of a
 paper: the assumption checks and their outcome, the test that was chosen,
 the effect size and the software, with the references to cite (each with
-its DOI when it has one).
+its DOI when it has one). Variables are named by their labels when
+labels are set with \code{options(writR.labels = ...)} (see \code{\link[=var_labels]{var_labels()}}).
 }
 \examples{
 res <- two_sample(ToothGrowth, supp, len)
@@ -67,5 +72,6 @@ methods_text(res)
 methods_text(k_sample(stroop, time, score, rowid = subject, paired = TRUE))
 }
 \seealso{
-\code{\link[=lablr]{lablr()}} for the results text, \link[=writR-result]{summary()}.
+\code{\link[=results_text]{results_text()}} for the results section, \code{\link[=write_report]{write_report()}} for
+the whole report, \link[=writR-result]{summary()}.
 }

@@ -476,18 +476,18 @@ methods_text.writR_reg <- function(x, software = TRUE, ...) {
   if (info$kind == "nls") {
     curve <- sprintf("%s (%s)", .curve_name(info), info$curve)
     s <- sprintf("The relation between %s and %s was modelled with %s, fitted by nonlinear least squares%s.",
-                 info$response, .and(info$predictors), curve,
+                 .lab_name(info$response, NULL), .and(.lab_name(info$predictors, NULL)), curve,
                  if (is.null(info$start)) " with self-starting values" else "")
     s <- c(s, "Normality of the residuals was checked with the Shapiro-Wilk test and constant variance with the studentized Breusch-Pagan test on the fitted values.")
     keys <- c("bates1988", "shapiro", "koenker1981")
   } else {
     model <- if (info$degree > 1L)
-      sprintf("a polynomial of degree %d of %s", info$degree, .and(info$predictors))
+      sprintf("a polynomial of degree %d of %s", info$degree, .and(.lab_name(info$predictors, NULL)))
     else if (.is_plain_model(info))
-      sprintf("a linear function of %s", .and(info$predictors))
+      sprintf("a linear function of %s", .and(.lab_name(info$predictors, NULL)))
     else sprintf("the model %s", deparse1(info$formula))
     s <- sprintf("The response %s was modelled by ordinary least squares as %s (%s).",
-                 info$response, model, tolower(.reg_title(x)))
+                 .lab_name(info$response, NULL), model, tolower(.reg_title(x)))
     if (any(info$terms$kind %in% c("factor", "mixed")))
       s <- c(s, "Factors entered the model as indicator variables contrasting each level with the first.")
     chk <- attr(x, "assumptions")$check
@@ -571,13 +571,13 @@ full <- es <- ci <- stats <- p <- NULL
   pct <- format(100 * x$conf.level[1L])
   fixed <- if (!length(info$predictors)) "an intercept only"
            else if (info$degree > 1L)
-             sprintf("a polynomial of degree %d of %s", info$degree, .and(info$predictors))
-           else if (.is_plain_model(info)) .and(info$predictors)
+             sprintf("a polynomial of degree %d of %s", info$degree, .and(.lab_name(info$predictors, NULL)))
+           else if (.is_plain_model(info)) .and(.lab_name(info$predictors, NULL))
            else sprintf("the terms of %s", deparse1(.nobars(info$formula)))
   est <- if (info$REML) "restricted maximum likelihood (REML)" else "maximum likelihood"
   s <- sprintf(paste("The response %s was modelled with a linear mixed model with %s as fixed",
                      "effects and %s, fitted by %s with the lme4 package."),
-               info$response, fixed, .random_desc(info, NULL), est)
+               .lab_name(info$response, NULL), fixed, .random_desc(info, NULL), est)
   if (any(info$terms$kind %in% c("factor", "mixed")))
     s <- c(s, "Factors entered the model as indicator variables contrasting each level with the first.")
   kr <- info$df.method == "kenward-roger"

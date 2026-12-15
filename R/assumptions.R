@@ -163,10 +163,14 @@ is_var.equal <- function(y, x, alpha = 0.05, test = "levene", center = stats::me
 #' or more repeated measures, sphericity (Mauchly's test).
 #'
 #' Every result of writR keeps this table, so that the choice of test can be
-#' audited later with `attr(result, "assumptions")` or explained with
-#' [methods_text()].
+#' audited later with `check_assumptions(result)` (or
+#' `attr(result, "assumptions")`) or explained with [methods_text()]. For
+#' models ([linear_reg()], [mixed_reg()], [nonlinear_reg()]) this is the way
+#' to see the full checks behind the one-line summary that `print()` shows.
 #'
 #' @inheritParams two_sample
+#' @param data A data frame, or a result of writR to show the checks it
+#'   kept (then `x` and `y` are left out).
 #' @param alpha Significance level of the checks (default 0.05).
 #'
 #' @returns A `data.table` with one row per check and the columns `check`
@@ -193,9 +197,22 @@ is_var.equal <- function(y, x, alpha = 0.05, test = "levene", center = stats::me
 #'
 #' # Repeated measures: normality of each occasion and sphericity
 #' check_assumptions(stroop, time, score, rowid = subject, paired = TRUE)
+#'
+#' # The checks kept by a result, such as a regression model
+#' check_assumptions(linear_reg(mtcars, c(hp, wt), mpg))
 #' @export
 check_assumptions <- function(data, x, y, rowid = NULL, paired = FALSE,
                               alpha = 0.05, character.only = FALSE) {
+  if (!missing(data) && missing(x) && missing(y) && !is.null(attr(data, "assumptions"))) {
+    out <- data.table::copy(attr(data, "assumptions"))
+    data.table::setattr(out, "alpha", alpha)
+    data.table::setattr(out, "class", c("writR_checks", class(out)))
+    return(out)
+  }
+  if (!missing(data) && inherits(data, c("writR", "writR_reg", "writR_aov", "writR_models")))
+    stop(if (inherits(data, "writR_models"))
+           "A comparison keeps no checks of its own: use check_assumptions() on each model."
+         else "This result kept no assumption checks.", call. = FALSE)
   x <- deparser(x, character.only)
   y <- deparser(y, character.only)
   rowid <- deparser(rowid, character.only)
