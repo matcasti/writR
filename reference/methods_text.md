@@ -3,7 +3,9 @@
 Writes what was done, and why, as a paragraph for the methods section of
 a paper: the assumption checks and their outcome, the test that was
 chosen, the effect size and the software, with the references to cite
-(each with its DOI when it has one).
+(each with its DOI when it has one). Variables are named by their labels
+when labels are set with `options(writR.labels = ...)` (see
+[`var_labels()`](https://matcasti.github.io/writR/reference/var_labels.md)).
 
 ## Usage
 
@@ -48,17 +50,31 @@ methods_text(x, software = TRUE, ...)
 
 - x:
 
-  A result of
-  [`one_sample()`](https://matcasti.github.io/writR/reference/one_sample.md),
+  Any result of writR: a test
+  ([`one_sample()`](https://matcasti.github.io/writR/reference/one_sample.md),
   [`two_sample()`](https://matcasti.github.io/writR/reference/two_sample.md),
   [`k_sample()`](https://matcasti.github.io/writR/reference/k_sample.md),
   [`rm_anova()`](https://matcasti.github.io/writR/reference/rm_anova.md),
-  [`contingency()`](https://matcasti.github.io/writR/reference/contingency.md),
-  [`autest()`](https://matcasti.github.io/writR/reference/autest.md),
   [`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md),
-  [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md)
+  [`equivalence_test()`](https://matcasti.github.io/writR/reference/equivalence_test.md),
+  [`contingency()`](https://matcasti.github.io/writR/reference/contingency.md),
+  [`autest()`](https://matcasti.github.io/writR/reference/autest.md)), a
+  correlation
+  ([`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md),
+  [`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md)),
+  post hoc comparisons
+  ([`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md),
+  [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md),
+  [`aov_pairs()`](https://matcasti.github.io/writR/reference/aov_pairs.md)),
+  a model
+  ([`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md),
+  [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md),
+  [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md),
+  [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)),
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
   or
-  [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md).
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
+  or a list of them for one paragraph with every reference.
 
 - software:
 
@@ -76,8 +92,10 @@ both.
 
 ## See also
 
-[`lablr()`](https://matcasti.github.io/writR/reference/lablr.md) for the
-results text,
+[`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+for the results section,
+[`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
+for the whole report,
 [summary()](https://matcasti.github.io/writR/reference/writR-result.md).
 
 ## Examples

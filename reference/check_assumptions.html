@@ -106,7 +106,8 @@ or more repeated measures, sphericity (Mauchly's test).</p>
 
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
-<dd><p>A data frame.</p></dd>
+<dd><p>A data frame, or a result of writR to show the checks it
+kept (then <code>x</code> and <code>y</code> are left out).</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -150,8 +151,10 @@ inside functions and loops.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Every result of writR keeps this table, so that the choice of test can be
-audited later with <code>attr(result, "assumptions")</code> or explained with
-<code><a href="methods_text.html">methods_text()</a></code>.</p>
+audited later with <code>check_assumptions(result)</code> (or
+<code>attr(result, "assumptions")</code>) or explained with <code><a href="methods_text.html">methods_text()</a></code>. For
+models (<code><a href="linear_reg.html">linear_reg()</a></code>, <code><a href="mixed_reg.html">mixed_reg()</a></code>, <code><a href="nonlinear_reg.html">nonlinear_reg()</a></code>) this is the way
+to see the full checks behind the one-line summary that <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> shows.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -196,6 +199,21 @@ n-variate distribution. <em>The Annals of Mathematical Statistics</em>, 11(2),
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Greenhouse-Geisser epsilon = 0.870, Huynh-Feldt epsilon = 0.894</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Not met: sphericity. </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The checks kept by a result, such as a regression model</span></span></span>
+<span class="r-in"><span><span class="fu">check_assumptions</span><span class="op">(</span><span class="fu"><a href="linear_reg.html">linear_reg</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">hp</span>, <span class="va">wt</span><span class="op">)</span>, <span class="va">mpg</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Assumption checks (alpha = 0.05)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  check             group      test                        statistic p    met</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality         residuals  Shapiro-Wilk                0.928     .034 no </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  variance          residuals  Breusch-Pagan (studentized) 0.881     .644 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  multicollinearity predictors Variance inflation factor   1.77           yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  influence         rows       Cook's distance             0.424          yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  note                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  df = 2                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  largest for hp                  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  largest at row Chrysler Imperial</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Not met: normality. </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -101,8 +101,9 @@ confidence interval, `statistic` and `df` its t test; `std.error`,
 test of the model (`$fit`, with the marginal and conditional R squared,
 the ICC, AIC and BIC), the test of each term (`$anova`), the standard
 deviations of the random effects (`$random`) and their correlations
-(`$correlations`); the checks are in `attr(, "assumptions")` and the
-fitted model in `attr(, "model")`.
+(`$correlations`); the checks are in
+[`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
+and the fitted model in `attr(, "model")`.
 
 ## Details
 
@@ -270,9 +271,9 @@ plot(slopes)
 intercepts <- mixed_reg(lme4::sleepstudy, Days, Reaction, group = Subject)
 compare_models(intercepts = intercepts, slopes = slopes)
 #> <writR> Comparison of 2 models of Reaction (n = 180)
-#>  Model      Terms                       Parameters R²  AIC    ΔAIC 
-#>  intercepts Days + (1 | Subject)        4          .28 1802.1 38.14
-#>  slopes     Days + (1 + Days | Subject) 6          .28 1763.9 0.00 
+#>  Model      Terms                       Parameters Marginal R² AIC    ΔAIC 
+#>  intercepts Days + (1 | Subject)        4          .28         1802.1 38.14
+#>  slopes     Days + (1 + Days | Subject) 6          .28         1763.9 0.00 
 #>  Akaike weight BIC    Test (vs previous)     
 #>  < .01         1814.9                        
 #>  1.00          1783.1 χ²(2) = 42.14, p < .001

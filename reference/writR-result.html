@@ -214,18 +214,13 @@ inline APA text and <code><a href="methods_text.html">methods_text()</a></code> 
 <span class="r-out co"><span class="r-pr">#&gt;</span> Report: ln(W) = 6.36, p = .064, r = .28, 95% CI [-.01, .52] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Methods: Normality of each group was checked with the Shapiro-Wilk test (rejected in at least one group). Assumptions were judged at alpha = .05. Therefore, the response len was compared across the levels of supp with the Wilcoxon rank sum exact test. The effect size was the rank-biserial correlation, with its 95% confidence interval. </span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">res</span>, <span class="st">"assumptions"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Index: &lt;check&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        check  group                                  test statistic    p.value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;char&gt; &lt;char&gt;                                &lt;char&gt;     &lt;num&gt;      &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:  variance   &lt;NA&gt; Levene's test (centred on the median) 1.2135721 0.27517646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       met   note</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;lgcl&gt; &lt;char&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:  FALSE   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   TRUE   &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   TRUE   &lt;NA&gt;</span>
+<span class="r-in"><span><span class="fu"><a href="check_assumptions.html">check_assumptions</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span>  <span class="co"># the checks behind the choice of test</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Assumption checks (alpha = 0.05)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  check     group test                                  statistic p    met</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality OJ    Shapiro-Wilk                          0.918     .024 no </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  normality VC    Shapiro-Wilk                          0.966     .428 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  variance        Levene's test (centred on the median) 1.21      .275 yes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Not met: normality. </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

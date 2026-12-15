@@ -106,8 +106,12 @@ named to label them (<code>line = fit1, curve = fit2</code>).</p></dd>
 and the columns of a <a href="writR-result.html">writR result</a>: <code>x</code> names the model,
 <code>estimate</code> is its Akaike weight, and <code>statistic</code>, <code>df</code>, <code>df.error</code> and
 <code>p.value</code> hold the F test or likelihood-ratio test against the model
-before it, when the two are nested linear or mixed models. <code>model</code> describes the model, and <code>n_par</code>, <code>r2</code>,
-<code>adj.r2</code>, <code>aic</code>, <code>bic</code>, <code>delta_aic</code>, <code>delta_bic</code> and <code>weight</code> are added.</p>
+before it, when the two are nested linear or mixed models. <code>model</code>
+describes the model; <code>n_par</code> is the number of parameters counted by AIC
+and BIC (the coefficients, the residual variance and, for mixed models,
+the variances and correlations of the random effects); <code>r2</code> (the
+marginal R squared for mixed models), <code>adj.r2</code>, <code>aic</code>, <code>bic</code>,
+<code>delta_aic</code>, <code>delta_bic</code> and <code>weight</code> are added.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -162,9 +166,9 @@ Statistics</em>, 9(1), 60-62. <a href="https://doi.org/10.1214/aoms/1177732360" 
 <span class="r-in"><span><span class="va">cmp</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Comparison of 3 models of mpg (n = 32)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Model       Terms             Parameters R²  AIC   ΔAIC  Akaike weight BIC  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  line        hp                2          .60 181.2 13.64 &lt; .01         185.6</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  quadratic   hp + hp^2         3          .76 167.6 0.00  .95           173.5</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  exponential exponential curve 2          .69 173.6 6.02  .05           178.0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  line        hp                3          .60 181.2 13.64 &lt; .01         185.6</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  quadratic   hp + hp^2         4          .76 167.6 0.00  .95           173.5</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  exponential exponential curve 3          .69 173.6 6.02  .05           178.0</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  F test (vs previous)      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  F(1, 29) = 18.27, p &lt; .001</span>

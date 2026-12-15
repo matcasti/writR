@@ -175,15 +175,15 @@ methods_text(list(t1, bp, steps))
 #> chi-squared test with Yates' continuity correction for sex and smoker
 #> and the two-sample t-test for age, bmi and sbp_pre. Effect sizes were
 #> Hedges' g (bias-corrected standardized mean difference) and Cramer's V
-#> (bias-adjusted), with 95% confidence intervals. The response sbp_post
-#> was compared across the levels of arm with the two-sample t-test. The
-#> effect size was Hedges' g (bias-corrected standardized mean
-#> difference), with its 95% confidence interval. The response steps was
-#> compared across the levels of activity with the Kruskal-Wallis rank sum
-#> test, because normality was rejected in at least one group. The effect
-#> size was rank epsilon squared, with its 95% confidence interval.
-#> Analyses were run in R (version 4.6.2) with the writR package (version
-#> 2.0.0).
+#> (bias-adjusted), with 95% confidence intervals. The response systolic
+#> pressure after 12 weeks was compared across the levels of arm with the
+#> two-sample t-test. The effect size was Hedges' g (bias-corrected
+#> standardized mean difference), with its 95% confidence interval. The
+#> response daily steps was compared across the levels of physical
+#> activity with the Kruskal-Wallis rank sum test, because normality was
+#> rejected in at least one group. The effect size was rank epsilon
+#> squared, with its 95% confidence interval. Analyses were run in R
+#> (version 4.6.2) with the writR package (version 2.0.0).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815

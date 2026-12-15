@@ -77,9 +77,10 @@ result](https://matcasti.github.io/writR/reference/writR-result.md): `x`
 holds the parameter and `estimate` its value with its confidence
 interval; `std.error` and `description` (what the parameter means) are
 added. The residual standard deviation, pseudo R squared, AIC and BIC
-are in `attr(, "info")$fit`, the checks in `attr(, "assumptions")` and
-the fitted [`stats::nls()`](https://rdrr.io/r/stats/nls.html) model in
-`attr(, "model")`.
+are in `attr(, "info")$fit`, the checks in
+[`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
+and the fitted [`stats::nls()`](https://rdrr.io/r/stats/nls.html) model
+in `attr(, "model")`.
 
 ## Details
 

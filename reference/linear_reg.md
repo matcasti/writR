@@ -71,8 +71,9 @@ holds the coefficient, `estimate` the unstandardized coefficient *b*
 with its confidence interval, `statistic` and `df` its t test;
 `std.error`, `beta`, `beta.low` and `beta.high` are added. The model
 test, R squared, adjusted R squared, AIC and BIC are in
-`attr(, "info")$fit`, the checks in `attr(, "assumptions")` and the
-fitted [`stats::lm()`](https://rdrr.io/r/stats/lm.html) model in
+`attr(, "info")$fit`, the checks in
+[`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
+and the fitted [`stats::lm()`](https://rdrr.io/r/stats/lm.html) model in
 `attr(, "model")`.
 
 ## Details

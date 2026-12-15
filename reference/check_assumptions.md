@@ -31,7 +31,8 @@ print(x, ...)
 
 - data:
 
-  A data frame.
+  A data frame, or a result of writR to show the checks it kept (then
+  `x` and `y` are left out).
 
 - x:
 
@@ -74,8 +75,15 @@ A `data.table` with one row per check and the columns `check`
 ## Details
 
 Every result of writR keeps this table, so that the choice of test can
-be audited later with `attr(result, "assumptions")` or explained with
+be audited later with `check_assumptions(result)` (or
+`attr(result, "assumptions")`) or explained with
 [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md).
+For models
+([`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md),
+[`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md),
+[`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md))
+this is the way to see the full checks behind the one-line summary that
+[`print()`](https://rdrr.io/r/base/print.html) shows.
 
 ## References
 
@@ -128,4 +136,19 @@ check_assumptions(stroop, time, score, rowid = subject, paired = TRUE)
 #>                                                                 
 #>  Greenhouse-Geisser epsilon = 0.870, Huynh-Feldt epsilon = 0.894
 #>   Not met: sphericity. 
+
+# The checks kept by a result, such as a regression model
+check_assumptions(linear_reg(mtcars, c(hp, wt), mpg))
+#> <writR> Assumption checks (alpha = 0.05)
+#>  check             group      test                        statistic p    met
+#>  normality         residuals  Shapiro-Wilk                0.928     .034 no 
+#>  variance          residuals  Breusch-Pagan (studentized) 0.881     .644 yes
+#>  multicollinearity predictors Variance inflation factor   1.77           yes
+#>  influence         rows       Cook's distance             0.424          yes
+#>  note                            
+#>                                  
+#>  df = 2                          
+#>  largest for hp                  
+#>  largest at row Chrysler Imperial
+#>   Not met: normality. 
 ```

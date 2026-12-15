@@ -226,20 +226,19 @@ compared:</p>
 </h3>
 <p>Four checks are run on every linear model:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">fit</span>, <span class="st">"assumptions"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Index: &lt;check&gt;</span></span>
-<span><span class="co">#&gt;                check      group                        test  statistic</span></span>
-<span><span class="co">#&gt;               &lt;char&gt;     &lt;char&gt;                      &lt;char&gt;      &lt;num&gt;</span></span>
-<span><span class="co">#&gt; 1:         normality  residuals                Shapiro-Wilk 0.98488560</span></span>
-<span><span class="co">#&gt; 2:          variance  residuals Breusch-Pagan (studentized) 0.10956076</span></span>
-<span><span class="co">#&gt; 3: multicollinearity predictors   Variance inflation factor 1.03635134</span></span>
-<span><span class="co">#&gt; 4:         influence       rows             Cook's distance 0.07818861</span></span>
-<span><span class="co">#&gt;      p.value    met              note</span></span>
-<span><span class="co">#&gt;        &lt;num&gt; &lt;lgcl&gt;            &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1: 0.2006582   TRUE              &lt;NA&gt;</span></span>
-<span><span class="co">#&gt; 2: 0.9906659   TRUE            df = 3</span></span>
-<span><span class="co">#&gt; 3:        NA   TRUE   largest for age</span></span>
-<span><span class="co">#&gt; 4:        NA   TRUE largest at row 45</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/check_assumptions.html">check_assumptions</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; &lt;writR&gt; Assumption checks (alpha = 0.05)</span></span>
+<span><span class="co">#&gt;  check             group      test                        statistic p    met</span></span>
+<span><span class="co">#&gt;  normality         residuals  Shapiro-Wilk                0.985     .201 yes</span></span>
+<span><span class="co">#&gt;  variance          residuals  Breusch-Pagan (studentized) 0.110     .991 yes</span></span>
+<span><span class="co">#&gt;  multicollinearity predictors Variance inflation factor   1.04           yes</span></span>
+<span><span class="co">#&gt;  influence         rows       Cook's distance             0.0782         yes</span></span>
+<span><span class="co">#&gt;  note             </span></span>
+<span><span class="co">#&gt;                   </span></span>
+<span><span class="co">#&gt;  df = 3           </span></span>
+<span><span class="co">#&gt;  largest for age  </span></span>
+<span><span class="co">#&gt;  largest at row 45</span></span>
+<span><span class="co">#&gt;   All met.</span></span></code></pre></div>
 <ul>
 <li>
 <strong>Normality of the residuals</strong> (Shapiro-Wilk). With
@@ -413,9 +412,9 @@ methods text says so:</p>
 <span><span class="va">cmp_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_models.html">compare_models</a></span><span class="op">(</span>intercepts <span class="op">=</span> <span class="va">intercepts</span>, slopes <span class="op">=</span> <span class="va">slopes</span><span class="op">)</span></span>
 <span><span class="va">cmp_mixed</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Comparison of 2 models of Reaction (n = 180)</span></span>
-<span><span class="co">#&gt;  Model      Terms                       Parameters R²  AIC    ΔAIC </span></span>
-<span><span class="co">#&gt;  intercepts Days + (1 | Subject)        4          .28 1802.1 38.14</span></span>
-<span><span class="co">#&gt;  slopes     Days + (1 + Days | Subject) 6          .28 1763.9 0.00 </span></span>
+<span><span class="co">#&gt;  Model      Terms                       Parameters Marginal R² AIC    ΔAIC </span></span>
+<span><span class="co">#&gt;  intercepts Days + (1 | Subject)        4          .28         1802.1 38.14</span></span>
+<span><span class="co">#&gt;  slopes     Days + (1 + Days | Subject) 6          .28         1763.9 0.00 </span></span>
 <span><span class="co">#&gt;  Akaike weight BIC    Test (vs previous)     </span></span>
 <span><span class="co">#&gt;  &lt; .01         1814.9                        </span></span>
 <span><span class="co">#&gt;  1.00          1783.1 χ²(2) = 42.14, p &lt; .001</span></span>
@@ -640,9 +639,9 @@ whether the added terms improve the fit:</p>
 <span><span class="va">cmp</span></span>
 <span><span class="co">#&gt; &lt;writR&gt; Comparison of 3 models of mpg (n = 32)</span></span>
 <span><span class="co">#&gt;  Model       Terms             Parameters R²  AIC   ΔAIC  Akaike weight BIC  </span></span>
-<span><span class="co">#&gt;  line        hp                2          .60 181.2 13.64 &lt; .01         185.6</span></span>
-<span><span class="co">#&gt;  quadratic   hp + hp^2         3          .76 167.6 0.00  .95           173.5</span></span>
-<span><span class="co">#&gt;  exponential exponential curve 2          .69 173.6 6.02  .05           178.0</span></span>
+<span><span class="co">#&gt;  line        hp                3          .60 181.2 13.64 &lt; .01         185.6</span></span>
+<span><span class="co">#&gt;  quadratic   hp + hp^2         4          .76 167.6 0.00  .95           173.5</span></span>
+<span><span class="co">#&gt;  exponential exponential curve 3          .69 173.6 6.02  .05           178.0</span></span>
 <span><span class="co">#&gt;  F test (vs previous)      </span></span>
 <span><span class="co">#&gt;                            </span></span>
 <span><span class="co">#&gt;  F(1, 29) = 18.27, p &lt; .001</span></span>
@@ -708,9 +707,9 @@ terms that cannot be estimated.</p>
 <span><span class="co">#&gt;  [-10.80, -5.86]</span></span>
 <span><span class="fu"><a href="../reference/report_table.html">report_table</a></span><span class="op">(</span><span class="va">cmp</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Model       Terms             Parameters R²  AIC   ΔAIC  Akaike weight BIC  </span></span>
-<span><span class="co">#&gt;  line        hp                2          .60 181.2 13.64 &lt; .01         185.6</span></span>
-<span><span class="co">#&gt;  quadratic   hp + hp^2         3          .76 167.6 0.00  .95           173.5</span></span>
-<span><span class="co">#&gt;  exponential exponential curve 2          .69 173.6 6.02  .05           178.0</span></span>
+<span><span class="co">#&gt;  line        hp                3          .60 181.2 13.64 &lt; .01         185.6</span></span>
+<span><span class="co">#&gt;  quadratic   hp + hp^2         4          .76 167.6 0.00  .95           173.5</span></span>
+<span><span class="co">#&gt;  exponential exponential curve 3          .69 173.6 6.02  .05           178.0</span></span>
 <span><span class="co">#&gt;  F test (vs previous)      </span></span>
 <span><span class="co">#&gt;                            </span></span>
 <span><span class="co">#&gt;  F(1, 29) = 18.27, p &lt; .001</span></span>

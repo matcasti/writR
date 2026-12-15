@@ -13,7 +13,9 @@ text and described in a methods paragraph.
   chooses the test from the data: one-sample, two-sample, k-sample or
   contingency, parametric or rank-based, from the assumption checks.
   [`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
-  runs the checks on their own.
+  runs the checks on their own, and `check_assumptions(result)` shows
+  the full checks that any result kept (for a model, those behind the
+  one-line summary of [`print()`](https://rdrr.io/r/base/print.html)).
 - Correlations:
   [`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md)
   (Pearson, Spearman, Kendall and the percentage bend correlation, each
@@ -84,10 +86,11 @@ text and described in a methods paragraph.
     as a formula with its starting values, and reports each parameter
     with what it means.
   - [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
-    compares models of the same rows by AIC, BIC and Akaike weights,
-    nested linear models with the extra sum-of-squares F test and nested
-    mixed models with a likelihood-ratio test (refitting REML fits by
-    maximum likelihood).
+    compares models of the same rows by AIC, BIC and Akaike weights
+    (each model described by the terms of its formula, with the number
+    of parameters that AIC counts), nested linear models with the extra
+    sum-of-squares F test and nested mixed models with a
+    likelihood-ratio test (refitting REML fits by maximum likelihood).
   - All four print, plot (the fitted line or curve with its confidence
     band, lines by group, or the coefficients), and go into
     [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),

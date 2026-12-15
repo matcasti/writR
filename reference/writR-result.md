@@ -154,16 +154,11 @@ summary(res)
 #> Report: ln(W) = 6.36, p = .064, r = .28, 95% CI [-.01, .52] 
 #> 
 #> Methods: Normality of each group was checked with the Shapiro-Wilk test (rejected in at least one group). Assumptions were judged at alpha = .05. Therefore, the response len was compared across the levels of supp with the Wilcoxon rank sum exact test. The effect size was the rank-biserial correlation, with its 95% confidence interval. 
-attr(res, "assumptions")
-#> Index: <check>
-#>        check  group                                  test statistic    p.value
-#>       <char> <char>                                <char>     <num>      <num>
-#> 1: normality     OJ                          Shapiro-Wilk 0.9178434 0.02358773
-#> 2: normality     VC                          Shapiro-Wilk 0.9656715 0.42844646
-#> 3:  variance   <NA> Levene's test (centred on the median) 1.2135721 0.27517646
-#>       met   note
-#>    <lgcl> <char>
-#> 1:  FALSE   <NA>
-#> 2:   TRUE   <NA>
-#> 3:   TRUE   <NA>
+check_assumptions(res)  # the checks behind the choice of test
+#> <writR> Assumption checks (alpha = 0.05)
+#>  check     group test                                  statistic p    met
+#>  normality OJ    Shapiro-Wilk                          0.918     .024 no 
+#>  normality VC    Shapiro-Wilk                          0.966     .428 yes
+#>  variance        Levene's test (centred on the median) 1.21      .275 yes
+#>   Not met: normality. 
 ```

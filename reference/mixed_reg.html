@@ -174,7 +174,7 @@ coefficient and the columns of a <a href="writR-result.html">writR result</a>, a
 and conditional R squared, the ICC, AIC and BIC), the test of each term
 (<code>$anova</code>), the standard deviations of the random effects (<code>$random</code>) and
 their correlations (<code>$correlations</code>); the checks are in
-<code>attr(, "assumptions")</code> and the fitted model in <code>attr(, "model")</code>.</p>
+<code><a href="check_assumptions.html">check_assumptions()</a></code> and the fitted model in <code>attr(, "model")</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -319,9 +319,9 @@ and mixed ANOVA of balanced designs.</p></div>
 <span class="r-in"><span><span class="va">intercepts</span> <span class="op">&lt;-</span> <span class="fu">mixed_reg</span><span class="op">(</span><span class="fu">lme4</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">sleepstudy</a></span>, <span class="va">Days</span>, <span class="va">Reaction</span>, group <span class="op">=</span> <span class="va">Subject</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="compare_models.html">compare_models</a></span><span class="op">(</span>intercepts <span class="op">=</span> <span class="va">intercepts</span>, slopes <span class="op">=</span> <span class="va">slopes</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Comparison of 2 models of Reaction (n = 180)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Model      Terms                       Parameters R²  AIC    ΔAIC </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  intercepts Days + (1 | Subject)        4          .28 1802.1 38.14</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  slopes     Days + (1 + Days | Subject) 6          .28 1763.9 0.00 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Model      Terms                       Parameters Marginal R² AIC    ΔAIC </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  intercepts Days + (1 | Subject)        4          .28         1802.1 38.14</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  slopes     Days + (1 + Days | Subject) 6          .28         1763.9 0.00 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Akaike weight BIC    Test (vs previous)     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  &lt; .01         1814.9                        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  1.00          1783.1 χ²(2) = 42.14, p &lt; .001</span>

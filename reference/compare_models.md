@@ -35,8 +35,11 @@ result](https://matcasti.github.io/writR/reference/writR-result.md): `x`
 names the model, `estimate` is its Akaike weight, and `statistic`, `df`,
 `df.error` and `p.value` hold the F test or likelihood-ratio test
 against the model before it, when the two are nested linear or mixed
-models. `model` describes the model, and `n_par`, `r2`, `adj.r2`, `aic`,
-`bic`, `delta_aic`, `delta_bic` and `weight` are added.
+models. `model` describes the model; `n_par` is the number of parameters
+counted by AIC and BIC (the coefficients, the residual variance and, for
+mixed models, the variances and correlations of the random effects);
+`r2` (the marginal R squared for mixed models), `adj.r2`, `aic`, `bic`,
+`delta_aic`, `delta_bic` and `weight` are added.
 
 ## Details
 
@@ -103,9 +106,9 @@ cmp <- compare_models(line = line, quadratic = quadratic, exponential = exponent
 cmp
 #> <writR> Comparison of 3 models of mpg (n = 32)
 #>  Model       Terms             Parameters R²  AIC   ΔAIC  Akaike weight BIC  
-#>  line        hp                2          .60 181.2 13.64 < .01         185.6
-#>  quadratic   hp + hp^2         3          .76 167.6 0.00  .95           173.5
-#>  exponential exponential curve 2          .69 173.6 6.02  .05           178.0
+#>  line        hp                3          .60 181.2 13.64 < .01         185.6
+#>  quadratic   hp + hp^2         4          .76 167.6 0.00  .95           173.5
+#>  exponential exponential curve 3          .69 173.6 6.02  .05           178.0
 #>  F test (vs previous)      
 #>                            
 #>  F(1, 29) = 18.27, p < .001

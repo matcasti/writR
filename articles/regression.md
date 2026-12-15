@@ -114,20 +114,19 @@ Four checks are run on every linear model:
 
 ``` r
 
-attr(fit, "assumptions")
-#> Index: <check>
-#>                check      group                        test  statistic
-#>               <char>     <char>                      <char>      <num>
-#> 1:         normality  residuals                Shapiro-Wilk 0.98488560
-#> 2:          variance  residuals Breusch-Pagan (studentized) 0.10956076
-#> 3: multicollinearity predictors   Variance inflation factor 1.03635134
-#> 4:         influence       rows             Cook's distance 0.07818861
-#>      p.value    met              note
-#>        <num> <lgcl>            <char>
-#> 1: 0.2006582   TRUE              <NA>
-#> 2: 0.9906659   TRUE            df = 3
-#> 3:        NA   TRUE   largest for age
-#> 4:        NA   TRUE largest at row 45
+check_assumptions(fit)
+#> <writR> Assumption checks (alpha = 0.05)
+#>  check             group      test                        statistic p    met
+#>  normality         residuals  Shapiro-Wilk                0.985     .201 yes
+#>  variance          residuals  Breusch-Pagan (studentized) 0.110     .991 yes
+#>  multicollinearity predictors Variance inflation factor   1.04           yes
+#>  influence         rows       Cook's distance             0.0782         yes
+#>  note             
+#>                   
+#>  df = 3           
+#>  largest for age  
+#>  largest at row 45
+#>   All met.
 ```
 
 - **Normality of the residuals** (Shapiro-Wilk). With more than 5000
@@ -321,9 +320,9 @@ intercepts <- mixed_reg(sleep, Days, Reaction, group = Subject)
 cmp_mixed <- compare_models(intercepts = intercepts, slopes = slopes)
 cmp_mixed
 #> <writR> Comparison of 2 models of Reaction (n = 180)
-#>  Model      Terms                       Parameters R²  AIC    ΔAIC 
-#>  intercepts Days + (1 | Subject)        4          .28 1802.1 38.14
-#>  slopes     Days + (1 + Days | Subject) 6          .28 1763.9 0.00 
+#>  Model      Terms                       Parameters Marginal R² AIC    ΔAIC 
+#>  intercepts Days + (1 | Subject)        4          .28         1802.1 38.14
+#>  slopes     Days + (1 + Days | Subject) 6          .28         1763.9 0.00 
 #>  Akaike weight BIC    Test (vs previous)     
 #>  < .01         1814.9                        
 #>  1.00          1783.1 χ²(2) = 42.14, p < .001
@@ -535,9 +534,9 @@ cmp <- compare_models(
 cmp
 #> <writR> Comparison of 3 models of mpg (n = 32)
 #>  Model       Terms             Parameters R²  AIC   ΔAIC  Akaike weight BIC  
-#>  line        hp                2          .60 181.2 13.64 < .01         185.6
-#>  quadratic   hp + hp^2         3          .76 167.6 0.00  .95           173.5
-#>  exponential exponential curve 2          .69 173.6 6.02  .05           178.0
+#>  line        hp                3          .60 181.2 13.64 < .01         185.6
+#>  quadratic   hp + hp^2         4          .76 167.6 0.00  .95           173.5
+#>  exponential exponential curve 3          .69 173.6 6.02  .05           178.0
 #>  F test (vs previous)      
 #>                            
 #>  F(1, 29) = 18.27, p < .001
@@ -616,9 +615,9 @@ report_table(fit)
 #>  [-10.80, -5.86]
 report_table(cmp)
 #>  Model       Terms             Parameters R²  AIC   ΔAIC  Akaike weight BIC  
-#>  line        hp                2          .60 181.2 13.64 < .01         185.6
-#>  quadratic   hp + hp^2         3          .76 167.6 0.00  .95           173.5
-#>  exponential exponential curve 2          .69 173.6 6.02  .05           178.0
+#>  line        hp                3          .60 181.2 13.64 < .01         185.6
+#>  quadratic   hp + hp^2         4          .76 167.6 0.00  .95           173.5
+#>  exponential exponential curve 3          .69 173.6 6.02  .05           178.0
 #>  F test (vs previous)      
 #>                            
 #>  F(1, 29) = 18.27, p < .001
