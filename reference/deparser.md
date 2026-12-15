@@ -21,3 +21,7 @@ deparser(x, character.only = FALSE, ...)
 - ...:
 
   Currently not used.
+
+## Value
+
+A character vector of column names, or `NULL`.
