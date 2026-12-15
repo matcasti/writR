@@ -12,8 +12,10 @@ statistical software files, and simulated data for teaching.
 ## Test environments
 
 * Local: Ubuntu 24.04, R 4.3.3.
-* GitHub Actions: Ubuntu (R devel, release and oldrel-1), macOS (R release)
-  and Windows (R release and R 4.1).
+* GitHub Actions: Ubuntu (R-devel 2026-12-13 r91077, R 4.6.2 and R 4.5.3),
+  macOS (R 4.6.2) and Windows (R 4.6.2 and R 4.2.3).
+* GitHub Actions, with the CRAN incoming checks (remote ones included) and
+  `urlchecker::url_check()`: Ubuntu, R 4.6.2.
 
 ## R CMD check results
 
