@@ -2,7 +2,7 @@ Package: writR
 Title: Inferential Statistics and Reporting in APA Style
 Version: 2.0.0
 Authors@R: 
-    person("Matías", "Castillo-Aguilar", , "matcasti@umag.cl", role = c("aut", "cre", "cph"),
+    person("Matías", "Castillo-Aguilar", , "m99castillo@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7291-247X"))
 Description: Chooses, runs and reports the usual inferential tests for one,
     two or more groups, independent or repeated measures, correlations and

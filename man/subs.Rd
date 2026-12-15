@@ -4,7 +4,7 @@
 \alias{subs}
 \title{Always returns the outermost expression}
 \source{
-\url{https://stackoverflow.com/a/26558733}
+Adapted from Stack Overflow answer 26558733.
 }
 \usage{
 subs(x, env, ...)
