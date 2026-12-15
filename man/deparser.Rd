@@ -13,6 +13,9 @@ deparser(x, character.only = FALSE, ...)
 
 \item{...}{Currently not used.}
 }
+\value{
+A character vector of column names, or \code{NULL}.
+}
 \description{
 Get the deparsed value of the outermost expression
 }

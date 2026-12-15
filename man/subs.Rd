@@ -16,6 +16,9 @@ subs(x, env, ...)
 
 \item{...}{Currently not used.}
 }
+\value{
+The expression as written by the outermost caller.
+}
 \description{
 Always returns the outermost expression
 }

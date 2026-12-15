@@ -4,7 +4,8 @@
 #' @param env The last environment in which to search `x`. Default is missing.
 #' @param ... Currently not used.
 #'
-#' @source <https://stackoverflow.com/a/26558733>
+#' @source Adapted from Stack Overflow answer 26558733.
+#' @returns The expression as written by the outermost caller.
 #' @keywords internal
 
 subs <- function(x, env, ...) {
@@ -31,6 +32,7 @@ subs <- function(x, env, ...) {
 #' @param x An expression from which to capture the outermost expression.
 #' @param character.only whether to treat `x` as a character. Default is FALSE.
 #' @param ... Currently not used.
+#' @returns A character vector of column names, or `NULL`.
 #' @keywords internal
 
 deparser <- function(x, character.only = FALSE, ...) {

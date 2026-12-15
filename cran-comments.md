@@ -5,8 +5,9 @@ tests, runs the test that fits and reports it in the style of the American
 Psychological Association: the sentence of the results section, effect sizes
 with their confidence intervals, figures, tables for manuscripts and a
 methods paragraph with references, alone or together in a Word, HTML or
-Markdown report. It also has correlation, equivalence and post-hoc tests and
-simulated data for teaching.
+Markdown report. It also has correlation, equivalence and post-hoc tests,
+linear, mixed and nonlinear regression, a reader for spreadsheet and
+statistical software files, and simulated data for teaching.
 
 ## Test environments
 
@@ -24,7 +25,13 @@ simulated data for teaching.
 
 * `write_report()` writes only to the file the user names; its example writes
   to `tempdir()` and needs pandoc, so it is wrapped in `\donttest{}`.
-* Examples, tests and vignettes reset every option they set.
+* Examples, tests and vignettes reset every option they set, and write
+  only to `tempdir()`.
+* `read_data()` uses readxl and haven, in Suggests, only for Excel, SPSS,
+  Stata and SAS files, and says how to install them when they are missing;
+  tests that need them are skipped without them.
+* The example files in `inst/extdata` are simulated data made for the
+  package.
 
 ## Reverse dependencies
 

@@ -19,8 +19,14 @@ Description: Chooses, runs and reports the usual inferential tests for one,
     regression report their checks (Breusch-Pagan, variance inflation,
     Cook's distance), standardized coefficients and, when the variance is
     not constant, heteroscedasticity-consistent standard errors (Long and
-    Ervin, 2000 <doi:10.1080/00031305.2000.10474549>), and competing models
-    are compared with information criteria. Results are written as
+    Ervin, 2000 <doi:10.1080/00031305.2000.10474549>). Linear mixed models
+    for grouped and repeated data (Bates et al., 2015
+    <doi:10.18637/jss.v067.i01>) report Kenward-Roger tests (Kenward and
+    Roger, 1997 <doi:10.2307/2533558>) and marginal and conditional R
+    squared, and competing models are compared with information criteria.
+    Data are read from spreadsheet, text and statistical software files,
+    with decimal commas, missing-value codes and variable labels handled.
+    Results are written as
     the sentences of a results section in the style of the American
     Psychological Association, together with a methods paragraph with its
     references, a figure of the data, tables for manuscripts and a Word,
