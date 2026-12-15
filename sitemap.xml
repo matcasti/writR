@@ -4,6 +4,7 @@
 <url><loc>https://matcasti.github.io/writR/CONTRIBUTING.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/LICENSE.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/SUPPORT.html</loc></url>
+<url><loc>https://matcasti.github.io/writR/articles/beginners.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/categorical.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/choosing-a-test.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/articles/correlations.html</loc></url>
@@ -54,6 +55,7 @@
 <url><loc>https://matcasti.github.io/writR/reference/pairs_two_sample.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/pairwise_test.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/plot.writR.html</loc></url>
+<url><loc>https://matcasti.github.io/writR/reference/read_data.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/report_table.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/results_text.html</loc></url>
 <url><loc>https://matcasti.github.io/writR/reference/rm_anova.html</loc></url>

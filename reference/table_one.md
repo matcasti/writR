@@ -37,7 +37,8 @@ table_one(
 
   The response variables, with or without quotes: `c(age, bmi)`,
   `c("age", "bmi")` or a range such as `age:bmi`. Defaults to every
-  column except `x` and `rowid`.
+  column except `x`, `rowid` and identifiers (text columns, or columns
+  named `id`, with a different value in each row).
 
 - type:
 

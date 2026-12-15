@@ -2,6 +2,7 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  articles/beginners: beginners.html
   articles/categorical: categorical.html
   articles/choosing-a-test: choosing-a-test.html
   articles/correlations: correlations.html
@@ -20,7 +21,7 @@ articles:
   articles/validation: validation.html
   articles/visual-tour: visual-tour.html
   articles/writR: writR.html
-last_built: 2026-12-15T00:38Z
+last_built: 2026-12-15T01:17Z
 urls:
   reference: https://matcasti.github.io/writR/reference
   article: https://matcasti.github.io/writR/articles

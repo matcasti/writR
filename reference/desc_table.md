@@ -29,7 +29,8 @@ plot(x, title = NULL, subtitle = NULL, ...)
 
   The columns to describe, with or without quotes: `c(age, bmi)`,
   `c("age", "bmi")` or a range such as `age:bmi`. Defaults to every
-  column except `by`.
+  column except `by` and identifiers (text columns, or columns named
+  `id`, with a different value in each row).
 
 - by:
 

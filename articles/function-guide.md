@@ -9,6 +9,10 @@ that prints in APA style and works with
 and
 [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md).
 
+New to R? The article [From a spreadsheet to your
+thesis](https://matcasti.github.io/writR/articles/beginners.md) walks
+through the whole path, from installing R to a Word document.
+
 ## Compare groups or conditions
 
 | Question | Function |
@@ -77,6 +81,7 @@ and
 
 | Question | Function |
 |----|----|
+| My data are in an Excel, csv, SPSS, Stata or SAS file | [`read_data()`](https://matcasti.github.io/writR/reference/read_data.md) |
 | My repeated measures are one column per time | [`to_long()`](https://matcasti.github.io/writR/reference/to_long.md) |
 | My data came from SPSS, Stata or SAS with variable labels | [`var_labels()`](https://matcasti.github.io/writR/reference/var_labels.md) |
 | Which rows does a test keep, after missing values? | [`clean_data()`](https://matcasti.github.io/writR/reference/clean_data.md) |

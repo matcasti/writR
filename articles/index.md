@@ -2,6 +2,13 @@
 
 ### All vignettes
 
+- [From a spreadsheet to your
+  thesis](https://matcasti.github.io/writR/articles/beginners.md):
+
+  For students who have never used R: install it, read your Excel or csv
+  file, choose the analysis, understand what R tells you and take the
+  text, tables and figures to Word.
+
 - [Categorical
   data](https://matcasti.github.io/writR/articles/categorical.md):
 

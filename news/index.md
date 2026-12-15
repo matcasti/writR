@@ -9,6 +9,30 @@ text and described in a methods paragraph.
 
 ### New features
 
+- For students and anyone new to R:
+  [`read_data()`](https://matcasti.github.io/writR/reference/read_data.md)
+  reads Excel, csv, text, SPSS, Stata and SAS files in one call. It
+  finds the separator, reads decimal commas, treats the usual marks
+  (`""`, `"NA"`, `"-"`) and codes given in `na` (such as `999`) as
+  missing, makes the column names easy to type while keeping the
+  originals as labels for the text and tables, and says what it changed
+  and what looks odd (a value such as 999 far from the rest, a column of
+  numbers stored as text). The article “From a spreadsheet to your
+  thesis” goes from installing R to a Word document.
+- Clearer errors for the usual slips: a column of numbers stored as text
+  points to
+  [`read_data()`](https://matcasti.github.io/writR/reference/read_data.md);
+  group and value columns given the other way round are reported as
+  swapped, with the call to write; a formula such as `y ~ group` gets
+  the call with the two columns; columns written as `data$col` or
+  `data[["col"]]` are accepted; and `read_data(file.csv)` without quotes
+  asks for them.
+- [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md),
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  leave identifiers (a text column, or a column named `id`, with a
+  different value in each row) out of their default columns, and say so.
 - [`autest()`](https://matcasti.github.io/writR/reference/autest.md)
   chooses the test from the data: one-sample, two-sample, k-sample or
   contingency, parametric or rank-based, from the assumption checks.

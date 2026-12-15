@@ -18,7 +18,8 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/writR.html">Get started</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"><span class="fa fa-fw fa-book"></span> Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/visual-tour.html">Visual tour</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/beginners.html">From a spreadsheet to your thesis</a></li>
+    <li><a class="dropdown-item" href="../articles/visual-tour.html">Visual tour</a></li>
     <li><a class="dropdown-item" href="../articles/function-guide.html">Which function do I need?</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-a-test.html">How writR chooses a test</a></li>
     <li><a class="dropdown-item" href="../articles/validation.html">Validation against reference packages</a></li>
@@ -73,7 +74,11 @@
 <p>A rewrite of the package. Every test now returns the same kind of result, checks its assumptions, reports an effect size with a two-sided confidence interval and can be printed, plotted, tabulated, written as text and described in a methods paragraph.</p>
 <div class="section level3">
 <h3 id="new-features-2-0-0">New features<a class="anchor" aria-label="anchor" href="#new-features-2-0-0"></a></h3>
-<ul><li>
+<ul><li>For students and anyone new to R: <code><a href="../reference/read_data.html">read_data()</a></code> reads Excel, csv, text, SPSS, Stata and SAS files in one call. It finds the separator, reads decimal commas, treats the usual marks (<code>""</code>, <code>"NA"</code>, <code>"-"</code>) and codes given in <code>na</code> (such as <code>999</code>) as missing, makes the column names easy to type while keeping the originals as labels for the text and tables, and says what it changed and what looks odd (a value such as 999 far from the rest, a column of numbers stored as text). The article “From a spreadsheet to your thesis” goes from installing R to a Word document.</li>
+<li>Clearer errors for the usual slips: a column of numbers stored as text points to <code><a href="../reference/read_data.html">read_data()</a></code>; group and value columns given the other way round are reported as swapped, with the call to write; a formula such as <code>y ~ group</code> gets the call with the two columns; columns written as <code>data$col</code> or <code>data[["col"]]</code> are accepted; and <code>read_data(file.csv)</code> without quotes asks for them.</li>
+<li>
+<code><a href="../reference/desc_table.html">desc_table()</a></code>, <code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> leave identifiers (a text column, or a column named <code>id</code>, with a different value in each row) out of their default columns, and say so.</li>
+<li>
 <code><a href="../reference/autest.html">autest()</a></code> chooses the test from the data: one-sample, two-sample, k-sample or contingency, parametric or rank-based, from the assumption checks. <code><a href="../reference/check_assumptions.html">check_assumptions()</a></code> runs the checks on their own, and <code>check_assumptions(result)</code> shows the full checks that any result kept (for a model, those behind the one-line summary of <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>).</li>
 <li>Correlations: <code><a href="../reference/corr_test.html">corr_test()</a></code> (Pearson, Spearman, Kendall and the percentage bend correlation, each with its confidence interval) and <code><a href="../reference/corr_matrix.html">corr_matrix()</a></code> (every pair, with adjusted p values and a heat map).</li>
 <li>Equivalence tests: <code><a href="../reference/equivalence_test.html">equivalence_test()</a></code> runs two one-sided tests (TOST) for independent, paired and one-sample designs, with bounds in raw units or in standard deviations.</li>
