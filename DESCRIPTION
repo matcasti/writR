@@ -43,15 +43,18 @@ Imports:
     lmerTest,
     pbkrtest,
     stats,
+    tools,
     utils,
     WRS2
 Suggests: 
     car,
     covr,
+    haven,
     knitr,
     lmtest,
     performance,
     PMCMRplus,
+    readxl,
     reformulas,
     rmarkdown,
     sandwich,

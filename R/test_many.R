@@ -10,7 +10,8 @@
 #' @inheritParams autest
 #' @param vars The response variables, with or without quotes:
 #'   `c(age, bmi)`, `c("age", "bmi")` or a range such as `age:bmi`.
-#'   Defaults to every column except `x` and `rowid`.
+#'   Defaults to every column except `x`, `rowid` and identifiers (text
+#'   columns, or columns named `id`, with a different value in each row).
 #' @param x The grouping variable, with or without quotes, or `NULL`.
 #' @param rowid The subject identifier for paired designs, with or without
 #'   quotes.
@@ -40,7 +41,7 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
   vars <- .select_cols(substitute(vars), data, env, "vars")
   rowid <- .select_cols(substitute(rowid), data, env, "rowid")
   if (!is.null(x)) .check_columns(data, x, "x")
-  vars <- vars %||% setdiff(names(data), c(x, rowid))
+  if (is.null(vars)) vars <- as.vector(.default_vars(data, c(x, rowid)))
   if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
   .check_columns(data, vars, "vars")
   .check_choice(p.adjust.method, "p.adjust.method", stats::p.adjust.methods)
@@ -135,7 +136,7 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
   .check_columns(data, x, "x")
   .check_flag(markdown, "markdown")
   .check_flag(overall, "overall")
-  vars <- vars %||% setdiff(names(data), x)
+  if (is.null(vars)) vars <- as.vector(.default_vars(data, x))
   d <- data[!is.na(data[[x]]), , drop = FALSE]
   desc <- do.call(desc_table, list(d, vars, by = x, type = type, digits = digits))
   tests <- do.call(test_many, c(list(d, x = x, vars = vars, type = type,

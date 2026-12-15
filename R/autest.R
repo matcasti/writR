@@ -39,6 +39,7 @@ autest <- function(data, x = NULL, y,
   if (length(x)) .check_columns(data, x, "x")
   type <- if (missing(type)) "auto" else type
 
+  if (length(x)) .check_swapped(data, x, y, "autest")
   yv <- data[[y]]
   if (is.factor(yv) || is.character(yv) || is.logical(yv)) {
     ctype <- if (type %in% c("auto", "p", "exact")) type else "auto"

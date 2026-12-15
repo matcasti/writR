@@ -69,10 +69,53 @@ NULL
 #' Assert that a response is numeric.
 #' @noRd
 .check_numeric <- function(v, name) {
-  if (!is.numeric(v))
-    stop(sprintf("The response \"%s\" must be numeric, not %s.", name, class(v)[1L]),
-         call. = FALSE)
-  invisible(v)
+  if (is.numeric(v)) return(invisible(v))
+  txt <- trimws(as.character(v[!is.na(v)]))
+  txt <- txt[nzchar(txt)]
+  isnum <- grepl("^[-+]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][-+]?[0-9]+)?$", txt)
+  hint <- if (length(txt) && mean(isnum) >= 0.8) {
+    odd <- unique(txt[!isnum])
+    sprintf(paste0(" It holds numbers stored as text (for example \"%s\")%s. ",
+                   "Read the file with read_data(), which turns them into numbers%s."),
+            txt[isnum][1L],
+            if (length(odd)) sprintf(", along with %s", .short_list(paste0("\"", odd, "\"")))
+            else "",
+            if (length(odd)) " and lets you mark those other entries as missing with `na`"
+            else "")
+  } else ""
+  stop(sprintf("The response \"%s\" must be numeric, not %s.%s", name, class(v)[1L], hint),
+       call. = FALSE)
+}
+
+#' Stop when `x` or `y` is missing, with a hint when a formula was given.
+#' @noRd
+.stop_xy <- function(xe, fn, roles) {
+  if (is.call(xe) && identical(xe[[1L]], as.name("~")) && length(xe) == 3L)
+    stop(sprintf(paste0("writR takes the names of the columns, not a formula: ",
+                        "write %s(data, x = %s, y = %s)."),
+                 fn, deparse1(xe[[3L]]), deparse1(xe[[2L]])), call. = FALSE)
+  stop(sprintf("`x` and `y` must both be given: %s.", roles), call. = FALSE)
+}
+
+#' Stop when the group and value columns look swapped.
+#' @noRd
+.check_swapped <- function(data, x, y, fn) {
+  if (length(x) != 1L || length(y) != 1L || !all(c(x, y) %in% names(data))) return(invisible())
+  xv <- data[[x]]
+  yv <- data[[y]]
+  if (!is.numeric(xv)) return(invisible())
+  nx <- length(unique(xv[!is.na(xv)]))
+  ny <- length(unique(yv[!is.na(yv)]))
+  # `y` holding text, or few values while `x` has many distinct numbers
+  # (half the rows or more), means the value column went to `x`.
+  few_y <- !is.numeric(yv) || (ny <= 10L && nx >= 0.5 * sum(!is.na(xv)))
+  if (nx > 10L && nx > ny && few_y)
+    stop(sprintf(paste0("`x` and `y` look swapped: \"%s\" holds %d different numbers and ",
+                        "\"%s\" only %d groups. `x` is the column of groups and `y` ",
+                        "the column of values: write %s(data, x = \"%s\", y = \"%s\")."),
+                 x, nx, y, ny, if (fn == "two_sample" && ny > 2L) "k_sample" else fn,
+                 y, x), call. = FALSE)
+  invisible()
 }
 
 #' Map the `type` argument to a test family.
@@ -193,6 +236,13 @@ NULL
   if (is.null(expr)) return(NULL)
   nms <- names(data)
   if (is.symbol(expr) && as.character(expr) %in% nms) return(as.character(expr))
+  # `data$col` and `data[["col"]]` name the column `col`.
+  if (is.call(expr) && length(expr) == 3L && (identical(expr[[1L]], as.name("$")) ||
+                                              identical(expr[[1L]], as.name("[[")))) {
+    col <- expr[[3L]]
+    if ((is.symbol(col) || is.character(col)) && as.character(col) %in% nms)
+      return(as.character(col))
+  }
   if (is.call(expr) && identical(expr[[1L]], as.name("c")))
     return(unlist(lapply(as.list(expr)[-1L], .select_cols, data = data, env = env, arg = arg)))
   if (is.call(expr) && identical(expr[[1L]], as.name(":")) && length(expr) == 3L) {
@@ -229,4 +279,29 @@ NULL
            "McNemar's test (continuity correction)", m)
   m <- sub("^McNemar's Chi-squared test$", "McNemar's test", m)
   sub(" with continuity correction$", "", m)
+}
+
+#' The columns to use when `vars` is not given: all but `drop` and the
+#' identifiers (text with a different value in each row, or a column named
+#' "id" with one), which are kept in the "skipped" attribute.
+#' @noRd
+.default_vars <- function(data, drop) {
+  vars <- setdiff(names(data), drop)
+  id <- vapply(vars, function(v) {
+    x <- data[[v]]
+    x <- x[!is.na(x)]
+    n <- length(x)
+    n >= 10L && !anyDuplicated(x) &&
+      (is.character(x) || is.factor(x) || grepl("(^|[_. ])id$", tolower(v)))
+  }, NA)
+  structure(vars[!id], skipped = vars[id])
+}
+
+#' A note on the identifiers left out of a table.
+#' @noRd
+.skipped_note <- function(skipped) {
+  if (!length(skipped)) return(invisible())
+  cat(sprintf("Left out %s (a different value in each row); name %s in `vars` to include %s.\n",
+              .short_list(skipped), if (length(skipped) > 1L) "them" else "it",
+              if (length(skipped) > 1L) "them" else "it"))
 }

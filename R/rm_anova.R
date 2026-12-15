@@ -67,7 +67,9 @@ rm_anova <- function(data, x, y,
   dots$is_spherical <- dots$adjust <- NULL
   do.call(.check_dots, c(dots, .fn = "rm_anova"))
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
-  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
+  if (missing(x) || missing(y))
+    .stop_xy(if (!missing(x)) substitute(x), "rm_anova",
+             "`x` names the column of conditions or times and `y` the column of values")
   x <- deparser(x, character.only)
   y <- deparser(y, character.only)
   rowid <- deparser(rowid, character.only)

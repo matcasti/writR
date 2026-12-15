@@ -17,7 +17,8 @@ desc_table(data, vars = NULL, by = NULL, type = "auto", digits = 1, ...)
 
 \item{vars}{The columns to describe, with or without quotes:
 \code{c(age, bmi)}, \code{c("age", "bmi")} or a range such as \code{age:bmi}.
-Defaults to every column except \code{by}.}
+Defaults to every column except \code{by} and identifiers (text columns, or
+columns named \code{id}, with a different value in each row).}
 
 \item{by}{A grouping column, with or without quotes, or \code{NULL} (default)
 for no grouping.}

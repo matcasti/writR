@@ -12,6 +12,9 @@ Find your question in the left column. Every function returns a result that
 prints in APA style and works with `lablr()`, `plot()`, `report_table()`,
 `results_text()` and `methods_text()`.
 
+New to R? The article [From a spreadsheet to your thesis](beginners.html)
+walks through the whole path, from installing R to a Word document.
+
 ## Compare groups or conditions
 
 | Question | Function |
@@ -80,6 +83,7 @@ prints in APA style and works with `lablr()`, `plot()`, `report_table()`,
 
 | Question | Function |
 |---|---|
+| My data are in an Excel, csv, SPSS, Stata or SAS file | `read_data()` |
 | My repeated measures are one column per time | `to_long()` |
 | My data came from SPSS, Stata or SAS with variable labels | `var_labels()` |
 | Which rows does a test keep, after missing values? | `clean_data()` |

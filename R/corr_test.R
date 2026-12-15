@@ -83,7 +83,9 @@ corr_test <- function(data, x, y,
                       ...) {
   .check_dots(..., .fn = "corr_test")
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
-  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
+  if (missing(x) || missing(y))
+    .stop_xy(if (!missing(x)) substitute(x), "corr_test",
+             "`x` and `y` name the two numeric columns to correlate")
   x <- deparser(x, character.only)
   y <- deparser(y, character.only)
   .check_columns(data, c(x, y), "x and y")

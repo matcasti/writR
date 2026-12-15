@@ -11,7 +11,9 @@ Bonett
 Breusch
 Brockhoff
 CMD
+Cmd
 Codecov
+Esc
 Feldt
 Fieller
 Fligner
@@ -70,6 +72,7 @@ Yuen
 Yuen's
 afex
 biomet
+csv
 doi
 ed
 effectsize
@@ -90,6 +93,7 @@ nonlinear
 pandoc
 pbkrtest
 pdfLaTeX
+readxl
 rmarkdown
 s13428
 th

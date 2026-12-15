@@ -25,7 +25,8 @@ test_many(
 
 \item{vars}{The response variables, with or without quotes:
 \code{c(age, bmi)}, \code{c("age", "bmi")} or a range such as \code{age:bmi}.
-Defaults to every column except \code{x} and \code{rowid}.}
+Defaults to every column except \code{x}, \code{rowid} and identifiers (text
+columns, or columns named \code{id}, with a different value in each row).}
 
 \item{rowid}{The subject identifier for paired designs, with or without
 quotes.}

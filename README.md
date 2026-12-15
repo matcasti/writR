@@ -60,6 +60,12 @@ Documentation, articles and a visual tour are at
 remotes::install_github("matcasti/writR")
 ```
 
+New to R? [From a spreadsheet to your
+thesis](https://matcasti.github.io/writR/articles/beginners.html) goes
+from installing R to a Word document, step by step. Your own data come
+in with `read_data("my_data.xlsx")`, which reads Excel, csv, SPSS, Stata
+and SAS files, decimal commas and missing-value codes included.
+
 ## Example
 
 Was systolic blood pressure lower after 12 weeks of exercise than with

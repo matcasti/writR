@@ -1,0 +1,227 @@
+---
+title: "From a spreadsheet to your thesis"
+description: "For students who have never used R: install it, read your Excel or csv file, choose the analysis, understand what R tells you and take the text, tables and figures to Word."
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(writR)
+```
+
+This article is for you if your supervisor asked you to analyse your data
+with R and writR, and you have never used R. It follows one small study
+from the spreadsheet to a Word document with the methods, the results, a
+table and a figure. Each step is a line or two of code that you can copy.
+
+The study: 120 adults with high blood pressure, half in an exercise
+programme and half in usual care. The question is whether systolic blood
+pressure at the end differs between the two groups.
+
+## 1. Install R, RStudio and writR
+
+Install two programs, in this order:
+
+- **R**, the language, from <https://cran.r-project.org>.
+- **RStudio**, the window in which you write and run R, from
+  <https://posit.co/download/rstudio-desktop/>.
+
+Open RStudio. The panel at the bottom left is the *console*: type a line
+there and press Enter to run it. Install writR once, with these two lines:
+
+```{r, eval = FALSE}
+install.packages("remotes")
+remotes::install_github("matcasti/writR")
+```
+
+If R asks whether to update other packages, answer `3` (none): it is not
+needed. You install a package once, but you load it every time you open
+RStudio:
+
+```{r, eval = FALSE}
+library(writR)
+```
+
+## 2. Make a project folder
+
+In RStudio, choose *File > New Project > New Directory > New Project*,
+give it a name such as `thesis` and create it. Put your data file in that
+folder. Then open a script with *File > New File > R Script* and save it in
+the same folder: the script is where you keep your analysis, so that you
+(and your supervisor) can run it again. Run a line of the script with
+*Ctrl + Enter* (*Cmd + Enter* on a Mac).
+
+Working in a project means that R looks for files in that folder, so you
+can write `"study.xlsx"` instead of a long path.
+
+## 3. Get the spreadsheet ready
+
+R reads a spreadsheet best when it is a plain table:
+
+- one row per participant (or per measurement), and one column per variable;
+- the names of the variables in the first row, and nothing above them;
+- no merged cells, no totals, no notes in the cells; colours are ignored;
+- a missing value is an empty cell. If you used a code such as `999` or a
+  mark such as `-`, `read_data()` can handle it (step 4);
+- groups written as words (`control`, `exercise`) rather than numbers. If
+  they are numbers, see the end of step 4.
+
+Names with spaces, accents or units, such as *Systolic pressure (mmHg)*, are
+fine: `read_data()` turns them into names that are easy to type and keeps
+the original ones for your tables and text.
+
+## 4. Read the data
+
+`read_data()` reads Excel (`.xlsx`, `.xls`), csv and text files, and SPSS,
+Stata and SAS files. It takes care of decimal commas, of the usual marks
+for missing values and of the names of the columns, and it tells you what
+it did. writR comes with a copy of this study as a csv file; with your own
+file, write its name in quotes, such as `read_data("study.xlsx")`.
+
+```{r}
+file <- system.file("extdata", "study.csv", package = "writR")
+d <- read_data(file)
+```
+
+The last line of that message points to something worth checking: three
+participants have an age of 999, which in this study means "unknown". Read
+the file again and tell `read_data()` that 999 means missing:
+
+```{r}
+d <- read_data(file, na = c("", "NA", "-", 999))
+```
+
+`d` is now your data in R. The arrow `<-` gives a name to what is on its
+right, so that you can use it later. To see the data as a spreadsheet, run
+`View(d)`; to see the names of the columns, run `names(d)`:
+
+```{r}
+names(d)
+```
+
+If your groups are numbers, such as 1 and 2, give them their names before
+the analysis, so that the tables and the text say *control* and *exercise*:
+
+```{r, eval = FALSE}
+d$Group <- factor(d$Group, levels = c(1, 2), labels = c("control", "exercise"))
+```
+
+## 5. Look at the data
+
+Before any test, look at the data. `summary()` shows the minimum and the
+maximum of each numeric column: check that they make sense, because an age
+of 999 or a pressure of 1600 is an error in the spreadsheet, not a finding.
+
+```{r}
+summary(d)
+```
+
+Then describe each variable by group, as the results will:
+
+```{r}
+desc_table(d, by = Group)
+```
+
+## 6. Choose the analysis
+
+Write your question in plain words and find it below. The article
+[Which function do I need?](function-guide.html) has the full list.
+
+| Your question | Function |
+|---|---|
+| Do two groups differ in a numeric variable? | `two_sample(d, group, variable)` |
+| Do three or more groups differ? | `k_sample(d, group, variable)` |
+| Did a measure change between two times, in the same people? | `two_sample(d, time, variable, rowid = id, paired = TRUE)` |
+| Are two numeric variables related? | `corr_test(d, variable1, variable2)` |
+| Are two categorical variables related (such as sex and group)? | `contingency(d, variable1, variable2)` |
+| Does one variable predict another, adjusting for others? | `linear_reg(d, outcome ~ predictor + covariate)` |
+| I am not sure which test fits | `autest(d, group, variable)` |
+
+In every function, `x` is the column that makes the groups and `y` is the
+column with the values. You do not choose between a *t*-test and a
+Mann-Whitney test: writR checks the assumptions and chooses the test that
+fits, and tells you why.
+
+## 7. Run the test and read the result
+
+```{r}
+bp <- two_sample(d, Group, Systolic_pressure_mmHg)
+bp
+```
+
+The result says which test was used, the size of the difference (the
+*effect size*, here Hedges' *g*) with its 95% confidence interval, and the
+*p* value. The effect size and its interval answer "how big is the
+difference?", which matters more than whether *p* is below .05. To see the
+assumption checks behind the choice of the test, run `summary(bp)`.
+
+## 8. Write the results and the methods
+
+`results_text()` writes the sentence for the results section, and
+`methods_text()` the paragraph for the statistical analysis. To use the
+original names of the columns, the ones in your spreadsheet, set the labels
+once:
+
+```{r}
+options(writR.labels = var_labels(d))
+results_text(bp)
+methods_text(bp)
+```
+
+Read the text before you paste it: it reports the numbers correctly, but
+only you and your supervisor know whether the test answers the question of
+your study.
+
+## 9. Tables and figures
+
+The first table of a thesis or paper compares the groups at the start:
+
+```{r}
+table_one(d, Group, c(Sex, Age_years, BMI_kg_m2, Systolic_pressure_before_mmHg))
+```
+
+And every result has its figure:
+
+```{r, fig.width = 5, fig.height = 4, fig.alt = "Systolic pressure by group, with the test result in the subtitle"}
+plot(bp)
+```
+
+## 10. Take everything to Word
+
+`write_report()` puts the methods, the results, the tables and the figures
+of every analysis you give it into one Word document, ready to edit:
+
+```{r, eval = FALSE}
+t1 <- table_one(d, Group, c(Sex, Age_years, BMI_kg_m2, Systolic_pressure_before_mmHg))
+write_report(t1, bp, file = "results.docx")
+```
+
+The file appears in your project folder. If you change the data or the
+analysis, run the script again and the document is written again with the
+new numbers (add `overwrite = TRUE` to replace the old file).
+
+## 11. When R complains
+
+An error message is R asking for something. These are the ones you
+are most likely to meet:
+
+| R says | What it means and what to do |
+|---|---|
+| `could not find function "read_data"` | writR is not loaded: run `library(writR)`. |
+| `object 'study.xlsx' not found` | A file name needs quotes: `read_data("study.xlsx")`. |
+| `There is no file "study.xlsx" in the folder R is working in` | The file is not in the project folder, or its name or extension is different. Check with `list.files()`. |
+| `names a column that is not in data ... Did you mean ...?` | A typo in a column name; R tells you the closest name. Upper and lower case count. |
+| `The response "..." must be numeric ... It holds numbers stored as text` | The column has numbers mixed with text, such as `-` or `25,1`. Read the file with `read_data()`, and add the odd entries to `na`. |
+| `` `x` and `y` look swapped `` | The group column goes first and the values second: `two_sample(d, Group, Systolic_pressure_mmHg)`. |
+| `writR takes the names of the columns, not a formula` | Write the two columns separately, as the message shows. |
+| `must have two levels, not 3. Use k_sample()` | With three or more groups, use `k_sample()`. |
+| A `+` at the start of the console line | A parenthesis or a quote is not closed. Press *Esc* and run the line again. |
+
+## 12. Cite what you used
+
+The methods paragraph names the tests and the packages. To cite writR and
+R in your reference list, run:
+
+```{r, eval = FALSE}
+citation("writR")
+citation()
+```

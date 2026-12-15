@@ -39,7 +39,9 @@ pairs_two_sample <- function(data, x, y,
                              ...) {
   .check_dots(..., .fn = "pairs_two_sample")
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
-  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
+  if (missing(x) || missing(y))
+    .stop_xy(if (!missing(x)) substitute(x), "pairs_two_sample",
+             "`x` names the column of groups and `y` the column of values")
   x <- deparser(x, character.only)
   y <- deparser(y, character.only)
   rowid <- deparser(rowid, character.only)
@@ -47,6 +49,7 @@ pairs_two_sample <- function(data, x, y,
   .check_flag(paired, "paired")
   .check_choice(p.adjust.method, "p.adjust.method", stats::p.adjust.methods)
 
+  .check_swapped(data, x, y, "pairs_two_sample")
   d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
   .check_numeric(d[[y]], y)
   g <- d[[x]]

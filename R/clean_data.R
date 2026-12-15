@@ -51,7 +51,9 @@ clean_data <- function(data, x, y,
                        ...) {
   .check_dots(..., .fn = "clean_data")
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
-  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
+  if (missing(x) || missing(y))
+    .stop_xy(if (!missing(x)) substitute(x), "clean_data",
+             "`x` names the column of groups and `y` the column of values")
   .check_flag(paired, "paired")
   .check_flag(wide, "wide")
 

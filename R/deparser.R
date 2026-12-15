@@ -43,13 +43,20 @@ deparser <- function(x, character.only = FALSE, ...) {
 
   x <- subs(x, env = parent.frame())
 
+  # A column written as `data$col` or `data[["col"]]` gives its name, and
+  # `c()` gives the names of each of its parts.
   .f <- function(i) {
     if (is.null(i)) return(NULL)
+    if (is.call(i) && length(i) == 3L && (identical(i[[1L]], as.name("$")) ||
+                                          identical(i[[1L]], as.name("[[")))) i <- i[[3L]]
+    if (is.call(i) && identical(i[[1L]], as.name("c")))
+      return(unlist(lapply(as.list(i)[-1L], .f)))
     if (!is.character(i)) i <- deparse(i)
     return(i)
   }
 
-  if (length(x) > 1) {
+  if (is.call(x) && !identical(x[[1L]], as.name("$")) && !identical(x[[1L]], as.name("[["))) {
+    if (identical(x[[1L]], as.name("c"))) return(.f(x))
     x <- as.list(x)[-1L]
     x <- lapply(x, .f)
     unlist(x)

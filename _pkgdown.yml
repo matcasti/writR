@@ -9,6 +9,8 @@ navbar:
       icon: fa fa-fw fa-book
       text: Articles
       menu:
+      - text: From a spreadsheet to your thesis
+        href: articles/beginners.html
       - text: Visual tour
         href: articles/visual-tour.html
       - text: Which function do I need?
@@ -101,6 +103,13 @@ reference:
     contents:
       - writR-package
       - writR-result
+  - title: "Read and prepare the data"
+    desc: "Read an Excel, csv, SPSS, Stata or SAS file, reshape wide data, use the variable labels and see which rows a test keeps."
+    contents:
+      - read_data
+      - to_long
+      - var_labels
+      - clean_data
   - title: "Choose the test for me"
     desc: "Check the assumptions and run the test that fits the data."
     contents:
@@ -165,12 +174,6 @@ reference:
       - stroop
       - approval
       - simulate
-  - title: "Prepare the data"
-    desc: "Reshape wide data, take variable labels from imported files and drop incomplete rows."
-    contents:
-      - to_long
-      - var_labels
-      - clean_data
   - title: "Deprecated"
     desc: "Kept so that scripts written for version 1 still run."
     contents:

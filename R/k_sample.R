@@ -77,7 +77,9 @@ k_sample <- function(data, x, y,
   dots$is_spherical <- dots$adjust <- NULL
   do.call(.check_dots, c(dots, .fn = "k_sample"))
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
-  if (missing(x) || missing(y)) stop("`x` and `y` must both be given.", call. = FALSE)
+  if (missing(x) || missing(y))
+    .stop_xy(if (!missing(x)) substitute(x), "k_sample",
+             "`x` names the column of groups and `y` the column of values")
   x <- deparser(x, character.only)
   y <- deparser(y, character.only)
   rowid <- deparser(rowid, character.only)
@@ -89,6 +91,7 @@ k_sample <- function(data, x, y,
   .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
   es_code <- .es_k(effsize.type)
 
+  .check_swapped(data, x, y, "k_sample")
   d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
   .check_numeric(d[[y]], y)
   g <- d[[x]]

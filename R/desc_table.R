@@ -10,7 +10,8 @@
 #' @param data A data frame.
 #' @param vars The columns to describe, with or without quotes:
 #'   `c(age, bmi)`, `c("age", "bmi")` or a range such as `age:bmi`.
-#'   Defaults to every column except `by`.
+#'   Defaults to every column except `by` and identifiers (text columns, or
+#'   columns named `id`, with a different value in each row).
 #' @param by A grouping column, with or without quotes, or `NULL` (default)
 #'   for no grouping.
 #' @param type How the `text` column describes numeric variables: `"auto"`
@@ -41,7 +42,12 @@ desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1, 
   by <- .select_cols(substitute(by), data, env, "by")
   vars <- .select_cols(substitute(vars), data, env, "vars")
   if (!is.null(by)) .check_columns(data, by, "by")
-  vars <- vars %||% setdiff(names(data), by)
+  skipped <- NULL
+  if (is.null(vars)) {
+    vars <- .default_vars(data, by)
+    skipped <- attr(vars, "skipped")
+    vars <- as.vector(vars)
+  }
   if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
   .check_columns(data, vars, "vars")
   .check_choice(type, "type", c("auto", "p", "np", "r"))
@@ -57,7 +63,7 @@ desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1, 
     else stop(sprintf("`%s` is neither numeric nor categorical.", v), call. = FALSE)
   })
   res <- data.table::rbindlist(rows, fill = TRUE)
-  data.table::setattr(res, "info", list(vars = vars, by = by, kind = "desc"))
+  data.table::setattr(res, "info", list(vars = vars, by = by, kind = "desc", skipped = skipped))
   data.table::setattr(res, "class", c("writR_desc", class(res)))
   res[]
 }
@@ -121,6 +127,7 @@ print.writR_desc <- function(x, ...) {
   if (is.null(by)) out$group <- NULL
   if (all(out$level == "")) out$level <- NULL
   print(out, row.names = FALSE)
+  .skipped_note(attr(x, "info")$skipped)
   invisible(x)
 }
 
