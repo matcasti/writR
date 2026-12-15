@@ -10,7 +10,7 @@ subs(x, env, ...)
 
 ## Source
 
-<https://stackoverflow.com/a/26558733>
+Adapted from Stack Overflow answer 26558733.
 
 ## Arguments
 

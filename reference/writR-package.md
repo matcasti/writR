@@ -46,5 +46,5 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Matías Castillo-Aguilar <matcasti@umag.cl>
+**Maintainer**: Matías Castillo-Aguilar <m99castillo@gmail.com>
 ([ORCID](https://orcid.org/0000-0001-7291-247X)) \[copyright holder\]
