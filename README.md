@@ -96,7 +96,7 @@ results_text(res)
 plot(res)
 ```
 
-<img src="man/figures/README-plot-1.png" width="100%" />
+<img src="man/figures/README-plot-1.png" alt="" width="100%" />
 
 ``` r
 methods_text(res)
@@ -106,15 +106,15 @@ methods_text(res)
 #> = .05. Therefore, the response sbp_post was compared across the levels
 #> of arm with the two-sample t-test. The effect size was Hedges' g
 #> (bias-corrected standardized mean difference), with its 95% confidence
-#> interval. Analyses were run in R (version 4.3.3) with the writR package
-#> (version 2.0.0).
+#> interval. Analyses were run in R (version 4.6.1) with the writR package
+#> (version 2.1.0).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
 #> - Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838
 #> - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107
-#> - R Core Team. (2024). R: A language and environment for statistical computing (Version 4.3.3). R Foundation for Statistical Computing. https://www.R-project.org/
+#> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.1). R Foundation for Statistical Computing. https://www.R-project.org/
 #> - Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591
 #> - Student. (1908). The probable error of a mean. Biometrika, 6(1), 1-25. https://doi.org/10.1093/biomet/6.1.1
 ```
@@ -158,7 +158,7 @@ citation("writR")
 To cite package 'writR' in publications use:
 
   Castillo-Aguilar, M. (2026). writR: Inferential statistics and
-  reporting in APA style. R package version 2.0.0.
+  reporting in APA style. R package version 2.1.0.
   https://doi.org/10.5281/zenodo.4603838
 
 A BibTeX entry for LaTeX users is
@@ -167,7 +167,7 @@ A BibTeX entry for LaTeX users is
     title = {{writR}: Inferential Statistics and Reporting in {APA} Style},
     author = {Matías Castillo-Aguilar},
     year = {2026},
-    note = {R package version 2.0.0},
+    note = {R package version 2.1.0},
     doi = {10.5281/zenodo.4603838},
     url = {https://matcasti.github.io/writR/},
   }
@@ -175,7 +175,9 @@ A BibTeX entry for LaTeX users is
 
 ## Contributing
 
-Please read the [contributing guide](https://github.com/matcasti/writR/blob/main/.github/CONTRIBUTING.md) and the
-[style
+Please read the [contributing
+guide](https://github.com/matcasti/writR/blob/main/.github/CONTRIBUTING.md)
+and the [style
 guide](https://matcasti.github.io/writR/articles/style-guide.html). This
-project follows a [code of conduct](https://github.com/matcasti/writR/blob/main/.github/CODE_OF_CONDUCT.md).
+project follows a [code of
+conduct](https://github.com/matcasti/writR/blob/main/.github/CODE_OF_CONDUCT.md).
