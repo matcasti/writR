@@ -1,0 +1,41 @@
+# Renders paper/paper.qmd with Quarto, checks that the committed paper/paper.md
+# is up to date, and builds the JOSS draft PDF from it.
+on:
+  push:
+    paths:
+      - "paper/**"
+      - ".github/workflows/draft-pdf.yaml"
+  workflow_dispatch:
+
+name: Draft PDF
+
+permissions: read-all
+
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render paper.md from paper.qmd
+        run: quarto render paper --to markdown
+
+      - name: Check that paper.md is up to date
+        run: |
+          git diff --exit-code paper/paper.md || {
+            echo "::error::paper/paper.md differs from paper.qmd: run 'quarto render paper' and commit paper.md"
+            exit 1
+          }
+
+      - name: Build the JOSS draft PDF
+        uses: openjournals/openjournals-draft-action@master
+        with:
+          journal: joss
+          paper-path: paper/paper.md
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paper
+          path: paper/paper.pdf

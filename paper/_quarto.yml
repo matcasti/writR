@@ -1,0 +1,22 @@
+# Renders the JOSS manuscript from paper.qmd:
+#   quarto render paper
+# paper.md is the file JOSS builds the article from; paper-preview.pdf is a
+# local preview only (the JOSS layout comes from the Draft PDF workflow).
+project:
+  type: default
+  render:
+    - paper.qmd
+  post-render: joss-front-matter.ts
+
+format:
+  markdown:
+    output-file: paper.md
+    citeproc: false
+    wrap: preserve
+  typst:
+    output-file: paper-preview.pdf
+    citeproc: true
+    papersize: a4
+    margin:
+      x: 2.5cm
+      y: 2.5cm
