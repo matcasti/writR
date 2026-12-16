@@ -17,7 +17,7 @@ italics and LaTeX math."><meta property="og:image" content="https://matcasti.git
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -107,7 +107,11 @@ italics and LaTeX math.</p>
 <dt id="arg-markdown">markdown<a class="anchor" aria-label="anchor" href="#arg-markdown"></a></dt>
 <dd><p>Logical. <code>TRUE</code> writes the labels with Markdown and LaTeX
 (for inline code in R Markdown or Quarto); the default <code>FALSE</code> writes
-plain text.</p></dd>
+plain text. With <code>options(writR.math = "unicode")</code>, <code>TRUE</code> writes
+Markdown italics with Unicode symbols instead of LaTeX (<code>*r*</code>, <code>*chi*</code>
+with a superscript two, <code>ln(*W*)</code>), which need no MathJax and read well
+when copied into a word processor. The option applies to every function
+with a <code>markdown</code> argument.</p></dd>
 
 </dl></div>
     <div class="section level2">

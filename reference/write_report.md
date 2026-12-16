@@ -14,14 +14,15 @@ that has a plot, and the references.
 write_report(
   ...,
   file,
-  title = "Statistical report",
+  title = NULL,
   alpha = 0.05,
   labels = NULL,
   digits = 1,
   figures = TRUE,
   software = TRUE,
   overwrite = FALSE,
-  quiet = TRUE
+  quiet = TRUE,
+  lang = getOption("writR.lang", "en")
 )
 ```
 
@@ -47,7 +48,8 @@ write_report(
 
 - title:
 
-  Title of the document.
+  Title of the document. Defaults to "Statistical report" (or "Informe
+  estadistico" in Spanish).
 
 - alpha:
 
@@ -82,6 +84,13 @@ write_report(
 - quiet:
 
   `FALSE` shows the progress of the rendering.
+
+- lang:
+
+  Language of the headings and text: `"en"` (English, the default) or
+  `"es"` (Spanish). Defaults to the option `writR.lang`, so
+  `options(writR.lang = "es")` sets it once for every call; see
+  [writR-lang](https://matcasti.github.io/writR/reference/writR-lang.md).
 
 ## Value
 

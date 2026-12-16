@@ -1,5 +1,83 @@
 # Changelog
 
+## writR 2.1.0
+
+Fixes and suggestions from using
+[`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
+[`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+and
+[`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md)
+in a paper ([\#5](https://github.com/matcasti/writR/issues/5)).
+
+### New features
+
+- Spanish output:
+  [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),
+  [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md),
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
+  [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+  and
+  [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
+  take `lang = "es"`, or `options(writR.lang = "es")` once, and write
+  the sentences, the methods paragraph, the names of the tests and
+  effect sizes, the descriptive statistics (`M`, `DE`, `Mdn`, `RIC`),
+  the confidence intervals (`IC 95%`) and the table headers in Spanish.
+  See
+  [`?"writR-lang"`](https://matcasti.github.io/writR/reference/writR-lang.md).
+- [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  gain `consistent = TRUE`, which uses one family of tests for every
+  numeric variable (rank-based for all when any one fails its checks,
+  parametric otherwise), so a table no longer mixes means and medians.
+  The checks are kept with each result and the methods paragraph
+  explains the choice.
+- [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  heads the p column with the adjustment (`p (Holm)`), as
+  [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+  does, and gains `ci = TRUE` to add the confidence interval of each
+  effect size.
+- `options(writR.math = "unicode")` makes `markdown = TRUE` write
+  Markdown italics with Unicode symbols (`*r*`, `ln(*W*)`) instead of
+  LaTeX, which needs no MathJax and survives copying into a word
+  processor.
+
+### Bug fixes
+
+- [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+  took the direction of a difference from the medians, and named the
+  first group as higher when they tied. The sign of the effect size now
+  decides when the centres tie, for independent, paired and one-sample
+  designs.
+- [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+  of
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  now uses the labels of `options(writR.labels = ...)`.
+- [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+  of
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  no longer says that the tests were chosen from the checks when `type`
+  was set: it says which tests were set before the analysis. “Expected
+  cell counts were checked” now agrees in number.
+- A subset of a
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  table made with `[` prints as a `data.table` instead of failing, and
+  [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+  and
+  [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+  explain that it has lost its tests.
+- [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  no longer stop with a misleading error when a variable has no values
+  in one group: the variable is left out with a message that names it
+  and gives the reason (also in `attr(, "info")$dropped`), and the rest
+  of the table is built.
+
 ## writR 2.0.0
 
 A rewrite of the package. Every test now returns the same kind of

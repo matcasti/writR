@@ -9,7 +9,7 @@ manuscript or pass it to
 ## Usage
 
 ``` r
-report_table(x, markdown = FALSE, ...)
+report_table(x, markdown = FALSE, lang = getOption("writR.lang", "en"), ...)
 
 # S3 method for class 'writR_report'
 print(x, ...)
@@ -31,6 +31,13 @@ print(x, ...)
 - markdown:
 
   `TRUE` writes the symbols for R Markdown or Quarto.
+
+- lang:
+
+  Language of the text: `"en"` (English, the default) or `"es"`
+  (Spanish). Defaults to the option `writR.lang`, so
+  `options(writR.lang = "es")` sets it once for every call; see
+  [writR-lang](https://matcasti.github.io/writR/reference/writR-lang.md).
 
 - ...:
 

@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -263,7 +263,33 @@ table:</p>
 references for every test used:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="va">t1</span><span class="op">)</span><span class="op">$</span><span class="va">text</span></span>
-<span><span class="co">#&gt; [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.0.0)."</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.0)."</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="one-family-of-tests-adjusted-p-values-and-intervals">One family of tests, adjusted p values and intervals<a class="anchor" aria-label="anchor" href="#one-family-of-tests-adjusted-p-values-and-intervals"></a>
+</h3>
+<p>By default each variable gets the test its own checks call for, so
+one table can mix t-tests (with means and SDs) and rank-based tests
+(with medians and IQRs). <code>consistent = TRUE</code> keeps one family
+for every numeric variable: rank-based tests for all of them as soon as
+one fails its checks. The checks are still kept with each result, and
+the methods paragraph says why. With adjusted <em>p</em> values the
+column says so (<code>p (Holm)</code>), and <code>ci = TRUE</code> adds
+the confidence interval of each effect size:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/table_one.html">table_one</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">steps</span><span class="op">)</span>, consistent <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>          p.adjust.method <span class="op">=</span> <span class="st">"holm"</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  Variable control (n = 60)           exercise (n = 60)         </span></span>
+<span><span class="co">#&gt;  age      Mdn = 56.0, IQR = 15.2     Mdn = 60.0, IQR = 9.5     </span></span>
+<span><span class="co">#&gt;  bmi      Mdn = 28.9, IQR = 5.0      Mdn = 28.0, IQR = 4.0     </span></span>
+<span><span class="co">#&gt;  steps    Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2</span></span>
+<span><span class="co">#&gt;  Test                   Statistic    p (Holm) Effect size 95% CI      </span></span>
+<span><span class="co">#&gt;  Wilcoxon rank sum test ln(W) = 7.32 .244     r = -.16    [-.36, .04] </span></span>
+<span><span class="co">#&gt;  Wilcoxon rank sum test ln(W) = 7.51 .908     r = .01     [-.19, .22] </span></span>
+<span><span class="co">#&gt;  Wilcoxon rank sum test ln(W) = 7.23 .086     r = -.23    [-.42, -.03]</span></span></code></pre></div>
+<p>A variable that cannot be compared, such as one measured in only one
+of the groups, is left out with a message that names it, and the rest of
+the table is still built.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="many-outcomes-one-correction">Many outcomes, one correction<a class="anchor" aria-label="anchor" href="#many-outcomes-one-correction"></a>
@@ -271,7 +297,7 @@ references for every test used:</p>
 <p><code><a href="../reference/test_many.html">test_many()</a></code> runs the right test for each variable and
 adjusts the <em>p</em> values together, so a long list of outcomes does
 not inflate the error rate:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/test_many.html">test_many</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="st">"arm"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"bmi"</span>, <span class="st">"sbp_pre"</span>, <span class="st">"sbp_post"</span>, <span class="st">"steps"</span><span class="op">)</span>,</span>
 <span>                p.adjust.method <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span>
 <span><span class="va">tm</span></span>
@@ -290,9 +316,9 @@ not inflate the error rate:</p>
 <span><span class="co">#&gt;  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]     .115</span></span></code></pre></div>
 <p>Each full result is kept, so any of them can be plotted or
 described:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">tm</span>, <span class="st">"results"</span><span class="op">)</span><span class="op">$</span><span class="va">sbp_post</span><span class="op">)</span></span></code></pre></div>
-<p><img src="tables_files/figure-html/unnamed-chunk-7-1.svg" class="r-plt" alt="" width="100%"></p>
+<p><img src="tables_files/figure-html/unnamed-chunk-8-1.svg" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="any-result-as-a-table">Any result, as a table<a class="anchor" aria-label="anchor" href="#any-result-as-a-table"></a>
@@ -300,7 +326,7 @@ described:</p>
 <p><code><a href="../reference/report_table.html">report_table()</a></code> turns a result, a list of results, an
 ANOVA, a set of post-hoc comparisons or a correlation matrix into rows
 of formatted text:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/report_table.html">report_table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Systolic pressure"</span> <span class="op">=</span> <span class="fu"><a href="../reference/two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="va">sbp_post</span><span class="op">)</span>,</span>
 <span>  <span class="st">"Daily steps"</span>       <span class="op">=</span> <span class="fu"><a href="../reference/two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="va">steps</span><span class="op">)</span></span>
@@ -330,7 +356,7 @@ of formatted text:</p>
 <h2 id="writing-tables-to-a-file">Writing tables to a file<a class="anchor" aria-label="anchor" href="#writing-tables-to-a-file"></a>
 </h2>
 <p>Every table is a data frame:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/write.table.html" class="external-link">write.csv</a></span><span class="op">(</span><span class="va">t1</span>, <span class="st">"table1.csv"</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu">writexl</span><span class="fu">::</span><span class="fu">write_xlsx</span><span class="op">(</span><span class="va">t1</span>, <span class="st">"table1.xlsx"</span><span class="op">)</span></span></code></pre></div>
 </div>

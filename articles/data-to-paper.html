@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -266,12 +266,12 @@ each sentence once:</p>
 <span><span class="co">#&gt; activity with the Kruskal-Wallis rank sum test, because normality was</span></span>
 <span><span class="co">#&gt; rejected in at least one group. The effect size was rank epsilon</span></span>
 <span><span class="co">#&gt; squared, with its 95% confidence interval. Analyses were run in R</span></span>
-<span><span class="co">#&gt; (version 4.6.2) with the writR package (version 2.0.0).</span></span>
+<span><span class="co">#&gt; (version 4.6.2) with the writR package (version 2.1.0).</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; References</span></span>
 <span><span class="co">#&gt; - Ben-Shachar, M. S., Ludecke, D., &amp; Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815</span></span>
 <span><span class="co">#&gt; - Brown, M. B., &amp; Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955</span></span>
-<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838</span></span>
+<span><span class="co">#&gt; - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838</span></span>
 <span><span class="co">#&gt; - Cochran, W. G. (1954). Some methods for strengthening the common chi-squared tests. Biometrics, 10(4), 417-451. https://doi.org/10.2307/3001616</span></span>
 <span><span class="co">#&gt; - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107</span></span>
 <span><span class="co">#&gt; - Kruskal, W. H., &amp; Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. Journal of the American Statistical Association, 47(260), 583-621. https://doi.org/10.1080/01621459.1952.10483441</span></span>
@@ -279,6 +279,18 @@ each sentence once:</p>
 <span><span class="co">#&gt; - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/</span></span>
 <span><span class="co">#&gt; - Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591</span></span>
 <span><span class="co">#&gt; - Student. (1908). The probable error of a mean. Biometrika, 6(1), 1-25. https://doi.org/10.1093/biomet/6.1.1</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="in-spanish">In Spanish<a class="anchor" aria-label="anchor" href="#in-spanish"></a>
+</h3>
+<p><code>lang = "es"</code>, or <code>options(writR.lang = "es")</code>
+once, writes the sentences, the methods paragraph and the table headers
+in Spanish:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/results_text.html">results_text</a></span><span class="op">(</span><span class="va">bp</span>, lang <span class="op">=</span> <span class="st">"es"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Systolic pressure after 12 weeks fue significativamente mayor en</span></span>
+<span><span class="co">#&gt; control (M = 148.6, DE = 17.0) que en exercise (M = 141.0, DE = 13.6),</span></span>
+<span><span class="co">#&gt; t(118) = 2.70, p = .008, g = 0.49, IC 95% [0.13, 0.85].</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="write-the-document">5. Write the document<a class="anchor" aria-label="anchor" href="#write-the-document"></a>
@@ -289,7 +301,7 @@ figure for each one that has a plot, and the references. The format
 follows the file name: <code>.docx</code> for Word, <code>.html</code>
 or <code>.md</code>. Names given to the analyses become the
 captions.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/write_report.html">write_report</a></span><span class="op">(</span></span>
 <span>  <span class="st">"Baseline characteristics"</span> <span class="op">=</span> <span class="va">t1</span>,</span>
 <span>  <span class="st">"Systolic pressure after 12 weeks"</span> <span class="op">=</span> <span class="va">bp</span>,</span>
@@ -306,7 +318,7 @@ change to the data writes them all again.</p>
 </h2>
 <p>In a manuscript written in R Markdown or Quarto, the same sentences
 go inline, with the symbols in italics:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="in">`r results_text(bp, markdown = TRUE)`</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="in">`r results_text(bp, markdown = TRUE)`</span></span></code></pre></div>
 <p>See <a href="reporting.html">Reporting in R Markdown and Quarto</a>
 for inline statistics and <a href="tables.html">Tables for papers</a>
 for more on tables.</p>

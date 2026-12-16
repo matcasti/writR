@@ -9,39 +9,135 @@ a difference is called significant depends on `alpha`.
 
 ``` r
 # S3 method for class 'writR_models'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR_reg'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # Default S3 method
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'list'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR_aov'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR_pairwise'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR_pairs'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR_corr'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR_many'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
 # S3 method for class 'writR_report'
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 ```
 
 ## Arguments
@@ -77,6 +173,13 @@ results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
 - markdown:
 
   `TRUE` writes the symbols in italics for R Markdown or Quarto.
+
+- lang:
+
+  Language of the text: `"en"` (English, the default) or `"es"`
+  (Spanish). Defaults to the option `writR.lang`, so
+  `options(writR.lang = "es")` sets it once for every call; see
+  [writR-lang](https://matcasti.github.io/writR/reference/writR-lang.md).
 
 - ...:
 

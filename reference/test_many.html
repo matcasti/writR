@@ -3,13 +3,15 @@
 across the levels of x (or against test.value with no x) and
 categorical variables are tested for association with x (or for equal
 proportions with no x). Each test is chosen from its own assumption checks
-unless type is set. Optionally, the p values are adjusted for the number
-of variables."><meta property="og:description" content="Runs autest() on every variable of vars: numeric variables are compared
+unless type is set, or unless consistent = TRUE, which keeps one family
+of tests for all the numeric variables. Optionally, the p values are
+adjusted for the number of variables."><meta property="og:description" content="Runs autest() on every variable of vars: numeric variables are compared
 across the levels of x (or against test.value with no x) and
 categorical variables are tested for association with x (or for equal
 proportions with no x). Each test is chosen from its own assumption checks
-unless type is set. Optionally, the p values are adjusted for the number
-of variables."><meta property="og:image" content="https://matcasti.github.io/writR/reference/figures/logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@matias_science"><meta name="twitter:site" content="@matias_science"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script></head><body>
+unless type is set, or unless consistent = TRUE, which keeps one family
+of tests for all the numeric variables. Optionally, the p values are
+adjusted for the number of variables."><meta property="og:image" content="https://matcasti.github.io/writR/reference/figures/logo.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:creator" content="@matias_science"><meta name="twitter:site" content="@matias_science"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -17,7 +19,7 @@ of variables."><meta property="og:image" content="https://matcasti.github.io/wri
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,8 +87,9 @@ of variables."><meta property="og:image" content="https://matcasti.github.io/wri
 across the levels of <code>x</code> (or against <code>test.value</code> with no <code>x</code>) and
 categorical variables are tested for association with <code>x</code> (or for equal
 proportions with no <code>x</code>). Each test is chosen from its own assumption checks
-unless <code>type</code> is set. Optionally, the p values are adjusted for the number
-of variables.</p>
+unless <code>type</code> is set, or unless <code>consistent = TRUE</code>, which keeps one family
+of tests for all the numeric variables. Optionally, the p values are
+adjusted for the number of variables.</p>
     </div>
 
     <div class="section level2">
@@ -99,6 +102,7 @@ of variables.</p>
 <span>  paired <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  p.adjust.method <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  consistent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -147,6 +151,15 @@ Default <code>"none"</code>, as usual for a descriptive table; use <code>"holm"<
 variables answer one question together.</p></dd>
 
 
+<dt id="arg-consistent">consistent<a class="anchor" aria-label="anchor" href="#arg-consistent"></a></dt>
+<dd><p>With <code>type = "auto"</code>, <code>TRUE</code> uses one family of tests for
+all the numeric variables: rank-based tests for all of them when the
+checks lead away from the parametric test for any one, parametric tests
+otherwise. A table then describes every numeric variable in the same way
+(median and IQR, or mean and SD). The checks are kept with each result.
+Default <code>FALSE</code>: each test is chosen from its own checks.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Further arguments for the tests, such as <code>test.value</code> or
 <code>conf.level</code>.</p></dd>
@@ -156,7 +169,15 @@ variables answer one question together.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>writR_many</code> table (a <code>data.table</code>) with one row per variable:
 <code>variable</code>, the fields of a <a href="writR-result.html">writR result</a>, <code>p.adjusted</code>
-and <code>p.adjust.method</code>. The full results are in <code>attr(, "results")</code>.</p>
+and <code>p.adjust.method</code>. The full results are in <code>attr(, "results")</code>.
+Variables left out are listed, with the reason, in
+<code>attr(, "info")$dropped</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>A variable that cannot be tested (with no values in a level of <code>x</code>, say)
+is left out with a message that names it and gives the reason, and the
+other variables are still tested.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -194,6 +215,18 @@ and <code>p.adjust.method</code>. The full results are in <code>attr(, "results"
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.30, 0.41]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.40, 0.31]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [-.42, -.03] </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># One family of tests for every numeric variable</span></span></span>
+<span class="r-in"><span><span class="fu">test_many</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">steps</span><span class="op">)</span>, consistent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; 3 variables compared by arm </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  variable test                                             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age      Wilcoxon rank sum test with continuity correction</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi      Wilcoxon rank sum test with continuity correction</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  steps    Wilcoxon rank sum test with continuity correction</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  result                                               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

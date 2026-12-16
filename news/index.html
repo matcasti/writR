@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,32 @@
       <small>Source: <a href="https://github.com/matcasti/writR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.1.0" id="writr-210">writR 2.1.0<a class="anchor" aria-label="anchor" href="#writr-210"></a></h2>
+<p>Fixes and suggestions from using <code><a href="../reference/table_one.html">table_one()</a></code>, <code><a href="../reference/test_many.html">test_many()</a></code> and <code><a href="../reference/corr_matrix.html">corr_matrix()</a></code> in a paper (<a href="https://github.com/matcasti/writR/issues/5" class="external-link">#5</a>).</p>
+<div class="section level3">
+<h3 id="new-features-2-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-2-1-0"></a></h3>
+<ul><li>Spanish output: <code><a href="../reference/results_text.html">results_text()</a></code>, <code><a href="../reference/methods_text.html">methods_text()</a></code>, <code><a href="../reference/table_one.html">table_one()</a></code>, <code><a href="../reference/report_table.html">report_table()</a></code> and <code><a href="../reference/write_report.html">write_report()</a></code> take <code>lang = "es"</code>, or <code>options(writR.lang = "es")</code> once, and write the sentences, the methods paragraph, the names of the tests and effect sizes, the descriptive statistics (<code>M</code>, <code>DE</code>, <code>Mdn</code>, <code>RIC</code>), the confidence intervals (<code>IC 95%</code>) and the table headers in Spanish. See <code><a href="../reference/writR-lang.html">?"writR-lang"</a></code>.</li>
+<li>
+<code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> gain <code>consistent = TRUE</code>, which uses one family of tests for every numeric variable (rank-based for all when any one fails its checks, parametric otherwise), so a table no longer mixes means and medians. The checks are kept with each result and the methods paragraph explains the choice.</li>
+<li>
+<code><a href="../reference/table_one.html">table_one()</a></code> heads the p column with the adjustment (<code>p (Holm)</code>), as <code><a href="../reference/report_table.html">report_table()</a></code> does, and gains <code>ci = TRUE</code> to add the confidence interval of each effect size.</li>
+<li>
+<code>options(writR.math = "unicode")</code> makes <code>markdown = TRUE</code> write Markdown italics with Unicode symbols (<code>*r*</code>, <code>ln(*W*)</code>) instead of LaTeX, which needs no MathJax and survives copying into a word processor.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-2-1-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-2-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/results_text.html">results_text()</a></code> took the direction of a difference from the medians, and named the first group as higher when they tied. The sign of the effect size now decides when the centres tie, for independent, paired and one-sample designs.</li>
+<li>
+<code><a href="../reference/methods_text.html">methods_text()</a></code> of <code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> now uses the labels of <code>options(writR.labels = ...)</code>.</li>
+<li>
+<code><a href="../reference/methods_text.html">methods_text()</a></code> of <code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> no longer says that the tests were chosen from the checks when <code>type</code> was set: it says which tests were set before the analysis. “Expected cell counts were checked” now agrees in number.</li>
+<li>A subset of a <code><a href="../reference/test_many.html">test_many()</a></code> table made with <code>[</code> prints as a <code>data.table</code> instead of failing, and <code><a href="../reference/results_text.html">results_text()</a></code> and <code><a href="../reference/methods_text.html">methods_text()</a></code> explain that it has lost its tests.</li>
+<li>
+<code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> no longer stop with a misleading error when a variable has no values in one group: the variable is left out with a message that names it and gives the reason (also in <code>attr(, "info")$dropped</code>), and the rest of the table is built.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.0.0" id="writr-200">writR 2.0.0<a class="anchor" aria-label="anchor" href="#writr-200"></a></h2>
 <p>A rewrite of the package. Every test now returns the same kind of result, checks its assumptions, reports an effect size with a two-sided confidence interval and can be printed, plotted, tabulated, written as text and described in a methods paragraph.</p>

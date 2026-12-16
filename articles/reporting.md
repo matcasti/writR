@@ -69,11 +69,11 @@ and the software used:
 
 mt <- methods_text(res)
 mt$text
-#> [1] "Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test centred on the median (not rejected). Assumptions were judged at alpha = .05. Therefore, the response sbp_post was compared across the levels of arm with the two-sample t-test. The effect size was Hedges' g (bias-corrected standardized mean difference), with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.0.0)."
+#> [1] "Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test centred on the median (not rejected). Assumptions were judged at alpha = .05. Therefore, the response sbp_post was compared across the levels of arm with the two-sample t-test. The effect size was Hedges' g (bias-corrected standardized mean difference), with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.0)."
 mt$references
 #> [1] "Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815"
 #> [2] "Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955"               
-#> [3] "Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838"                                                             
+#> [3] "Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838"                                                             
 #> [4] "Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107"                  
 #> [5] "R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/"                                                    
 #> [6] "Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591"                                        
@@ -126,6 +126,20 @@ options(writR.ascii = FALSE)
 
 With `markdown = TRUE` the symbols are written in LaTeX math, which
 every PDF engine renders.
+
+## Markdown without LaTeX
+
+LaTeX math needs MathJax in HTML and does not survive copying into a
+word processor. `options(writR.math = "unicode")` writes the same labels
+with Markdown italics and Unicode letters instead:
+
+``` r
+
+options(writR.math = "unicode")
+lablr(k_sample(iris, Species, Sepal.Length), markdown = TRUE)$full
+#> [1] "*F*(2, 92.21) = 138.91, *p* < .001, *ω*² = .74, 95% CI [.65, .80]"
+options(writR.math = NULL)
+```
 
 ## A results section, start to finish
 

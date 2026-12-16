@@ -32,6 +32,11 @@ lablr(t, markdown = FALSE)
 
   Logical. `TRUE` writes the labels with Markdown and LaTeX (for inline
   code in R Markdown or Quarto); the default `FALSE` writes plain text.
+  With `options(writR.math = "unicode")`, `TRUE` writes Markdown italics
+  with Unicode symbols instead of LaTeX (`*r*`, `*chi*` with a
+  superscript two, `ln(*W*)`), which need no MathJax and read well when
+  copied into a word processor. The option applies to every function
+  with a `markdown` argument.
 
 ## Value
 

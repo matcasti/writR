@@ -15,7 +15,7 @@ categorical variables as counts and percentages."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -96,7 +96,10 @@ categorical variables as counts and percentages.</p>
 <span>  digits <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  p.adjust.method <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  overall <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  consistent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  markdown <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  lang <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"writR.lang"</span>, <span class="st">"en"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -140,8 +143,29 @@ variables answer one question together.</p></dd>
 <dd><p><code>TRUE</code> adds a column with the whole sample.</p></dd>
 
 
+<dt id="arg-consistent">consistent<a class="anchor" aria-label="anchor" href="#arg-consistent"></a></dt>
+<dd><p>With <code>type = "auto"</code>, <code>TRUE</code> uses one family of tests for
+all the numeric variables: rank-based tests for all of them when the
+checks lead away from the parametric test for any one, parametric tests
+otherwise. A table then describes every numeric variable in the same way
+(median and IQR, or mean and SD). The checks are kept with each result.
+Default <code>FALSE</code>: each test is chosen from its own checks.</p></dd>
+
+
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p><code>TRUE</code> adds a column with the confidence interval of the effect
+size. Default <code>FALSE</code>.</p></dd>
+
+
 <dt id="arg-markdown">markdown<a class="anchor" aria-label="anchor" href="#arg-markdown"></a></dt>
 <dd><p><code>TRUE</code> writes the test labels for R Markdown or Quarto.</p></dd>
+
+
+<dt id="arg-lang">lang<a class="anchor" aria-label="anchor" href="#arg-lang"></a></dt>
+<dd><p>Language of the text: <code>"en"</code> (English, the default) or <code>"es"</code>
+(Spanish). Defaults to the option <code>writR.lang</code>, so
+<code>options(writR.lang = "es")</code> sets it once for every call; see
+<a href="writR-lang.html">writR-lang</a>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -152,9 +176,17 @@ variables answer one question together.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>writR_report</code> data frame with columns <code>Variable</code>, <code>Level</code>, one
-column per group, <code>Test</code>, <code>Statistic</code>, <code>p</code> and <code>Effect size</code>, ready for
-<code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code> or a word processor. The tests are in
-<code>attr(, "tests")</code>.</p>
+column per group, <code>Test</code>, <code>Statistic</code>, <code>p</code> (<code>p (Holm)</code> and so on when
+the p values are adjusted), <code>Effect size</code> and, with <code>ci = TRUE</code>, the
+confidence interval (<code>95% CI</code>), ready for <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code> or a word
+processor. The tests are in <code>attr(, "tests")</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>With <code>consistent = TRUE</code> every numeric variable is described and tested in
+the same way (see <code><a href="test_many.html">test_many()</a></code>). A variable that cannot be compared
+across the groups (with no values in one of them, say) is left out with a
+message, and the rest of the table is still built.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -197,18 +229,31 @@ column per group, <code>Test</code>, <code>Statistic</code>, <code>p</code> and 
 <span class="r-out co"><span class="r-pr">#&gt;</span> age, bmi and sbp_pre. Effect sizes were Hedges' g (bias-corrected</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> standardized mean difference) and Cramer's V (bias-adjusted), with 95%</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> confidence intervals. Analyses were run in R (version 4.6.2) with the</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> writR package (version 2.0.0).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> writR package (version 2.1.0).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> References</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Ben-Shachar, M. S., Ludecke, D., &amp; Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Brown, M. B., &amp; Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.0.0). https://doi.org/10.5281/zenodo.4603838</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Cochran, W. G. (1954). Some methods for strengthening the common chi-squared tests. Biometrics, 10(4), 417-451. https://doi.org/10.2307/3001616</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. Philosophical Magazine, 50(302), 157-175. https://doi.org/10.1080/14786440009463897</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Student. (1908). The probable error of a mean. Biometrika, 6(1), 1-25. https://doi.org/10.1093/biomet/6.1.1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The same family of tests for every numeric variable, with Holm-adjusted</span></span></span>
+<span class="r-in"><span><span class="co"># p values and the confidence interval of each effect size</span></span></span>
+<span class="r-in"><span><span class="fu">table_one</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">steps</span><span class="op">)</span>, consistent <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
+<span class="r-in"><span>          p.adjust.method <span class="op">=</span> <span class="st">"holm"</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable control (n = 60)           exercise (n = 60)         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age      Mdn = 56.0, IQR = 15.2     Mdn = 60.0, IQR = 9.5     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi      Mdn = 28.9, IQR = 5.0      Mdn = 28.0, IQR = 4.0     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  steps    Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Test                   Statistic    p (Holm) Effect size 95% CI      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Wilcoxon rank sum test ln(W) = 7.32 .244     r = -.16    [-.36, .04] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Wilcoxon rank sum test ln(W) = 7.51 .908     r = .01     [-.19, .22] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Wilcoxon rank sum test ln(W) = 7.23 .086     r = -.23    [-.42, -.03]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># In R Markdown or Quarto</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"knitr"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>

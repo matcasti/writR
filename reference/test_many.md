@@ -5,8 +5,9 @@ on every variable of `vars`: numeric variables are compared across the
 levels of `x` (or against `test.value` with no `x`) and categorical
 variables are tested for association with `x` (or for equal proportions
 with no `x`). Each test is chosen from its own assumption checks unless
-`type` is set. Optionally, the p values are adjusted for the number of
-variables.
+`type` is set, or unless `consistent = TRUE`, which keeps one family of
+tests for all the numeric variables. Optionally, the p values are
+adjusted for the number of variables.
 
 ## Usage
 
@@ -19,6 +20,7 @@ test_many(
   paired = FALSE,
   type = "auto",
   p.adjust.method = "none",
+  consistent = FALSE,
   ...
 )
 
@@ -64,6 +66,15 @@ print(x, ...)
   across the variables. Default `"none"`, as usual for a descriptive
   table; use `"holm"` when the variables answer one question together.
 
+- consistent:
+
+  With `type = "auto"`, `TRUE` uses one family of tests for all the
+  numeric variables: rank-based tests for all of them when the checks
+  lead away from the parametric test for any one, parametric tests
+  otherwise. A table then describes every numeric variable in the same
+  way (median and IQR, or mean and SD). The checks are kept with each
+  result. Default `FALSE`: each test is chosen from its own checks.
+
 - ...:
 
   Further arguments for the tests, such as `test.value` or `conf.level`.
@@ -74,7 +85,14 @@ A `writR_many` table (a `data.table`) with one row per variable:
 `variable`, the fields of a [writR
 result](https://matcasti.github.io/writR/reference/writR-result.md),
 `p.adjusted` and `p.adjust.method`. The full results are in
-`attr(, "results")`.
+`attr(, "results")`. Variables left out are listed, with the reason, in
+`attr(, "info")$dropped`.
+
+## Details
+
+A variable that cannot be tested (with no values in a level of `x`, say)
+is left out with a message that names it and gives the reason, and the
+other variables are still tested.
 
 ## See also
 
@@ -116,4 +134,16 @@ report_table(tm)
 #>  [-0.30, 0.41]
 #>  [-0.40, 0.31]
 #>  [-.42, -.03] 
+
+# One family of tests for every numeric variable
+test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
+#> <writR> 3 variables compared by arm 
+#>  variable test                                             
+#>  age      Wilcoxon rank sum test with continuity correction
+#>  bmi      Wilcoxon rank sum test with continuity correction
+#>  steps    Wilcoxon rank sum test with continuity correction
+#>  result                                               
+#>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04] 
+#>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]  
+#>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]
 ```

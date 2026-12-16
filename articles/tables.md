@@ -97,8 +97,37 @@ describes how the table was built, with references for every test used:
 ``` r
 
 methods_text(t1)$text
-#> [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.0.0)."
+#> [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.0)."
 ```
+
+### One family of tests, adjusted p values and intervals
+
+By default each variable gets the test its own checks call for, so one
+table can mix t-tests (with means and SDs) and rank-based tests (with
+medians and IQRs). `consistent = TRUE` keeps one family for every
+numeric variable: rank-based tests for all of them as soon as one fails
+its checks. The checks are still kept with each result, and the methods
+paragraph says why. With adjusted *p* values the column says so
+(`p (Holm)`), and `ci = TRUE` adds the confidence interval of each
+effect size:
+
+``` r
+
+table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
+          p.adjust.method = "holm", ci = TRUE)
+#>  Variable control (n = 60)           exercise (n = 60)         
+#>  age      Mdn = 56.0, IQR = 15.2     Mdn = 60.0, IQR = 9.5     
+#>  bmi      Mdn = 28.9, IQR = 5.0      Mdn = 28.0, IQR = 4.0     
+#>  steps    Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2
+#>  Test                   Statistic    p (Holm) Effect size 95% CI      
+#>  Wilcoxon rank sum test ln(W) = 7.32 .244     r = -.16    [-.36, .04] 
+#>  Wilcoxon rank sum test ln(W) = 7.51 .908     r = .01     [-.19, .22] 
+#>  Wilcoxon rank sum test ln(W) = 7.23 .086     r = -.23    [-.42, -.03]
+```
+
+A variable that cannot be compared, such as one measured in only one of
+the groups, is left out with a message that names it, and the rest of
+the table is still built.
 
 ## Many outcomes, one correction
 
@@ -133,7 +162,7 @@ Each full result is kept, so any of them can be plotted or described:
 plot(attr(tm, "results")$sbp_post)
 ```
 
-![](tables_files/figure-html/unnamed-chunk-7-1.svg)
+![](tables_files/figure-html/unnamed-chunk-8-1.svg)
 
 ## Any result, as a table
 

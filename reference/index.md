@@ -119,6 +119,8 @@ as a Word, HTML or Markdown document.
   : A methods paragraph for a result
 - [`write_report()`](https://matcasti.github.io/writR/reference/write_report.md)
   : Write the analyses to a Word, HTML or Markdown document
+- [`writR-lang`](https://matcasti.github.io/writR/reference/writR-lang.md)
+  : Language of the text
 
 ## Write and draw
 
