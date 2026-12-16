@@ -15,29 +15,125 @@
 \alias{results_text.writR_report}
 \title{A results paragraph for a result}
 \usage{
-\method{results_text}{writR_models}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_models}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR_reg}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_reg}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-results_text(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+results_text(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{default}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{default}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{list}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{list}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR_aov}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_aov}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR_pairwise}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_pairwise}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR_pairs}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_pairs}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR_corr}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_corr}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR_many}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_many}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 
-\method{results_text}{writR_report}(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE, ...)
+\method{results_text}{writR_report}(
+  x,
+  alpha = 0.05,
+  labels = NULL,
+  digits = 1,
+  markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
+  ...
+)
 }
 \arguments{
 \item{x}{A result of a writR test, \code{\link[=aov_r]{aov_r()}}, \code{\link[=pairwise_test]{pairwise_test()}},
@@ -56,6 +152,11 @@ a label are written exactly as in the data.}
 
 \item{markdown}{\code{TRUE} writes the symbols in italics for R Markdown or
 Quarto.}
+
+\item{lang}{Language of the text: \code{"en"} (English, the default) or \code{"es"}
+(Spanish). Defaults to the option \code{writR.lang}, so
+\code{options(writR.lang = "es")} sets it once for every call; see
+\link{writR-lang}.}
 
 \item{...}{Not used; misspelled arguments are reported.}
 }

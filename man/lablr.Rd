@@ -13,7 +13,11 @@ lablr(t, markdown = FALSE)
 
 \item{markdown}{Logical. \code{TRUE} writes the labels with Markdown and LaTeX
 (for inline code in R Markdown or Quarto); the default \code{FALSE} writes
-plain text.}
+plain text. With \code{options(writR.math = "unicode")}, \code{TRUE} writes
+Markdown italics with Unicode symbols instead of LaTeX (\verb{*r*}, \verb{*chi*}
+with a superscript two, \verb{ln(*W*)}), which need no MathJax and read well
+when copied into a word processor. The option applies to every function
+with a \code{markdown} argument.}
 }
 \value{
 A list of class \code{writR_label} with the character elements

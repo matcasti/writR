@@ -54,9 +54,9 @@ cent_disp <- function(x,
   }
   if (type == "auto") type <- if (is_normal(x)) "p" else "np"
   s <- switch(type,
-              p = list(mean(x), stats::sd(x), "M", "SD"),
-              np = list(stats::median(x), stats::IQR(x), "Mdn", "IQR"),
-              r = list(mean(x, trim = 0.2), sqrt(.winvar(x, 0.2)), "M_tr", "SD_w"))
+              p = list(mean(x), stats::sd(x), "M", .tr("SD", "DE")),
+              np = list(stats::median(x), stats::IQR(x), "Mdn", .tr("IQR", "RIC")),
+              r = list(mean(x, trim = 0.2), sqrt(.winvar(x, 0.2)), "M_tr", .tr("SD_w", "DE_w")))
   lab <- if (markdown) paste0("*", c(s[[3L]], s[[4L]]), "*") else c(s[[3L]], s[[4L]])
   paste0(lab[1L], " = ", fmt(s[[1L]]), ", ", lab[2L], " = ", fmt(s[[2L]]))
 }

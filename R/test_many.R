@@ -4,8 +4,13 @@
 #' across the levels of `x` (or against `test.value` with no `x`) and
 #' categorical variables are tested for association with `x` (or for equal
 #' proportions with no `x`). Each test is chosen from its own assumption checks
-#' unless `type` is set. Optionally, the p values are adjusted for the number
-#' of variables.
+#' unless `type` is set, or unless `consistent = TRUE`, which keeps one family
+#' of tests for all the numeric variables. Optionally, the p values are
+#' adjusted for the number of variables.
+#'
+#' A variable that cannot be tested (with no values in a level of `x`, say)
+#' is left out with a message that names it and gives the reason, and the
+#' other variables are still tested.
 #'
 #' @inheritParams autest
 #' @param vars The response variables, with or without quotes:
@@ -18,12 +23,20 @@
 #' @param p.adjust.method Method of [stats::p.adjust()] across the variables.
 #'   Default `"none"`, as usual for a descriptive table; use `"holm"` when the
 #'   variables answer one question together.
+#' @param consistent With `type = "auto"`, `TRUE` uses one family of tests for
+#'   all the numeric variables: rank-based tests for all of them when the
+#'   checks lead away from the parametric test for any one, parametric tests
+#'   otherwise. A table then describes every numeric variable in the same way
+#'   (median and IQR, or mean and SD). The checks are kept with each result.
+#'   Default `FALSE`: each test is chosen from its own checks.
 #' @param ... Further arguments for the tests, such as `test.value` or
 #'   `conf.level`.
 #'
 #' @returns A `writR_many` table (a `data.table`) with one row per variable:
 #'   `variable`, the fields of a [writR result][writR-result], `p.adjusted`
 #'   and `p.adjust.method`. The full results are in `attr(, "results")`.
+#'   Variables left out are listed, with the reason, in
+#'   `attr(, "info")$dropped`.
 #'
 #' @seealso [table_one()] for the descriptive table with these tests,
 #'   [report_table()] to format it, [autest()] for one variable.
@@ -32,9 +45,12 @@
 #' tm <- test_many(clinic, x = "arm", vars = c("age", "sex", "bmi", "sbp_pre", "steps"))
 #' tm
 #' report_table(tm)
+#'
+#' # One family of tests for every numeric variable
+#' test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
 #' @export
 test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
-                      type = "auto", p.adjust.method = "none", ...) {
+                      type = "auto", p.adjust.method = "none", consistent = FALSE, ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   env <- parent.frame()
   x <- .select_cols(substitute(x), data, env, "x")
@@ -45,42 +61,125 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
   if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
   .check_columns(data, vars, "vars")
   .check_choice(p.adjust.method, "p.adjust.method", stats::p.adjust.methods)
+  .check_flag(consistent, "consistent")
+  type <- .resolve_type(type)
 
   dots <- list(...)
   # Arguments meant for the numeric tests (such as `test.value`) are not passed
   # to contingency(), and the other way round, so that neither warns.
   cat_dots <- dots[names(dots) %in% c("ratio", "conf.level")]
   num_dots <- dots[!names(dots) %in% "ratio"]
-  results <- lapply(vars, function(v) {
+  run <- function(v, type) {
     if (!is.numeric(data[[v]]))
       do.call(contingency, c(list(data, v, x, character.only = TRUE), cat_dots))
     else
       do.call(autest, c(list(data, x, v, rowid = rowid, paired = paired, type = type,
                              character.only = TRUE), num_dots))
-  })
-  names(results) <- vars
+  }
+  results <- list()
+  dropped <- character()
+  for (v in vars) {
+    why <- .untestable(data, v, x)
+    if (is.null(why)) {
+      r <- tryCatch(run(v, type), error = function(e) conditionMessage(e))
+      if (is.character(r)) why <- sub("\\s+$", "", r) else results[[v]] <- r
+    }
+    if (!is.null(why)) dropped[[v]] <- why
+  }
+  reasons <- sub("([^.])$", "\\1.", dropped)
+  if (!length(results))
+    stop(if (length(unique(reasons)) == 1L)
+           sprintf("None of the variables could be tested: %s", reasons[[1L]])
+         else paste(c("None of the variables could be tested:",
+                      sprintf("`%s`: %s", names(reasons), reasons)), collapse = "\n"),
+         call. = FALSE)
+  if (length(dropped))
+    message(paste(sprintf("Left out `%s`: %s", names(reasons), reasons), collapse = "\n"))
+
+  family <- NULL
+  if (consistent && type == "auto") {
+    num <- names(results)[vapply(results, function(r)
+      !identical(attr(r, "info")$kind, "contingency"), NA)]
+    types <- vapply(results[num], function(r) attr(r, "info")$type %||% "p", "")
+    failed <- num[types != "p"]
+    family <- list(type = if (length(failed)) "np" else "p", failed = failed, vars = num)
+    if (length(failed)) for (v in setdiff(num, failed)) {
+      checks <- attr(results[[v]], "assumptions")
+      r <- run(v, "np")
+      # The checks that led to the choice stay with the result.
+      data.table::setattr(r, "assumptions", checks)
+      data.table::setattr(r, "info", utils::modifyList(attr(r, "info"),
+                                                       list(selection = "consistent")))
+      results[[v]] <- r
+    }
+  }
+
   res <- data.table::rbindlist(lapply(results, function(r)
     data.table::as.data.table(as.data.frame(r))))
-  res[, variable := vars]
+  res[, variable := names(results)]
   data.table::setcolorder(res, "variable")
   res[, p.adjusted := stats::p.adjust(p.value, p.adjust.method)]
   res[, p.adjust.method := p.adjust.method]
   data.table::setattr(res, "results", results)
-  data.table::setattr(res, "info", list(x = x, vars = vars, kind = "many"))
+  data.table::setattr(res, "info", list(x = x, vars = names(results), kind = "many",
+                                        type = type, consistent = family,
+                                        dropped = dropped))
   data.table::setattr(res, "class", c("writR_many", class(res)))
   res[]
+}
+
+#' Why a variable cannot be compared across the levels of `x`, or NULL.
+#' @noRd
+.untestable <- function(data, v, x) {
+  has <- !is.na(data[[v]])
+  if (!any(has)) return("it has no values")
+  if (is.null(x)) return(NULL)
+  g <- data[[x]]
+  lv <- if (is.factor(g)) levels(droplevels(g[!is.na(g)])) else sort(unique(g[!is.na(g)]))
+  seen <- unique(as.character(g[has & !is.na(g)]))
+  empty <- setdiff(as.character(lv), seen)
+  if (length(empty))
+    return(sprintf("it has no values in %s %s of `%s`", if (length(empty) > 1L) "levels" else "level",
+                   paste(empty, collapse = ", "), x))
+  NULL
+}
+
+#' Whether a writR_many table still has what its methods need: a subset
+#' with `[` keeps the class but loses the results and some columns.
+#' @noRd
+.many_intact <- function(x) {
+  !is.null(attr(x, "results")) &&
+    all(c("variable", "method", "p.value", "p.adjusted", "p.adjust.method") %in% names(x))
+}
+
+#' @noRd
+.check_many <- function(x) {
+  if (!.many_intact(x))
+    stop("This table is a subset of a test_many() result and has lost its tests; ",
+         "use the result itself.", call. = FALSE)
+  invisible()
 }
 
 #' @rdname test_many
 #' @export
 print.writR_many <- function(x, ...) {
   .check_dots(..., .fn = "print")
+  # A subset with `[` keeps the class: print it as the data.table it is.
+  if (!.many_intact(x)) {
+    x <- data.table::copy(x)
+    data.table::setattr(x, "class", setdiff(class(x), "writR_many"))
+    print(x)
+    return(invisible(x))
+  }
   by <- attr(x, "info")$x
   cat("<writR>", nrow(x), "variables", if (!is.null(by)) paste("compared by", by), "\n")
   out <- data.frame(variable = x$variable, test = x$method, result = lablr(x)$full)
   if (x$p.adjust.method[1L] != "none")
     out$p.adjusted <- style_p(x$p.adjusted, relation = FALSE)
   print(out, row.names = FALSE, right = FALSE)
+  dropped <- attr(x, "info")$dropped
+  if (length(dropped))
+    cat(sprintf("Left out %s: see attr(, \"info\")$dropped.\n", paste(names(dropped), collapse = ", ")))
   invisible(x)
 }
 
@@ -88,11 +187,17 @@ print.writR_many <- function(x, ...) {
 #' @noRd
 .many_sentence <- function(x) {
   by <- attr(x, "info")$x
-  groups <- split(x$variable, x$method)
+  groups <- split(.lab_name(x$variable, NULL), x$method)
   parts <- vapply(names(groups), function(m)
-    sprintf("%s for %s", .method_phrase(m), .and(groups[[m]])), "")
+    sprintf(.tr("%s for %s", "%s en %s"), .method_phrase(m), .and(groups[[m]])), "")
+  if (.in_es())
+    return(sprintf("%s se evalu\u00f3 con %s.",
+                   if (is.null(by)) "Cada variable"
+                   else sprintf("La diferencia entre los niveles de %s", .lab_name(by, NULL)),
+                   .and(parts)))
   sprintf("%s was tested with %s.",
-          if (is.null(by)) "Each variable" else sprintf("The difference between the levels of %s", by),
+          if (is.null(by)) "Each variable"
+          else sprintf("The difference between the levels of %s", .lab_name(by, NULL)),
           .and(parts))
 }
 
@@ -104,16 +209,28 @@ print.writR_many <- function(x, ...) {
 #' (mean and SD, or median and IQR when a group departs from normality),
 #' categorical variables as counts and percentages.
 #'
+#' With `consistent = TRUE` every numeric variable is described and tested in
+#' the same way (see [test_many()]). A variable that cannot be compared
+#' across the groups (with no values in one of them, say) is left out with a
+#' message, and the rest of the table is still built.
+#'
 #' @inheritParams test_many
 #' @param x The grouping variable, with or without quotes.
 #' @param overall `TRUE` adds a column with the whole sample.
 #' @param digits Decimals of the descriptive statistics. Default `1`.
+#' @param ci `TRUE` adds a column with the confidence interval of the effect
+#'   size. Default `FALSE`.
 #' @param markdown `TRUE` writes the test labels for R Markdown or Quarto.
+#' @param lang Language of the text: `"en"` (English, the default) or `"es"`
+#'   (Spanish). Defaults to the option `writR.lang`, so
+#'   `options(writR.lang = "es")` sets it once for every call; see
+#'   [writR-lang].
 #'
 #' @returns A `writR_report` data frame with columns `Variable`, `Level`, one
-#'   column per group, `Test`, `Statistic`, `p` and `Effect size`, ready for
-#'   [knitr::kable()] or a word processor. The tests are in
-#'   `attr(, "tests")`.
+#'   column per group, `Test`, `Statistic`, `p` (`p (Holm)` and so on when
+#'   the p values are adjusted), `Effect size` and, with `ci = TRUE`, the
+#'   confidence interval (`95% CI`), ready for [knitr::kable()] or a word
+#'   processor. The tests are in `attr(, "tests")`.
 #'
 #' @seealso [desc_table()], [test_many()], [report_table()].
 #'
@@ -122,12 +239,18 @@ print.writR_many <- function(x, ...) {
 #' t1
 #' methods_text(t1)
 #'
+#' # The same family of tests for every numeric variable, with Holm-adjusted
+#' # p values and the confidence interval of each effect size
+#' table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
+#'           p.adjust.method = "holm", ci = TRUE)
+#'
 #' # In R Markdown or Quarto
 #' if (requireNamespace("knitr", quietly = TRUE))
 #'   knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
 #' @export
 table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
-                      p.adjust.method = "none", overall = FALSE, markdown = FALSE, ...) {
+                      p.adjust.method = "none", overall = FALSE, consistent = FALSE,
+                      ci = FALSE, markdown = FALSE, lang = getOption("writR.lang", "en"), ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   if (missing(x)) stop("`x` must name the grouping column.", call. = FALSE)
   env <- parent.frame()
@@ -136,11 +259,18 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
   .check_columns(data, x, "x")
   .check_flag(markdown, "markdown")
   .check_flag(overall, "overall")
+  .check_flag(ci, "ci")
+  .use_lang(lang)
   if (is.null(vars)) vars <- as.vector(.default_vars(data, x))
   d <- data[!is.na(data[[x]]), , drop = FALSE]
-  desc <- do.call(desc_table, list(d, vars, by = x, type = type, digits = digits))
   tests <- do.call(test_many, c(list(d, x = x, vars = vars, type = type,
-                                     p.adjust.method = p.adjust.method), list(...)))
+                                     p.adjust.method = p.adjust.method,
+                                     consistent = consistent), list(...)))
+  # Variables left out by test_many() are left out of the table too, and the
+  # numeric variables are described as they were tested.
+  vars <- tests$variable
+  dtype <- attr(tests, "info")$consistent$type %||% type
+  desc <- do.call(desc_table, list(d, vars, by = x, type = dtype, digits = digits))
   lab <- lablr(tests, markdown = markdown)
   groups <- levels(droplevels(factor(d[[x]])))
   key <- paste(desc$variable, desc$level, sep = "\r")
@@ -151,30 +281,37 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
     wide[[g]] <- desc$text[hit][match(wkey, key[hit])]
   }
   if (overall) {
-    all <- do.call(desc_table, list(d, vars, type = type, digits = digits))
+    all <- do.call(desc_table, list(d, vars, type = dtype, digits = digits))
     akey <- paste(all$variable, all$level, sep = "\r")
-    wide[["Overall"]] <- all$text[match(wkey, akey)]
+    wide[[".overall"]] <- all$text[match(wkey, akey)]
   }
-  cols <- c(groups, if (overall) "Overall")
+  cols <- c(groups, if (overall) ".overall")
   # Column headers carry the size of each group: "control (n = 60)".
   sizes <- c(vapply(groups, function(g) sum(d[[x]] == g, na.rm = TRUE), 0L),
              if (overall) nrow(d))
-  heads <- sprintf("%s (n = %d)", cols, sizes)
+  heads <- sprintf("%s (n = %d)", c(groups, if (overall) .tr("Overall", "Total")), sizes)
   first <- !duplicated(wide$variable)
   m <- match(wide$variable, tests$variable)
-  p <- if (p.adjust.method == "none") tests$p.value else tests$p.adjusted
+  adjusted <- p.adjust.method != "none"
+  p <- if (adjusted) tests$p.adjusted else tests$p.value
   body <- as.data.frame(wide)[, cols, drop = FALSE]
   names(body) <- heads
+  blank <- function(v) ifelse(first & !is.na(v), v, "")
   out <- data.frame(Variable = ifelse(first, .lab_name(wide$variable, NULL), ""),
                     Level = ifelse(is.na(wide$level), "", wide$level),
                     body,
-                    Test = ifelse(first, .test_name(tests$method[m]), ""),
-                    Statistic = ifelse(first, lab$stats[m], ""),
-                    p = ifelse(first, style_p(p[m], relation = FALSE), ""),
-                    `Effect size` = ifelse(first, ifelse(is.na(lab$es[m]), "", lab$es[m]), ""),
+                    Test = blank(.test_name(tests$method[m])),
+                    Statistic = blank(lab$stats[m]),
+                    p = blank(style_p(p[m], relation = FALSE)),
+                    `Effect size` = blank(lab$es[m]),
                     check.names = FALSE, stringsAsFactors = FALSE)
-  out$Statistic[is.na(out$Statistic)] <- ""
+  if (ci) {
+    lvl <- format(100 * stats::na.omit(tests$conf.level)[1L])
+    out[[.ci_label(if (length(lvl) && !is.na(lvl)) lvl else "95")]] <- blank(.ci_bare(lab$ci[m]))
+  }
+  if (adjusted) names(out)[names(out) == "p"] <- sprintf("p (%s)", .adj_name(p.adjust.method))
   if (all(out$Level == "")) out$Level <- NULL
+  names(out) <- .header(names(out))
   structure(out, class = c("writR_report", "data.frame"), tests = tests)
 }
 
@@ -189,6 +326,10 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
 #'   [pairs_two_sample()], [corr_matrix()] or [test_many()], or a list of
 #'   writR results (named, to label the rows).
 #' @param markdown `TRUE` writes the symbols for R Markdown or Quarto.
+#' @param lang Language of the text: `"en"` (English, the default) or `"es"`
+#'   (Spanish). Defaults to the option `writR.lang`, so
+#'   `options(writR.lang = "es")` sets it once for every call; see
+#'   [writR-lang].
 #' @param ... Not used; misspelled arguments are reported.
 #'
 #' @returns A `writR_report` data frame with columns `Effect` (what was
@@ -201,8 +342,9 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
 #' report_table(list(Sepal = k_sample(iris, Species, Sepal.Length),
 #'                   Petal = k_sample(iris, Species, Petal.Length)))
 #' @export
-report_table <- function(x, markdown = FALSE, ...) {
+report_table <- function(x, markdown = FALSE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "report_table")
+  .use_lang(lang)
   .check_flag(markdown, "markdown")
   if (is.list(x) && !inherits(x, c("writR", "data.frame"))) {
     if (!length(x) || !all(vapply(x, inherits, NA, "writR")))
@@ -218,7 +360,7 @@ report_table <- function(x, markdown = FALSE, ...) {
   if (inherits(x, "writR_many"))
     return(.report_rows(x, .lab_name(x$variable, NULL), markdown, adjusted = TRUE))
   if (inherits(x, "writR_corr"))
-    return(.report_rows(x, paste(.lab_name(x$x, NULL), "and", .lab_name(x$y, NULL)), markdown,
+    return(.report_rows(x, paste(.lab_name(x$x, NULL), .tr("and", "y"), .lab_name(x$y, NULL)), markdown,
                         adjusted = TRUE))
   if (inherits(x, c("writR_pairs", "writR_pairwise"))) {
     out <- .report_rows(x, paste0(x$group1, " vs ", x$group2,
@@ -238,8 +380,8 @@ report_table <- function(x, markdown = FALSE, ...) {
   x <- .lab_name(r$x, NULL)
   y <- .lab_name(r$y, NULL)
   if (is.na(r$x)) y else if (is.na(r$y)) x
-  else if (identical(attr(r, "info")$kind, "corr")) paste(x, "and", y)
-  else paste(y, "by", x)
+  else if (identical(attr(r, "info")$kind, "corr")) paste(x, .tr("and", "y"), y)
+  else paste(y, .tr("by", "seg\u00fan"), x)
 }
 
 #' Formatted rows of a table of results.
@@ -251,11 +393,27 @@ report_table <- function(x, markdown = FALSE, ...) {
   blank <- function(v) ifelse(is.na(v), "", v)
   out <- data.frame(Effect = effect, Test = .test_name(tab$method), Statistic = blank(lab$stats),
                     p = style_p(p, relation = FALSE), `Effect size` = blank(lab$es),
-                    CI = blank(sub("^\\d+% CI ", "", lab$ci)),
+                    CI = blank(.ci_bare(lab$ci)),
                     check.names = FALSE, stringsAsFactors = FALSE)
   if (adjusted)
     names(out)[4L] <- sprintf("p (%s)", .adj_name(tab$p.adjust.method[1L]))
+  names(out) <- .header(names(out))
   structure(out, class = c("writR_report", "data.frame"))
+}
+
+#' Column headers of a report, in the language in use.
+#' @noRd
+.header <- function(h) {
+  if (!.in_es()) return(h)
+  es <- c(Variable = "Variable", Level = "Nivel", Test = "Prueba",
+          Statistic = "Estad\u00edstico", "Effect size" = "Tama\u00f1o del efecto",
+          Effect = "Efecto", CI = "IC", Model = "Modelo", Terms = "T\u00e9rminos",
+          Parameters = "Par\u00e1metros", "Akaike weight" = "Peso de Akaike",
+          "F test (vs previous)" = "Prueba F (vs. anterior)",
+          "Test (vs previous)" = "Prueba (vs. anterior)")
+  hit <- h %in% names(es)
+  h[hit] <- unname(es[h[hit]])
+  h
 }
 
 #' @rdname report_table

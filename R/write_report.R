@@ -17,13 +17,18 @@
 #'   Names, when given, become the captions of their tables and figures.
 #' @param file Path of the document to write, ending in `.docx`, `.html` or
 #'   `.md`.
-#' @param title Title of the document.
+#' @param title Title of the document. Defaults to "Statistical report" (or
+#'   "Informe estadistico" in Spanish).
 #' @param figures `TRUE` (default) adds a figure for each analysis that has a
 #'   [plot()] method.
 #' @param software `TRUE` (default) names R and writR, with their versions,
 #'   in the Methods.
 #' @param overwrite `TRUE` replaces `file` if it exists.
 #' @param quiet `FALSE` shows the progress of the rendering.
+#' @param lang Language of the headings and text: `"en"` (English, the default) or `"es"`
+#'   (Spanish). Defaults to the option `writR.lang`, so
+#'   `options(writR.lang = "es")` sets it once for every call; see
+#'   [writR-lang].
 #' @inheritParams results_text
 #'
 #' @returns The path of the document, invisibly.
@@ -43,9 +48,11 @@
 #' }
 #' }
 #' @export
-write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
+write_report <- function(..., file, title = NULL, alpha = 0.05,
                          labels = NULL, digits = 1, figures = TRUE, software = TRUE,
-                         overwrite = FALSE, quiet = TRUE) {
+                         overwrite = FALSE, quiet = TRUE, lang = getOption("writR.lang", "en")) {
+  .use_lang(lang)
+  title <- title %||% .tr("Statistical report", "Informe estad\u00edstico")
   objs <- list(...)
   if (!length(objs)) stop("Give at least one analysis to report.", call. = FALSE)
   ok <- vapply(objs, inherits, NA, c("writR", "writR_aov", "writR_pairwise", "writR_pairs",
@@ -66,7 +73,7 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
   .check_flag(software, "software")
   .check_flag(overwrite, "overwrite")
   .check_flag(quiet, "quiet")
-  .text_args(alpha, labels, digits, FALSE)
+  .text_args(alpha, labels, digits, FALSE, lang)
   if (file.exists(file) && !overwrite)
     stop(sprintf("\"%s\" already exists; use `overwrite = TRUE` to replace it.", file), call. = FALSE)
   for (pkg in c("rmarkdown", "knitr"))
@@ -128,12 +135,12 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
              "knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,",
              "                      fig.width = 7, fig.height = 4.5, dpi = 300)",
              "```", "")
-  if (!is.null(methods)) lines <- c(lines, "## Methods", "", methods$text, "")
-  if (length(results)) lines <- c(lines, "## Results", "", results, "")
+  if (!is.null(methods)) lines <- c(lines, .tr("## Methods", "## M\u00e9todo"), "", methods$text, "")
+  if (length(results)) lines <- c(lines, .tr("## Results", "## Resultados"), "", results, "")
   k <- 0L
   for (i in seq_len(n)) {
     k <- k + 1L
-    lines <- c(lines, sprintf("**Table %d.** %s", k, caption[i]), "",
+    lines <- c(lines, sprintf(.tr("**Table %d.** %s", "**Tabla %d.** %s"), k, caption[i]), "",
                sprintf("```{r table-%d, results = \"asis\"}", i),
                sprintf("knitr::kable(.tables[[%d]], row.names = FALSE)", i), "```", "")
   }
@@ -141,11 +148,12 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
   for (i in which(plots)) {
     f <- f + 1L
     lines <- c(lines,
-               sprintf("```{r figure-%d, fig.cap = \"Figure %d. %s\"}", i, f, esc(caption[i])),
+               sprintf(.tr("```{r figure-%d, fig.cap = \"Figure %d. %s\"}",
+                           "```{r figure-%d, fig.cap = \"Figura %d. %s\"}"), i, f, esc(caption[i])),
                sprintf("plot(.objs[[%d]])", i), "```", "")
   }
   if (!is.null(methods) && length(methods$references))
-    lines <- c(lines, "## References", "", paste0(methods$references, "\n"))
+    lines <- c(lines, .tr("## References", "## Referencias"), "", paste0(methods$references, "\n"))
   list(text = lines, tables = tables)
 }
 
@@ -153,16 +161,16 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
 #' @noRd
 .report_caption <- function(o) {
   if (inherits(o, "writR")) return(.cap(.effect_label(o)))
-  if (inherits(o, "writR_aov")) return(sprintf("ANOVA for %s", .lab_name(o$y[1L], NULL)))
+  if (inherits(o, "writR_aov")) return(sprintf(.tr("ANOVA for %s", "ANOVA de %s"), .lab_name(o$y[1L], NULL)))
   if (inherits(o, "writR_reg"))
-    return(sprintf("%s of %s", .reg_title(o), .lab_name(o$y[1L], NULL)))
+    return(sprintf(.tr("%s of %s", "%s de %s"), .reg_title(o), .lab_name(o$y[1L], NULL)))
   if (inherits(o, "writR_models"))
-    return(sprintf("Comparison of models of %s", .lab_name(o$y[1L], NULL)))
-  if (inherits(o, c("writR_pairwise", "writR_pairs"))) return("Pairwise comparisons")
-  if (inherits(o, "writR_corr")) return("Correlations")
-  if (inherits(o, "writR_many")) return("Tests by variable")
-  if (inherits(o, "writR_desc")) return("Descriptive statistics")
-  "Summary of the sample"
+    return(sprintf(.tr("Comparison of models of %s", "Comparaci\u00f3n de modelos de %s"), .lab_name(o$y[1L], NULL)))
+  if (inherits(o, c("writR_pairwise", "writR_pairs"))) return(.tr("Pairwise comparisons", "Comparaciones por pares"))
+  if (inherits(o, "writR_corr")) return(.tr("Correlations", "Correlaciones"))
+  if (inherits(o, "writR_many")) return(.tr("Tests by variable", "Pruebas por variable"))
+  if (inherits(o, "writR_desc")) return(.tr("Descriptive statistics", "Estad\u00edsticos descriptivos"))
+  .tr("Summary of the sample", "Resumen de la muestra")
 }
 
 #' The table shown for an analysis.
@@ -176,6 +184,7 @@ write_report <- function(..., file, title = "Statistical report", alpha = 0.05,
                     check.names = FALSE, stringsAsFactors = FALSE)
     if (is.null(attr(o, "info")$by)) d$Group <- NULL
     if (all(d$Level == "")) d$Level <- NULL
+    if (.in_es()) names(d) <- sub("^Group$", "Grupo", sub("^Summary$", "Resumen", .header(names(d))))
     return(d)
   }
   as.data.frame(unclass(report_table(o)), check.names = FALSE,

@@ -269,6 +269,7 @@ NULL
 #' "Two Sample t-test".
 #' @noRd
 .test_name <- function(m) {
+  if (.in_es()) return(.test_name_es(m))
   m <- gsub("^(One|Two) [Ss]ample ", "\\1-sample ", m)
   m <- gsub(" (One|Two) Sample ", " \\L\\1-sample ", m, perl = TRUE)
   m <- sub("^Pearson's Chi-squared test with Yates' continuity correction$",

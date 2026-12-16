@@ -244,7 +244,7 @@ print.writR_models <- function(x, ...) {
 #' The comparison as a formatted table.
 #' @noRd
 .models_table <- function(x, markdown) {
-  r2 <- if (markdown) "*R*^2^" else .sym("R\u00b2", "R2")
+  r2 <- if (markdown) .math("*R*^2^", "*R*\u00b2") else .sym("R\u00b2", "R2")
   delta <- .sym("\u0394", "delta ")
   lab <- lablr(x, markdown = markdown)
   out <- data.frame(Model = x$x, Terms = x$model, Parameters = x$n_par,
@@ -257,12 +257,14 @@ print.writR_models <- function(x, ...) {
                     check.names = FALSE, stringsAsFactors = FALSE)
   # A mixed model's R squared is the marginal one (fixed effects only).
   mixed <- attr(x, "info")$mixed
-  if (any(mixed)) r2 <- if (all(mixed)) paste("Marginal", r2) else paste0(r2, " (marginal if mixed)")
+  if (any(mixed)) r2 <- if (all(mixed)) paste(.tr("Marginal", "Marginal"), r2)
+                       else paste0(r2, .tr(" (marginal if mixed)", " (marginal si es mixto)"))
   names(out)[c(4L, 6L, 7L)] <- c(r2, paste0(delta, "AIC"), "Akaike weight")
   if (all(out$Test == "")) out$Test <- NULL
   else names(out)[names(out) == "Test"] <- if (all(x$method %in% c("Information criteria",
                                                                     "Extra sum-of-squares F test")))
     "F test (vs previous)" else "Test (vs previous)"
+  names(out) <- .header(names(out))
   out
 }
 
@@ -316,47 +318,60 @@ plot.writR_models <- function(x, title = NULL, subtitle = NULL, ...) {
 #' @rdname results_text
 #' @export
 results_text.writR_models <- function(x, alpha = 0.05, labels = NULL, digits = 1,
-                                      markdown = FALSE, ...) {
+                                      markdown = FALSE,
+                                      lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "results_text")
-  .text_args(alpha, labels, digits, markdown)
+  .text_args(alpha, labels, digits, markdown, lang)
   o <- order(x$aic)
   best <- o[1L]
-  delta <- if (markdown) "$\\Delta$AIC" else .sym("\u0394AIC", "delta AIC")
-  first <- sprintf("Of the %d models of %s, %s (%s) had the lowest AIC (Akaike weight = %s)",
+  delta <- if (markdown) .math("$\\Delta$AIC", "\u0394AIC") else .sym("\u0394AIC", "delta AIC")
+  first <- sprintf(.tr("Of the %d models of %s, %s (%s) had the lowest AIC (Akaike weight = %s)",
+                       "De los %d modelos de %s, %s (%s) tuvo el menor AIC (peso de Akaike = %s)"),
                    nrow(x), .lab_name(x$y[1L], labels), x$x[best], x$model[best],
                    .drop_zero(.fmt(x$weight[best], 2)))
   first <- if (nrow(x) > 1L)
-    sprintf("%s, followed by %s (%s = %s).", first, x$x[o[2L]], delta, .fmt(x$delta_aic[o[2L]], 2))
+    sprintf(.tr("%s, followed by %s (%s = %s).", "%s, seguido de %s (%s = %s)."), first, x$x[o[2L]],
+            delta, .fmt(x$delta_aic[o[2L]], 2))
   else paste0(first, ".")
   lab <- lablr(x, markdown = markdown)
   tests <- vapply(which(!is.na(x$statistic)), function(i) {
     sprintf("%s %s %s, %s, %s.", .cap(x$x[i]),
-            if (x$p.value[i] < alpha) "fitted significantly better than"
-            else "did not fit significantly better than", x$x[i - 1L], lab$stats[i], lab$p[i])
+            if (x$p.value[i] < alpha) .tr("fitted significantly better than", "se ajust\u00f3 significativamente mejor que")
+            else .tr("did not fit significantly better than", "no se ajust\u00f3 significativamente mejor que"),
+            x$x[i - 1L], lab$stats[i], lab$p[i])
   }, "")
   .as_text(c(first, tests))
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.writR_models <- function(x, software = TRUE, ...) {
+methods_text.writR_models <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   .check_flag(software, "software")
-  s <- paste("Models were compared with the Akaike and Bayesian information criteria (AIC and",
-             "BIC), and Akaike weights were computed as the relative support for each model.")
+  s <- .tr(paste("Models were compared with the Akaike and Bayesian information criteria (AIC and",
+                 "BIC), and Akaike weights were computed as the relative support for each model."),
+           paste("Los modelos se compararon con los criterios de informaci\u00f3n de Akaike y bayesiano",
+                 "(AIC y BIC), y se calcularon los pesos de Akaike como el apoyo relativo a cada modelo."))
   info <- attr(x, "info")
   keys <- c("akaike1974", "schwarz1978", "burnham2002")
   if (isTRUE(info$refit))
-    s <- c(s, paste("Mixed models fitted by restricted maximum likelihood were refitted by",
-                    "maximum likelihood for the comparison."))
+    s <- c(s, .tr(paste("Mixed models fitted by restricted maximum likelihood were refitted by",
+                        "maximum likelihood for the comparison."),
+                  paste("Los modelos mixtos ajustados por m\u00e1xima verosimilitud restringida se",
+                        "reajustaron por m\u00e1xima verosimilitud para la comparaci\u00f3n.")))
   if (any(x$method == "Extra sum-of-squares F test"))
-    s <- c(s, "Nested linear models were also compared with the extra sum-of-squares F test.")
+    s <- c(s, .tr("Nested linear models were also compared with the extra sum-of-squares F test.",
+                  "Los modelos lineales anidados tambi\u00e9n se compararon con la prueba F de suma de cuadrados extra."))
   if (any(x$method == "Likelihood-ratio test")) {
-    s <- c(s, "Nested mixed models were also compared with likelihood-ratio tests.")
+    s <- c(s, .tr("Nested mixed models were also compared with likelihood-ratio tests.",
+                  "Los modelos mixtos anidados tambi\u00e9n se compararon con pruebas de raz\u00f3n de verosimilitudes."))
     keys <- c(keys, "wilks1938")
     if (isTRUE(info$boundary)) {
-      s <- c(s, paste("Tests of added random effects are conservative, because the variance",
-                      "under the null hypothesis lies at the boundary of its range."))
+      s <- c(s, .tr(paste("Tests of added random effects are conservative, because the variance",
+                          "under the null hypothesis lies at the boundary of its range."),
+                    paste("Las pruebas de efectos aleatorios a\u00f1adidos son conservadoras, porque la",
+                          "varianza bajo la hip\u00f3tesis nula est\u00e1 en el l\u00edmite de su rango.")))
       keys <- c(keys, "pinheiro2000")
     }
   }

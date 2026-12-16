@@ -56,6 +56,25 @@ every test used:
 methods_text(t1)$text
 ```
 
+### One family of tests, adjusted p values and intervals
+
+By default each variable gets the test its own checks call for, so one table
+can mix t-tests (with means and SDs) and rank-based tests (with medians and
+IQRs). `consistent = TRUE` keeps one family for every numeric variable:
+rank-based tests for all of them as soon as one fails its checks. The checks
+are still kept with each result, and the methods paragraph says why. With
+adjusted *p* values the column says so (`p (Holm)`), and `ci = TRUE` adds the
+confidence interval of each effect size:
+
+```{r}
+table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
+          p.adjust.method = "holm", ci = TRUE)
+```
+
+A variable that cannot be compared, such as one measured in only one of the
+groups, is left out with a message that names it, and the rest of the table
+is still built.
+
 ## Many outcomes, one correction
 
 `test_many()` runs the right test for each variable and adjusts the *p*

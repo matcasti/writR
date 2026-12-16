@@ -5,7 +5,7 @@
 \alias{print.writR_report}
 \title{Results as a formatted table}
 \usage{
-report_table(x, markdown = FALSE, ...)
+report_table(x, markdown = FALSE, lang = getOption("writR.lang", "en"), ...)
 
 \method{print}{writR_report}(x, ...)
 }
@@ -15,6 +15,11 @@ report_table(x, markdown = FALSE, ...)
 writR results (named, to label the rows).}
 
 \item{markdown}{\code{TRUE} writes the symbols for R Markdown or Quarto.}
+
+\item{lang}{Language of the text: \code{"en"} (English, the default) or \code{"es"}
+(Spanish). Defaults to the option \code{writR.lang}, so
+\code{options(writR.lang = "es")} sets it once for every call; see
+\link{writR-lang}.}
 
 \item{...}{Not used; misspelled arguments are reported.}
 }

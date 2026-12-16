@@ -18,7 +18,11 @@
 #'   [pairs_two_sample()], or a data frame or list with the same fields.
 #' @param markdown Logical. `TRUE` writes the labels with Markdown and LaTeX
 #'   (for inline code in R Markdown or Quarto); the default `FALSE` writes
-#'   plain text.
+#'   plain text. With `options(writR.math = "unicode")`, `TRUE` writes
+#'   Markdown italics with Unicode symbols instead of LaTeX (`*r*`, `*chi*`
+#'   with a superscript two, `ln(*W*)`), which need no MathJax and read well
+#'   when copied into a word processor. The option applies to every function
+#'   with a `markdown` argument.
 #'
 #' @returns A list of class `writR_label` with the character elements
 #'   `stats` (statistic and degrees of freedom), `p`, `es` (effect size), `ci`
@@ -114,7 +118,7 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
     f <- function(v) if (b) .drop_zero(.fmt(v, 2)) else .fmt(v, 2)
     lv <- lvl[i]
     if (!is.na(lv) && lv <= 1) lv <- lv * 100
-    sprintf("%s%% CI [%s, %s]", format(lv), f(lo[i]), f(hi[i]))
+    sprintf("%s [%s, %s]", .ci_label(lv), f(lo[i]), f(hi[i]))
   }, character(1))
 
   full <- vapply(seq_len(n), function(i) {
@@ -130,7 +134,7 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
 #' @noRd
 .stat_symbol <- function(method, markdown) {
   m <- tolower(method)
-  pick <- function(plain, md) if (markdown) md else plain
+  pick <- function(plain, md) if (!markdown) plain else .math(md, .md_unicode(plain))
   if (is.na(m)) return(NULL)
   if (grepl("regression|linear mixed model", m)) return(pick("t", "$t$"))
   if (grepl("likelihood-ratio", m)) return(pick(.chi2(), "$\\chi^2$"))
@@ -167,7 +171,8 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
 #' @noRd
 .es_symbol <- function(name, markdown) {
   e <- tolower(name)
-  out <- function(plain, md, bounded) list(symbol = if (markdown) md else plain, bounded = bounded)
+  out <- function(plain, md, bounded)
+    list(symbol = if (!markdown) plain else .math(md, .md_unicode(plain)), bounded = bounded)
   if (is.na(e)) return(list(symbol = NULL, bounded = FALSE))
   if (grepl("unstandardized coefficient", e)) return(out("b", "*b*", FALSE))
   if (grepl("parameter estimate", e)) return(out("estimate", "*estimate*", FALSE))
@@ -191,6 +196,33 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
   if (grepl("cohen's g|cohens_g", e)) return(out("g", "$g_{~Cohen}$", TRUE))
   if (grepl("odds", e)) return(out("OR", "$OR$", FALSE))
   out("ES", "$ES$", FALSE)
+}
+
+#' "95% CI" (or "IC 95%" in Spanish) for a level given in percent.
+#' @noRd
+.ci_label <- function(level) sprintf(.tr("%s%% CI", "IC %s%%"), format(level))
+
+#' A confidence interval without its "95% CI " (or "IC 95% ") label.
+#' @noRd
+.ci_bare <- function(ci) sub("^(\\d+(\\.\\d+)?% CI|IC \\d+(\\.\\d+)?%) ", "", ci)
+
+#' A symbol for Markdown: LaTeX math (the default) or, with
+#' `options(writR.math = "unicode")`, Markdown italics with Unicode letters,
+#' which need no MathJax and survive copying into a word processor.
+#' @noRd
+.math <- function(latex, unicode) {
+  if (identical(getOption("writR.math", "latex"), "unicode")) unicode else latex
+}
+
+#' A plain symbol in Markdown italics: "t" -> "*t*", "chi2" -> "*chi*2",
+#' "ln(W)" -> "ln(*W*)", "dR" -> "*d*~R~".
+#' @noRd
+.md_unicode <- function(plain) {
+  special <- c("ln(W)" = "ln(*W*)", "ln(V)" = "ln(*V*)", dR = "*d*~R~", rpb = "*r*~pb~",
+               MD = "*MD*", OR = "*OR*", ES = "*ES*")
+  if (plain %in% names(special)) return(special[[plain]])
+  sq <- if (endsWith(plain, "\u00b2")) "\u00b2" else if (grepl("^[a-z]+2$", plain)) "2" else ""
+  paste0("*", substr(plain, 1L, nchar(plain) - nchar(sq)), "*", sq)
 }
 
 #' Plain-text chi-squared symbol (ASCII escapes keep the source portable).

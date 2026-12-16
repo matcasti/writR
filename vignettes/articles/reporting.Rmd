@@ -100,6 +100,18 @@ options(writR.ascii = FALSE)
 With `markdown = TRUE` the symbols are written in LaTeX math, which every PDF
 engine renders.
 
+## Markdown without LaTeX
+
+LaTeX math needs MathJax in HTML and does not survive copying into a word
+processor. `options(writR.math = "unicode")` writes the same labels with
+Markdown italics and Unicode letters instead:
+
+```{r}
+options(writR.math = "unicode")
+lablr(k_sample(iris, Species, Sepal.Length), markdown = TRUE)$full
+options(writR.math = NULL)
+```
+
 ## A results section, start to finish
 
 ```` markdown
