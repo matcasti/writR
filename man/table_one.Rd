@@ -12,7 +12,10 @@ table_one(
   digits = 1,
   p.adjust.method = "none",
   overall = FALSE,
+  consistent = FALSE,
+  ci = FALSE,
   markdown = FALSE,
+  lang = getOption("writR.lang", "en"),
   ...
 )
 }
@@ -38,16 +41,32 @@ variables answer one question together.}
 
 \item{overall}{\code{TRUE} adds a column with the whole sample.}
 
+\item{consistent}{With \code{type = "auto"}, \code{TRUE} uses one family of tests for
+all the numeric variables: rank-based tests for all of them when the
+checks lead away from the parametric test for any one, parametric tests
+otherwise. A table then describes every numeric variable in the same way
+(median and IQR, or mean and SD). The checks are kept with each result.
+Default \code{FALSE}: each test is chosen from its own checks.}
+
+\item{ci}{\code{TRUE} adds a column with the confidence interval of the effect
+size. Default \code{FALSE}.}
+
 \item{markdown}{\code{TRUE} writes the test labels for R Markdown or Quarto.}
+
+\item{lang}{Language of the text: \code{"en"} (English, the default) or \code{"es"}
+(Spanish). Defaults to the option \code{writR.lang}, so
+\code{options(writR.lang = "es")} sets it once for every call; see
+\link{writR-lang}.}
 
 \item{...}{Further arguments for the tests, such as \code{test.value} or
 \code{conf.level}.}
 }
 \value{
 A \code{writR_report} data frame with columns \code{Variable}, \code{Level}, one
-column per group, \code{Test}, \code{Statistic}, \code{p} and \verb{Effect size}, ready for
-\code{\link[knitr:kable]{knitr::kable()}} or a word processor. The tests are in
-\code{attr(, "tests")}.
+column per group, \code{Test}, \code{Statistic}, \code{p} (\code{p (Holm)} and so on when
+the p values are adjusted), \verb{Effect size} and, with \code{ci = TRUE}, the
+confidence interval (\verb{95\% CI}), ready for \code{\link[knitr:kable]{knitr::kable()}} or a word
+processor. The tests are in \code{attr(, "tests")}.
 }
 \description{
 Describes every variable of \code{vars} in each level of \code{x} and adds the test
@@ -56,10 +75,21 @@ table of a paper. Numeric variables are described as in \code{\link[=desc_table]
 (mean and SD, or median and IQR when a group departs from normality),
 categorical variables as counts and percentages.
 }
+\details{
+With \code{consistent = TRUE} every numeric variable is described and tested in
+the same way (see \code{\link[=test_many]{test_many()}}). A variable that cannot be compared
+across the groups (with no values in one of them, say) is left out with a
+message, and the rest of the table is still built.
+}
 \examples{
 t1 <- table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "activity", "sbp_pre"))
 t1
 methods_text(t1)
+
+# The same family of tests for every numeric variable, with Holm-adjusted
+# p values and the confidence interval of each effect size
+table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
+          p.adjust.method = "holm", ci = TRUE)
 
 # In R Markdown or Quarto
 if (requireNamespace("knitr", quietly = TRUE))

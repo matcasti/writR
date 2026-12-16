@@ -112,6 +112,8 @@ print.writR <- function(x, ...) {
                 .fmt(info$bounds[1L], 2), .fmt(info$bounds[2L], 2)))
   if (identical(info$selection, "auto"))
     cat("  Test chosen from the assumption checks: see summary() or methods_text().\n")
+  if (identical(info$selection, "consistent"))
+    cat("  Rank-based test used to match the other variables (consistent = TRUE); see summary().\n")
   invisible(x)
 }
 

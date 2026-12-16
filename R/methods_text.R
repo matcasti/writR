@@ -15,6 +15,10 @@
 #'   [table_one()], or a list of them for one paragraph with every reference.
 #' @param software `TRUE` (default) adds a sentence on the R and writR
 #'   versions.
+#' @param lang Language of the text: `"en"` (English, the default) or `"es"`
+#'   (Spanish). Defaults to the option `writR.lang`, so
+#'   `options(writR.lang = "es")` sets it once for every call; see
+#'   [writR-lang].
 #' @param ... Not used; unknown arguments give a warning.
 #'
 #' @returns A list of class `writR_methods` with `text` (the paragraph) and
@@ -30,20 +34,21 @@
 #'
 #' methods_text(k_sample(stroop, time, score, rowid = subject, paired = TRUE))
 #' @export
-methods_text <- function(x, software = TRUE, ...) {
+methods_text <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   UseMethod("methods_text")
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.default <- function(x, software = TRUE, ...) {
+methods_text.default <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   stop("`x` must be a writR result.", call. = FALSE)
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.writR <- function(x, software = TRUE, ...) {
+methods_text.writR <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   .check_flag(software, "software")
   m <- .methods_writR(x)
   .finish_methods(m$s, m$keys, software)
@@ -74,15 +79,24 @@ methods_text.writR <- function(x, software = TRUE, ...) {
     if (nzchar(why)) ts <- sub("\\.( |$)", paste0(", ", why, ".\\1"), ts)
     s <- c(s, ts, .missing_sentence(info$removed))
   } else s <- c(s, .test_sentence(x, info), .missing_sentence(info$removed))
+  if (identical(info$selection, "consistent"))
+    s <- c(s, .tr(paste("A rank-based test was used, although its own checks did not call for it,",
+                        "so that every numeric variable was compared with the same family of tests."),
+                  paste("Se us\u00f3 una prueba basada en rangos, aunque sus propias comprobaciones no",
+                        "lo requer\u00edan, para comparar todas las variables num\u00e9ricas con la misma",
+                        "familia de pruebas.")))
   keys <- c(keys, .method_keys(x$method, info))
   if (!is.null(info$correction) && !is.na(info$mauchly["p.value"])) {
     s <- c(s, .correction_sentence(info$correction, info$sphericity %||% "auto"))
     keys <- c(keys, "mauchly", switch(info$correction, GG = "gg", HF = "hf", NULL))
   }
   if (!is.na(x$effectsize)) {
-    s <- c(s, sprintf("The effect size was %s%s.", .es_phrase(x$effectsize),
-                      if (!is.na(x$conf.low)) sprintf(", with its %s%% confidence interval",
-                                                      format(100 * x$conf.level)) else ""))
+    s <- c(s, sprintf(.tr("The effect size was %s%s.", "El tama\u00f1o del efecto fue %s%s."),
+                      .es_phrase(x$effectsize),
+                      if (!is.na(x$conf.low))
+                        sprintf(.tr(", with its %s%% confidence interval",
+                                    ", con su intervalo de confianza del %s%%"),
+                                format(100 * x$conf.level)) else ""))
     keys <- c(keys, .es_keys(x$effectsize))
   }
   list(s = s, keys = keys)
@@ -93,43 +107,78 @@ methods_text.writR <- function(x, software = TRUE, ...) {
 #' @noRd
 .check_reason <- function(checks, info) {
   nm <- checks[check == "normality"]
-  if (nrow(nm) && !all(nm$met))
+  if (nrow(nm) && !all(nm$met)) {
+    if (.in_es())
+      return(sprintf("porque se rechaz\u00f3 la normalidad %s",
+                     if (identical(info$kind, "corr")) "de al menos una variable"
+                     else if (grepl("^difference", nm$group[1L])) "de las diferencias pareadas"
+                     else if (nrow(nm) == 1L) "de los datos" else "en al menos un grupo"))
     return(sprintf("because normality was rejected %s",
                    if (identical(info$kind, "corr")) "for at least one variable"
                    else if (grepl("^difference", nm$group[1L])) "for the paired differences"
                    else if (nrow(nm) == 1L) "for the data" else "in at least one group"))
+  }
   vr <- checks[check == "variance"]
-  if (nrow(vr) && !all(vr$met)) return("because the variances differed")
+  if (nrow(vr) && !all(vr$met))
+    return(.tr("because the variances differed", "porque las varianzas difer\u00edan"))
   ex <- checks[check == "expected counts"]
-  if (nrow(ex) && !all(ex$met)) return("because some expected counts were below 5")
+  if (nrow(ex) && !all(ex$met))
+    return(.tr("because some expected counts were below 5",
+               "porque algunas frecuencias esperadas eran menores que 5"))
   ""
 }
 
 #' The shared sentence on the checks behind every automatic choice of a list.
 #' @noRd
 .merged_checks_sentence <- function(checks) {
+  if (.in_es()) {
+    parts <- .check_parts_es(checks)
+    return(sprintf(paste("Antes de cada prueba se %s %s (alfa = .05), y la prueba se eligi\u00f3",
+                         "a partir de estas comprobaciones."),
+                   if (attr(parts, "plural")) "evaluaron" else "evalu\u00f3", .and(parts)))
+  }
   parts <- c(if (any(checks$check == "normality")) "normality with the Shapiro-Wilk test",
              if (any(grepl("Levene", checks$test)))
                "homogeneity of variances with Levene's test centred on the median",
              if (any(checks$check == "sphericity")) "sphericity with Mauchly's test",
              if (any(checks$check == "expected counts")) "expected cell counts")
+  plural <- length(parts) > 1L || identical(parts, "expected cell counts")
   sprintf(paste("Before each test, %s %s checked (alpha = .05), and the test was chosen",
-                "from these checks."), .and(parts), if (length(parts) > 1L) "were" else "was")
+                "from these checks."), .and(parts), if (plural) "were" else "was")
+}
+
+#' The checks that were run, in Spanish, with whether the verb goes in the
+#' plural ("se evaluaron").
+#' @noRd
+.check_parts_es <- function(checks) {
+  parts <- c(if (any(checks$check == "normality")) "la normalidad con la prueba de Shapiro-Wilk",
+             if (any(grepl("Levene", checks$test)))
+               "la homogeneidad de varianzas con la prueba de Levene centrada en la mediana",
+             if (any(checks$check == "sphericity")) "la esfericidad con la prueba de Mauchly",
+             if (any(checks$check == "expected counts")) "las frecuencias esperadas de cada celda")
+  structure(parts, plural = length(parts) > 1L ||
+              identical(parts, "las frecuencias esperadas de cada celda"))
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.writR_aov <- function(x, software = TRUE, ...) {
+methods_text.writR_aov <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   .check_flag(software, "software")
   info <- attr(x, "info")
-  design <- c(if (length(info$between)) sprintf("between-subject factor%s %s",
-                                               if (length(info$between) > 1L) "s" else "",
-                                               .and(.lab_name(info$between, NULL))),
-              if (length(info$within)) sprintf("within-subject factor%s %s",
-                                              if (length(info$within) > 1L) "s" else "",
-                                              .and(.lab_name(info$within, NULL))))
-  s <- sprintf("The response %s was analysed with an analysis of variance (ANOVA) with type %s sums of squares and %s.",
+  es <- .in_es()
+  fac <- function(v, en, es_word) {
+    k <- length(v) > 1L
+    if (es) sprintf("%s %s %s", if (k) "los factores" else "el factor", es_word, .and(.lab_name(v, NULL)))
+    else sprintf("%s factor%s %s", en, if (k) "s" else "", .and(.lab_name(v, NULL)))
+  }
+  design <- c(if (length(info$between))
+                fac(info$between, "between-subject", if (length(info$between) > 1L) "entre sujetos" else "entre sujetos"),
+              if (length(info$within))
+                fac(info$within, "within-subject", "intrasujeto"))
+  s <- sprintf(.tr("The response %s was analysed with an analysis of variance (ANOVA) with type %s sums of squares and %s.",
+                   "La respuesta %s se analiz\u00f3 con un an\u00e1lisis de varianza (ANOVA) con sumas de cuadrados de tipo %s y %s."),
                .lab_name(x$y[1L], NULL), info$ss_type, .and(design))
   s <- c(s, .missing_sentence(info$removed))
   keys <- "afex"
@@ -137,44 +186,56 @@ methods_text.writR_aov <- function(x, software = TRUE, ...) {
     s <- c(s, .correction_sentence(info$correction, info$sphericity %||% "auto"))
     keys <- c(keys, "mauchly", switch(info$correction, GG = "gg", HF = "hf", NULL))
   }
-  s <- c(s, sprintf("Effect sizes were %s, with %s%% confidence intervals.",
+  s <- c(s, sprintf(.tr("Effect sizes were %s, with %s%% confidence intervals.",
+                        "Los tama\u00f1os del efecto fueron %s, con intervalos de confianza del %s%%."),
                     .es_phrase(x$effectsize[1L]), format(100 * x$conf.level[1L])))
   .finish_methods(s, c(keys, .es_keys(x$effectsize[1L])), software)
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.writR_pairwise <- function(x, software = TRUE, ...) {
+methods_text.writR_pairwise <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   m <- x$method[1L]
   adj <- x$p.adjust.method[1L]
   info <- attr(x, "info")
   if (identical(info$kind, "aov_pairs")) {
-    s <- sprintf(paste("Every pair of levels of %s%s was compared on the estimated marginal",
-                       "means of the ANOVA model, with t tests on the model's error term and",
-                       "p values adjusted by the %s method%s."),
+    s <- sprintf(.tr(paste("Every pair of levels of %s%s was compared on the estimated marginal",
+                           "means of the ANOVA model, with t tests on the model's error term and",
+                           "p values adjusted by the %s method%s."),
+                     paste("Cada par de niveles de %s%s se compar\u00f3 sobre las medias marginales",
+                           "estimadas del modelo de ANOVA, con pruebas t sobre el t\u00e9rmino de error del",
+                           "modelo y valores p ajustados por el m\u00e9todo de %s%s.")),
                  .and(.lab_name(info$term, NULL)),
-                 if (length(info$by_vars)) sprintf(" within each level of %s",
+                 if (length(info$by_vars)) sprintf(.tr(" within each level of %s", " dentro de cada nivel de %s"),
                                                    .and(.lab_name(info$by_vars, NULL))) else "",
                  .adj_name(adj),
-                 if (length(info$by_vars)) " in each set of comparisons" else "")
+                 if (length(info$by_vars)) .tr(" in each set of comparisons", " en cada conjunto de comparaciones") else "")
     return(.finish_methods(s, c("searle1980", "emmeans", if (adj == "holm") "holm"), software))
   }
-  s <- sprintf("Pairwise comparisons used %s%s.", .method_phrase(m),
-               if (grepl("^none", adj)) ", whose p values already account for the number of comparisons"
-               else sprintf(", with p values adjusted by the %s method", .adj_name(adj)))
+  s <- sprintf(.tr("Pairwise comparisons used %s%s.", "Las comparaciones por pares usaron %s%s."),
+               .method_phrase(m),
+               if (grepl("^none", adj))
+                 .tr(", whose p values already account for the number of comparisons",
+                     ", cuyos valores p ya consideran el n\u00famero de comparaciones")
+               else sprintf(.tr(", with p values adjusted by the %s method",
+                                ", con valores p ajustados por el m\u00e9todo de %s"), .adj_name(adj)))
   keys <- c(.method_keys(m, list()), if (adj == "holm") "holm")
   .finish_methods(s, keys, software)
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.writR_pairs <- function(x, software = TRUE, ...) {
+methods_text.writR_pairs <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   adj <- x$p.adjust.method[1L]
-  s <- c(sprintf("Every pair of levels was compared with %s, with p values adjusted by the %s method.",
+  s <- c(sprintf(.tr("Every pair of levels was compared with %s, with p values adjusted by the %s method.",
+                     "Cada par de niveles se compar\u00f3 con %s, con valores p ajustados por el m\u00e9todo de %s."),
                  .method_phrase(x$method[1L]), .adj_name(adj)),
-         sprintf("The effect size was %s.", .es_phrase(x$effectsize[1L])))
+         sprintf(.tr("The effect size was %s.", "El tama\u00f1o del efecto fue %s."),
+                 .es_phrase(x$effectsize[1L])))
   keys <- c(.method_keys(x$method[1L], list()), .es_keys(x$effectsize[1L]),
             if (adj == "holm") "holm")
   .finish_methods(s, keys, software)
@@ -182,63 +243,139 @@ methods_text.writR_pairs <- function(x, software = TRUE, ...) {
 
 #' @rdname methods_text
 #' @export
-methods_text.writR_corr <- function(x, software = TRUE, ...) {
+methods_text.writR_corr <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   .check_flag(software, "software")
   info <- attr(x, "info")
   checks <- attr(x, "assumptions")
   s <- character()
   keys <- character()
   if (identical(info$selection, "auto") && nrow(checks)) {
-    s <- c(s, sprintf("Normality of each variable was checked with the Shapiro-Wilk test (%s).",
-                      if (all(checks$met)) "not rejected" else "rejected for at least one"))
+    s <- c(s, if (.in_es())
+      sprintf("La normalidad de cada variable se evalu\u00f3 con la prueba de Shapiro-Wilk (%s).",
+              if (all(checks$met)) "no se rechaz\u00f3" else "se rechaz\u00f3 en al menos una")
+      else sprintf("Normality of each variable was checked with the Shapiro-Wilk test (%s).",
+                   if (all(checks$met)) "not rejected" else "rejected for at least one"))
     keys <- c(keys, "shapiro")
   }
   adj <- x$p.adjust.method[1L]
-  s <- c(s, sprintf(paste("%sssociations between every pair of %s were estimated with %s,",
-                          "using all complete pairs, with p values adjusted by the %s method."),
-                    if (identical(info$selection, "auto")) "Therefore, a" else "A",
-                    .and(.lab_name(info$vars, NULL)), .es_phrase(x$effectsize[1L]), .adj_name(adj)))
+  s <- c(s, if (.in_es())
+    sprintf(paste("%sas asociaciones entre cada par de %s se estimaron con %s, usando todos los",
+                  "pares completos, con valores p ajustados por el m\u00e9todo de %s."),
+            if (identical(info$selection, "auto")) "Por lo tanto, l" else "L",
+            .and(.lab_name(info$vars, NULL)), .es_phrase(x$effectsize[1L]), .adj_name(adj))
+    else sprintf(paste("%sssociations between every pair of %s were estimated with %s,",
+                       "using all complete pairs, with p values adjusted by the %s method."),
+                 if (identical(info$selection, "auto")) "Therefore, a" else "A",
+                 .and(.lab_name(info$vars, NULL)), .es_phrase(x$effectsize[1L]), .adj_name(adj)))
   keys <- c(keys, .method_keys(x$method[1L], info), if (adj == "holm") "holm")
   .finish_methods(s, keys, software)
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.writR_many <- function(x, software = TRUE, ...) {
+methods_text.writR_many <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   .check_flag(software, "software")
-  results <- attr(x, "results")
-  auto <- any(vapply(results, function(r) identical(attr(r, "info")$selection, "auto"), NA))
-  checks <- data.table::rbindlist(lapply(results, attr, "assumptions"))
+  .check_many(x)
+  results <- attr(x, "results")[x$variable]
+  info <- attr(x, "info")
+  rinfo <- lapply(results, attr, "info")
+  sel <- vapply(rinfo, function(i) i$selection %||% "user", "")
+  categorical <- vapply(rinfo, function(i) identical(i$kind, "contingency"), NA)
+  # Tests chosen from the checks, including those that follow one family
+  # (consistent = TRUE).
+  chosen <- sel %in% c("auto", "consistent")
+  checks <- data.table::rbindlist(lapply(results[chosen], attr, "assumptions"))
   s <- character()
   keys <- character()
-  if (auto && nrow(checks)) {
-    tests <- c(if (any(checks$check == "normality")) "normality with the Shapiro-Wilk test",
+  cons <- info$consistent
+  es <- .in_es()
+  if (any(chosen) && nrow(checks)) {
+    tests <- if (es) .check_parts_es(checks) else c(if (any(checks$check == "normality")) "normality with the Shapiro-Wilk test",
                if (any(grepl("Levene", checks$test))) "homogeneity of variances with Levene's test (median-centred)",
                if (any(checks$check == "sphericity")) "sphericity with Mauchly's test",
                if (any(checks$check == "expected counts")) "expected cell counts")
-    s <- c(s, sprintf("For each variable, %s %s checked (alpha = .05), and the test was chosen from these checks.",
-                      .and(tests), if (length(tests) > 1L) "were" else "was"))
-    keys <- c(keys, .check_keys(checks))
+    who <- if (all(chosen)) .tr("each variable", "cada variable")
+           else if (all(categorical[chosen])) .tr("each categorical variable", "cada variable categ\u00f3rica")
+           else if (!any(categorical[chosen])) .tr("each numeric variable", "cada variable num\u00e9rica")
+           else .and(.lab_name(names(results)[chosen], NULL))
+    plural <- if (es) attr(tests, "plural")
+              else length(tests) > 1L || identical(tests, "expected cell counts")
+    checked <- if (es) sprintf("Para %s se %s %s (alfa = .05)", who,
+                               if (plural) "evaluaron" else "evalu\u00f3", .and(tests))
+               else sprintf("For %s, %s %s checked (alpha = .05)", who, .and(tests),
+                            if (plural) "were" else "was")
+    if (is.null(cons)) {
+      s <- c(s, paste0(checked, .tr(", and the test was chosen from these checks.",
+                                    ", y la prueba se eligi\u00f3 a partir de estas comprobaciones.")))
+    } else {
+      s <- c(s, paste0(checked, "."),
+             if (cons$type == "np")
+               sprintf(.tr(paste("Because the checks led away from the parametric test for %s,",
+                                 "rank-based tests were used for all numeric variables, so that",
+                                 "every one was described and compared in the same way."),
+                           paste("Como las comprobaciones descartaron la prueba param\u00e9trica para %s,",
+                                 "se usaron pruebas basadas en rangos para todas las variables",
+                                 "num\u00e9ricas, de modo que todas se describieran y compararan de la",
+                                 "misma forma.")),
+                       .and(.lab_name(cons$failed, NULL)))
+             else .tr("As normality was not rejected for any numeric variable, parametric tests were used for all of them.",
+                      "Como no se rechaz\u00f3 la normalidad de ninguna variable num\u00e9rica, se usaron pruebas param\u00e9tricas para todas ellas."),
+             if (any(categorical[chosen]))
+               .tr("For the categorical variables, the test was chosen from the expected counts.",
+                   "Para las variables categ\u00f3ricas, la prueba se eligi\u00f3 a partir de las frecuencias esperadas."))
+    }
+    keys <- c(keys, if (any(checks$check == "normality")) "shapiro",
+              if (any(grepl("Levene", checks$test))) "brown_forsythe",
+              if (any(checks$check == "sphericity")) "mauchly",
+              if (any(checks$check == "expected counts")) "cochran")
+  }
+  set <- sel == "user" & !categorical
+  if (any(set)) {
+    fam <- unique(vapply(rinfo[set], function(i) i$type %||% "p", ""))
+    fams <- .and(vapply(fam, .family_phrase, ""))
+    whom <- if (all(set | categorical)) .tr("all numeric variables", "todas las variables num\u00e9ricas")
+            else .and(.lab_name(names(results)[set], NULL))
+    s <- c(s, if (es)
+      sprintf("Se usaron %s para %s, seg\u00fan se fij\u00f3 antes del an\u00e1lisis y no a partir de comprobaciones de supuestos.",
+              fams, whom)
+      else sprintf("%s were used for %s, as set before the analysis rather than chosen from assumption checks.",
+                   .cap(fams), whom))
   }
   s <- c(s, .many_sentence(x))
   adj <- x$p.adjust.method[1L]
   if (adj != "none")
-    s <- c(s, sprintf("P values were adjusted across variables by the %s method.", .adj_name(adj)))
-  es <- unique(stats::na.omit(x$effectsize))
-  if (length(es))
-    s <- c(s, sprintf("Effect sizes were %s, with %s%% confidence intervals.",
-                      .and(vapply(es, .es_phrase, "")), format(100 * x$conf.level[1L])))
+    s <- c(s, sprintf(.tr("P values were adjusted across variables by the %s method.",
+                          "Los valores p se ajustaron entre variables por el m\u00e9todo de %s."),
+                      .adj_name(adj)))
+  esn <- unique(stats::na.omit(x$effectsize))
+  if (length(esn))
+    s <- c(s, sprintf(.tr("Effect sizes were %s, with %s%% confidence intervals.",
+                          "Los tama\u00f1os del efecto fueron %s, con intervalos de confianza del %s%%."),
+                      .and(vapply(esn, .es_phrase, "")), format(100 * x$conf.level[1L])))
   keys <- c(keys, unlist(lapply(x$method, .method_keys, info = list())),
-            unlist(lapply(es, .es_keys)), if (adj == "holm") "holm")
+            unlist(lapply(esn, .es_keys)), if (adj == "holm") "holm")
   .finish_methods(s, keys, software)
+}
+
+#' A family of tests, in the plural, for a methods sentence.
+#' @noRd
+.family_phrase <- function(type) {
+  if (.in_es())
+    return(switch(type, p = "pruebas param\u00e9tricas", np = "pruebas basadas en rangos",
+                  r = "pruebas robustas sobre medias recortadas", "las pruebas"))
+  switch(type, p = "parametric tests", np = "rank-based tests",
+         r = "robust tests on trimmed means", "the tests")
 }
 
 #' @rdname methods_text
 #' @export
-methods_text.list <- function(x, software = TRUE, ...) {
+methods_text.list <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "methods_text")
+  .use_lang(lang)
   .check_flag(software, "software")
   if (!length(x)) stop("The list is empty.", call. = FALSE)
   # Results whose test was chosen from the checks share one sentence on the
@@ -281,12 +418,13 @@ methods_text.list <- function(x, software = TRUE, ...) {
 
 #' @rdname methods_text
 #' @export
-methods_text.writR_report <- function(x, software = TRUE, ...) {
+methods_text.writR_report <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
+  .use_lang(lang)
   tests <- attr(x, "tests")
   if (is.null(tests))
     stop("This table has no tests attached; call methods_text() on the result itself.",
          call. = FALSE)
-  methods_text(tests, software = software, ...)
+  methods_text(tests, software = software, lang = lang, ...)
 }
 
 #' @export
@@ -303,6 +441,7 @@ print.writR_methods <- function(x, ...) {
 #' words in lower case ("the paired t-test", "the Welch Two Sample t-test").
 #' @noRd
 .method_phrase <- function(m) {
+  if (.in_es()) return(.method_es(m) %||% m)
   m <- gsub("\\b(One|Two) Sample\\b", "\\L\\1-sample", m, perl = TRUE)
   m <- sub("(.) Chi-squared", "\\1 chi-squared", m)
   first <- sub(" .*", "", m)
@@ -323,8 +462,21 @@ print.writR_methods <- function(x, ...) {
 #' Join words with commas and "and".
 #' @noRd
 .and <- function(v) {
+  if (.in_es()) return(.y(v))
   if (length(v) <= 1L) return(paste(v, collapse = ""))
   paste(paste(v[-length(v)], collapse = ", "), "and", v[length(v)])
+}
+
+#' A unit of the rows left out, in Spanish: singular (with its article) and
+#' plural.
+#' @noRd
+.unit_es <- function(unit) {
+  switch(sub("s$", "", unit),
+         row = c("una fila", "las filas"),
+         subject = c("un sujeto", "los sujetos"),
+         observation = c("una observaci\u00f3n", "las observaciones"),
+         pair = c("un par", "los pares"),
+         c(paste("un", sub("s$", "", unit)), unit))
 }
 
 #' Plain name of a p-value adjustment.
@@ -338,6 +490,7 @@ print.writR_methods <- function(x, ...) {
 #' Sentence on the assumption checks.
 #' @noRd
 .checks_sentence <- function(checks, info) {
+  if (.in_es()) return(.checks_sentence_es(checks, info))
   out <- character()
   nm <- checks[check == "normality"]
   if (nrow(nm)) {
@@ -368,9 +521,51 @@ print.writR_methods <- function(x, ...) {
   out
 }
 
+#' .checks_sentence() in Spanish.
+#' @noRd
+.checks_sentence_es <- function(checks, info) {
+  out <- character()
+  nm <- checks[check == "normality"]
+  if (nrow(nm)) {
+    ok <- all(nm$met)
+    what <- if (identical(info$kind, "corr")) "cada variable"
+            else if (grepl("^difference", nm$group[1L])) "las diferencias pareadas"
+            else if (nrow(nm) == 1L) "los datos" else "cada grupo"
+    out <- c(out, sprintf("La normalidad de %s se evalu\u00f3 con la prueba de Shapiro-Wilk (%s).",
+                          what, if (ok) "no se rechaz\u00f3"
+                          else if (nrow(nm) == 1L) "se rechaz\u00f3"
+                          else if (identical(info$kind, "corr")) "se rechaz\u00f3 en al menos una variable"
+                          else "se rechaz\u00f3 en al menos un grupo"))
+  }
+  vr <- checks[check == "variance"]
+  if (nrow(vr) && all(nm$met))
+    out <- c(out, sprintf("La homogeneidad de varianzas se evalu\u00f3 con la prueba de Levene centrada en la mediana (%s).",
+                          if (vr$met[1L]) "no se rechaz\u00f3" else "se rechaz\u00f3"))
+  sp <- checks[check == "sphericity"]
+  if (nrow(sp) && all(nm$met) && is.null(info$correction))
+    out <- c(out, sprintf("La esfericidad se evalu\u00f3 con la prueba de Mauchly (%s).",
+                          if (sp$met[1L]) "no se rechaz\u00f3" else "se rechaz\u00f3"))
+  ex <- checks[check == "expected counts"]
+  if (nrow(ex))
+    out <- c(out, sprintf("Las frecuencias esperadas %s al menos 5 en todas las celdas.",
+                          if (ex$met[1L]) "fueron" else "no fueron"))
+  c(out, "Los supuestos se evaluaron con alfa = .05.")
+}
+
 #' Sentence on the sphericity correction of a repeated-measures ANOVA.
 #' @noRd
 .correction_sentence <- function(correction, requested = "auto") {
+  if (.in_es()) {
+    gg <- "los grados de libertad se corrigieron con el \u00e9psilon de Greenhouse-Geisser."
+    hf <- "los grados de libertad se corrigieron con el \u00e9psilon de Huynh-Feldt."
+    if (!identical(requested, "auto"))
+      return(switch(correction, none = "No se aplic\u00f3 correcci\u00f3n de esfericidad.",
+                    GG = paste0("L", substring(gg, 2L)), HF = paste0("L", substring(hf, 2L))))
+    return(switch(correction,
+      none = "La esfericidad se evalu\u00f3 con la prueba de Mauchly y no fue necesaria una correcci\u00f3n.",
+      GG = paste("Como la prueba de Mauchly mostr\u00f3 una violaci\u00f3n de la esfericidad,", gg),
+      HF = paste("Como la prueba de Mauchly mostr\u00f3 una violaci\u00f3n de la esfericidad,", hf)))
+  }
   if (!identical(requested, "auto"))
     return(switch(correction,
       none = "No sphericity correction was applied.",
@@ -387,6 +582,7 @@ print.writR_methods <- function(x, ...) {
 #' Sentences describing an equivalence test.
 #' @noRd
 .equivalence_sentence <- function(x, info) {
+  if (.in_es()) return(.equivalence_sentence_es(x, info))
   what <- switch(info$design,
                  one = sprintf("the mean of %s and %s", .lab_name(x$y, NULL), format(info$test_value)),
                  paired = sprintf("the paired measurements of %s at %s and %s", .lab_name(x$y, NULL),
@@ -406,9 +602,32 @@ print.writR_methods <- function(x, ...) {
             .drop_zero(format(info$alpha)), format(100 * x$conf.level)))
 }
 
+#' .equivalence_sentence() in Spanish.
+#' @noRd
+.equivalence_sentence_es <- function(x, info) {
+  what <- switch(info$design,
+                 one = sprintf("la media de %s y %s", .lab_name(x$y, NULL), format(info$test_value)),
+                 paired = sprintf("las mediciones pareadas de %s en %s y %s", .lab_name(x$y, NULL),
+                                  info$levels[1L], info$levels[2L]),
+                 two = sprintf("%s en los grupos %s y %s de %s", .lab_name(x$y, NULL),
+                               info$levels[1L], info$levels[2L], .lab_name(x$x, NULL)))
+  b <- if (info$bounds.type == "d")
+    sprintf("l\u00edmites estandarizados de %s y %s desviaciones est\u00e1ndar (%s y %s en unidades originales)",
+            format(info$bounds.input[1L]), format(info$bounds.input[2L]),
+            .fmt(info$bounds[1L], 2), .fmt(info$bounds[2L], 2))
+  else sprintf("l\u00edmites de %s y %s", format(info$bounds[1L]), format(info$bounds[2L]))
+  student <- if (grepl("Welch", x$method)) " con la correcci\u00f3n de Welch"
+             else if (grepl("Student", x$method)) " asumiendo varianzas iguales" else ""
+  c(sprintf("La equivalencia de %s se evalu\u00f3 con dos pruebas t unilaterales (TOST)%s frente a %s, fijados antes del an\u00e1lisis.",
+            what, student, b),
+    sprintf("Cada prueba unilateral us\u00f3 alfa = %s, por lo que se concluy\u00f3 equivalencia cuando el intervalo de confianza del %s%% de la diferencia de medias qued\u00f3 dentro de los l\u00edmites.",
+            .drop_zero(format(info$alpha)), format(100 * x$conf.level)))
+}
+
 #' Sentence on the test that was run.
 #' @noRd
 .test_sentence <- function(x, info) {
+  if (.in_es()) return(.test_sentence_es(x, info))
   m <- x$method
   why <- if (identical(info$selection, "auto")) "Therefore, " else ""
   xl <- .lab_name(x$x, NULL)
@@ -432,9 +651,35 @@ print.writR_methods <- function(x, ...) {
   s
 }
 
+#' .test_sentence() in Spanish.
+#' @noRd
+.test_sentence_es <- function(x, info) {
+  xl <- .lab_name(x$x, NULL)
+  yl <- .lab_name(x$y, NULL)
+  what <- if (!is.na(x$x) && x$x != "")
+    sprintf("la respuesta %s se compar\u00f3 entre los niveles de %s", yl, xl)
+  else sprintf("la media de %s se compar\u00f3 con %s", yl, format(info$test_value %||% 0))
+  if (identical(info$kind, "corr"))
+    what <- sprintf("la asociaci\u00f3n entre %s y %s se evalu\u00f3", xl, yl)
+  if (identical(info$kind, "contingency"))
+    what <- if (is.na(x$y)) sprintf("la distribuci\u00f3n de %s se evalu\u00f3", xl)
+            else sprintf("la asociaci\u00f3n entre %s y %s se evalu\u00f3", xl, yl)
+  if (!is.null(info$beta)) info$trim <- NULL
+  tr <- if (!is.null(info$trim)) sprintf(" (recorte del %s%%)", format(100 * info$trim)) else ""
+  alt <- if (!is.na(x$alternative) && x$alternative != "two.sided")
+    sprintf(", con una hip\u00f3tesis alternativa unilateral (%s)", x$alternative) else ""
+  s <- sprintf("%s con %s%s%s.",
+               if (identical(info$selection, "auto")) paste("Por lo tanto,", what) else .cap(what),
+               .method_phrase(x$method), tr, alt)
+  if (isTRUE(info$paired) && !identical(info$kind, "contingency") && is.null(info$test_value))
+    s <- paste(s, "Las mediciones fueron pareadas dentro de cada sujeto.")
+  s
+}
+
 #' Plain description of an effect size.
 #' @noRd
 .es_phrase <- function(name) {
+  if (.in_es()) return(.es_phrase_es(name) %||% name)
   n <- tolower(name)
   if (grepl("pearson's r", n)) return("Pearson's r")
   if (grepl("spearman", n)) return("Spearman's rho")
@@ -513,7 +758,8 @@ print.writR_methods <- function(x, ...) {
 #' @noRd
 .finish_methods <- function(s, keys, software) {
   if (software) {
-    s <- c(s, sprintf("Analyses were run in R (version %s) with the writR package (version %s).",
+    s <- c(s, sprintf(.tr("Analyses were run in R (version %s) with the writR package (version %s).",
+                          "Los an\u00e1lisis se realizaron en R (versi\u00f3n %s) con el paquete writR (versi\u00f3n %s)."),
                       paste(R.version$major, R.version$minor, sep = "."),
                       utils::packageVersion("writR")))
     keys <- c(keys, "r", "writr")
@@ -610,6 +856,12 @@ print.writR_methods <- function(x, ...) {
 #' @noRd
 .missing_sentence <- function(removed) {
   if (is.null(removed) || !isTRUE(removed$n > 0L)) return(character())
+  if (.in_es()) {
+    unit <- .unit_es(removed$unit)
+    if (removed$n == 1L)
+      return(sprintf("Se excluy\u00f3 del an\u00e1lisis %s con valores perdidos.", unit[1L]))
+    return(sprintf("Se excluyeron del an\u00e1lisis %s con valores perdidos (n = %d).", unit[2L], removed$n))
+  }
   if (removed$n == 1L)
     return(sprintf("One %s with missing values was left out of the analysis.",
                    sub("s$", "", removed$unit)))

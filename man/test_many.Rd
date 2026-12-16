@@ -13,6 +13,7 @@ test_many(
   paired = FALSE,
   type = "auto",
   p.adjust.method = "none",
+  consistent = FALSE,
   ...
 )
 
@@ -42,6 +43,13 @@ levels). Default \code{FALSE}.}
 Default \code{"none"}, as usual for a descriptive table; use \code{"holm"} when the
 variables answer one question together.}
 
+\item{consistent}{With \code{type = "auto"}, \code{TRUE} uses one family of tests for
+all the numeric variables: rank-based tests for all of them when the
+checks lead away from the parametric test for any one, parametric tests
+otherwise. A table then describes every numeric variable in the same way
+(median and IQR, or mean and SD). The checks are kept with each result.
+Default \code{FALSE}: each test is chosen from its own checks.}
+
 \item{...}{Further arguments for the tests, such as \code{test.value} or
 \code{conf.level}.}
 }
@@ -49,19 +57,30 @@ variables answer one question together.}
 A \code{writR_many} table (a \code{data.table}) with one row per variable:
 \code{variable}, the fields of a \link[=writR-result]{writR result}, \code{p.adjusted}
 and \code{p.adjust.method}. The full results are in \code{attr(, "results")}.
+Variables left out are listed, with the reason, in
+\code{attr(, "info")$dropped}.
 }
 \description{
 Runs \code{\link[=autest]{autest()}} on every variable of \code{vars}: numeric variables are compared
 across the levels of \code{x} (or against \code{test.value} with no \code{x}) and
 categorical variables are tested for association with \code{x} (or for equal
 proportions with no \code{x}). Each test is chosen from its own assumption checks
-unless \code{type} is set. Optionally, the p values are adjusted for the number
-of variables.
+unless \code{type} is set, or unless \code{consistent = TRUE}, which keeps one family
+of tests for all the numeric variables. Optionally, the p values are
+adjusted for the number of variables.
+}
+\details{
+A variable that cannot be tested (with no values in a level of \code{x}, say)
+is left out with a message that names it and gives the reason, and the
+other variables are still tested.
 }
 \examples{
 tm <- test_many(clinic, x = "arm", vars = c("age", "sex", "bmi", "sbp_pre", "steps"))
 tm
 report_table(tm)
+
+# One family of tests for every numeric variable
+test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
 }
 \seealso{
 \code{\link[=table_one]{table_one()}} for the descriptive table with these tests,

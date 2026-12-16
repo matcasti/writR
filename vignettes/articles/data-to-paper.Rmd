@@ -101,6 +101,15 @@ analyses and it writes one paragraph, with each sentence once:
 methods_text(list(t1, bp, steps))
 ```
 
+### In Spanish
+
+`lang = "es"`, or `options(writR.lang = "es")` once, writes the sentences,
+the methods paragraph and the table headers in Spanish:
+
+```{r}
+results_text(bp, lang = "es")
+```
+
 ## 5. Write the document
 
 `write_report()` puts all of it in one document: the Methods and Results

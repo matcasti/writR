@@ -15,29 +15,29 @@
 \alias{methods_text.writR_reg}
 \title{A methods paragraph for a result}
 \usage{
-\method{methods_text}{writR_models}(x, software = TRUE, ...)
+\method{methods_text}{writR_models}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-methods_text(x, software = TRUE, ...)
+methods_text(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{default}(x, software = TRUE, ...)
+\method{methods_text}{default}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR}(x, software = TRUE, ...)
+\method{methods_text}{writR}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR_aov}(x, software = TRUE, ...)
+\method{methods_text}{writR_aov}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR_pairwise}(x, software = TRUE, ...)
+\method{methods_text}{writR_pairwise}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR_pairs}(x, software = TRUE, ...)
+\method{methods_text}{writR_pairs}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR_corr}(x, software = TRUE, ...)
+\method{methods_text}{writR_corr}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR_many}(x, software = TRUE, ...)
+\method{methods_text}{writR_many}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{list}(x, software = TRUE, ...)
+\method{methods_text}{list}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR_report}(x, software = TRUE, ...)
+\method{methods_text}{writR_report}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 
-\method{methods_text}{writR_reg}(x, software = TRUE, ...)
+\method{methods_text}{writR_reg}(x, software = TRUE, lang = getOption("writR.lang", "en"), ...)
 }
 \arguments{
 \item{x}{Any result of writR: a test (\code{\link[=one_sample]{one_sample()}}, \code{\link[=two_sample]{two_sample()}},
@@ -50,6 +50,11 @@ methods_text(x, software = TRUE, ...)
 
 \item{software}{\code{TRUE} (default) adds a sentence on the R and writR
 versions.}
+
+\item{lang}{Language of the text: \code{"en"} (English, the default) or \code{"es"}
+(Spanish). Defaults to the option \code{writR.lang}, so
+\code{options(writR.lang = "es")} sets it once for every call; see
+\link{writR-lang}.}
 
 \item{...}{Not used; unknown arguments give a warning.}
 }

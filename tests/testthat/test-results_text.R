@@ -62,3 +62,15 @@ test_that("methods_text joins several analyses in one paragraph", {
   expect_false(grepl("the Dunn's", methods_text(pairwise_test(clinic, activity, steps))$text))
   expect_match(methods_text(two_sample(clinic, arm, sbp_post))$text, "the two-sample t-test")
 })
+
+test_that("the direction follows the effect size when the medians tie (#5)", {
+  d <- data.frame(g = rep(c("A", "B"), each = 200),
+                  y = c(rep(c(8, 12, 14), c(60, 110, 30)),
+                        rep(c(10, 12, 16), c(30, 110, 60))))
+  res <- two_sample(d, g, y, type = "np")
+  expect_lt(res$estimate, 0)
+  expect_match(format(results_text(res)), "higher in B")
+  d$id <- rep(1:200, 2)
+  pr <- two_sample(d, g, y, rowid = id, paired = TRUE, type = "np")
+  expect_match(format(results_text(pr)), if (pr$estimate < 0) "increased" else "decreased")
+})

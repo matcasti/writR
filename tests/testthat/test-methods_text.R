@@ -32,3 +32,25 @@ test_that("references follow the checks that the text describes", {
   p <- two_sample(ToothGrowth[ToothGrowth$dose == 1, ], supp, len)
   expect_true(any(grepl("Brown", methods_text(p)$references)))
 })
+
+test_that("methods_text of a table uses the labels (#5)", {
+  set.seed(1)
+  d <- data.frame(g = rep(c("A", "B"), each = 50), y1 = rnorm(100), y2 = rnorm(100))
+  old <- options(writR.labels = c(y1 = "Outcome one", y2 = "Outcome two", g = "Group"))
+  on.exit(options(old))
+  m <- methods_text(table_one(d, g, c(y1, y2)))$text
+  expect_match(m, "levels of Group")
+  expect_match(m, "Outcome one and Outcome two")
+})
+
+test_that("methods_text says when the tests were set, with plural agreement (#5)", {
+  set.seed(1)
+  d <- data.frame(g = rep(c("A", "B"), each = 50), y1 = rnorm(100))
+  d$c1 <- factor(rep(c("x", "z"), 50))
+  m <- methods_text(table_one(d, g, c(y1, c1), type = "np"))$text
+  expect_match(m, "For each categorical variable, expected cell counts were checked")
+  expect_match(m, "Rank-based tests were used for all numeric variables, as set before the analysis")
+  expect_no_match(m, "counts was checked")
+  l <- methods_text(list(contingency(clinic, sex, arm), contingency(clinic, smoker, arm)))$text
+  expect_match(l, "expected cell counts were checked")
+})

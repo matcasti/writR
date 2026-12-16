@@ -1,6 +1,6 @@
 Package: writR
 Title: Inferential Statistics and Reporting in APA Style
-Version: 2.0.0
+Version: 2.1.0
 Authors@R: 
     person("Matías", "Castillo-Aguilar", , "m99castillo@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0001-7291-247X"))

@@ -1,3 +1,48 @@
+# writR 2.1.0
+
+Fixes and suggestions from using `table_one()`, `test_many()` and
+`corr_matrix()` in a paper (#5).
+
+## New features
+
+* Spanish output: `results_text()`, `methods_text()`, `table_one()`,
+  `report_table()` and `write_report()` take `lang = "es"`, or
+  `options(writR.lang = "es")` once, and write the sentences, the methods
+  paragraph, the names of the tests and effect sizes, the descriptive
+  statistics (`M`, `DE`, `Mdn`, `RIC`), the confidence intervals (`IC 95%`)
+  and the table headers in Spanish. See `?"writR-lang"`.
+* `table_one()` and `test_many()` gain `consistent = TRUE`, which uses one
+  family of tests for every numeric variable (rank-based for all when any one
+  fails its checks, parametric otherwise), so a table no longer mixes means
+  and medians. The checks are kept with each result and the methods
+  paragraph explains the choice.
+* `table_one()` heads the p column with the adjustment (`p (Holm)`), as
+  `report_table()` does, and gains `ci = TRUE` to add the confidence interval
+  of each effect size.
+* `options(writR.math = "unicode")` makes `markdown = TRUE` write Markdown
+  italics with Unicode symbols (`*r*`, `ln(*W*)`) instead of LaTeX, which needs
+  no MathJax and survives copying into a word processor.
+
+## Bug fixes
+
+* `results_text()` took the direction of a difference from the medians, and
+  named the first group as higher when they tied. The sign of the effect size
+  now decides when the centres tie, for independent, paired and one-sample
+  designs.
+* `methods_text()` of `table_one()` and `test_many()` now uses the labels of
+  `options(writR.labels = ...)`.
+* `methods_text()` of `table_one()` and `test_many()` no longer says that the
+  tests were chosen from the checks when `type` was set: it says which tests
+  were set before the analysis. "Expected cell counts were checked" now agrees
+  in number.
+* A subset of a `test_many()` table made with `[` prints as a `data.table`
+  instead of failing, and `results_text()` and `methods_text()` explain that
+  it has lost its tests.
+* `table_one()` and `test_many()` no longer stop with a misleading error when a
+  variable has no values in one group: the variable is left out with a message
+  that names it and gives the reason (also in `attr(, "info")$dropped`), and
+  the rest of the table is built.
+
 # writR 2.0.0
 
 A rewrite of the package. Every test now returns the same kind of result,

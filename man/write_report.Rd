@@ -7,14 +7,15 @@
 write_report(
   ...,
   file,
-  title = "Statistical report",
+  title = NULL,
   alpha = 0.05,
   labels = NULL,
   digits = 1,
   figures = TRUE,
   software = TRUE,
   overwrite = FALSE,
-  quiet = TRUE
+  quiet = TRUE,
+  lang = getOption("writR.lang", "en")
 )
 }
 \arguments{
@@ -26,7 +27,8 @@ Names, when given, become the captions of their tables and figures.}
 \item{file}{Path of the document to write, ending in \code{.docx}, \code{.html} or
 \code{.md}.}
 
-\item{title}{Title of the document.}
+\item{title}{Title of the document. Defaults to "Statistical report" (or
+"Informe estadistico" in Spanish).}
 
 \item{alpha}{Significance level. Default \code{0.05}.}
 
@@ -47,6 +49,11 @@ in the Methods.}
 \item{overwrite}{\code{TRUE} replaces \code{file} if it exists.}
 
 \item{quiet}{\code{FALSE} shows the progress of the rendering.}
+
+\item{lang}{Language of the headings and text: \code{"en"} (English, the default) or \code{"es"}
+(Spanish). Defaults to the option \code{writR.lang}, so
+\code{options(writR.lang = "es")} sets it once for every call; see
+\link{writR-lang}.}
 }
 \value{
 The path of the document, invisibly.

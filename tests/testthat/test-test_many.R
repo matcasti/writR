@@ -58,3 +58,59 @@ test_that("columns can be named with or without quotes", {
   expect_identical(f("arm"), 1L)
   expect_identical(table_one(clinic, arm, c(age, sex))$Test[1], "Two-sample t-test")
 })
+
+test_that("a subset of a test_many() table prints as a data.table (#5)", {
+  set.seed(1)
+  d <- data.frame(g = rep(c("A", "B"), each = 50), y1 = rnorm(100), y2 = rnorm(100))
+  tm <- test_many(d, g, c(y1, y2))
+  sub <- tm[, .(variable, p.value)]
+  expect_output(print(sub), "variable")
+  expect_error(results_text(sub), "lost its tests")
+  expect_error(methods_text(sub), "lost its tests")
+})
+
+test_that("a variable with no values in a group is left out with a message (#5)", {
+  set.seed(1)
+  d <- data.frame(g = rep(c("A", "B"), each = 50), y1 = rnorm(100), y2 = rnorm(100))
+  d$z <- ifelse(d$g == "B", NA, d$y2)
+  expect_message(t1 <- table_one(d, g, c(y1, z)), "Left out `z`: it has no values in level B of `g`")
+  expect_equal(t1$Variable, "y1")
+  expect_message(tm <- test_many(d, g, c(y1, z)), "`z`")
+  expect_equal(attr(tm, "info")$dropped[["z"]], "it has no values in level B of `g`")
+  expect_output(print(tm), "Left out z")
+  d$w <- NA_real_
+  expect_error(test_many(d, g, w), "None of the variables could be tested: it has no values")
+  expect_error(test_many(d, g, c(y1, y2), conf.level = 2), "conf.level")
+})
+
+test_that("consistent = TRUE uses one family of tests for the numeric variables (#5)", {
+  mixed <- test_many(clinic, arm, c(age, bmi, steps))
+  expect_true(length(unique(mixed$method)) > 1L)
+  tm <- test_many(clinic, arm, c(age, sex, bmi, steps), consistent = TRUE)
+  num <- tm$variable != "sex"
+  expect_true(all(grepl("Wilcoxon", tm$method[num])))
+  expect_equal(attr(tm, "info")$consistent$failed, "steps")
+  age <- attr(tm, "results")$age
+  expect_identical(attr(age, "info")$selection, "consistent")
+  expect_true(nrow(attr(age, "assumptions")) > 0L)
+  expect_output(print(age), "consistent = TRUE")
+  m <- methods_text(tm)$text
+  expect_match(m, "rank-based tests were used for all numeric variables")
+  expect_match(m, "led away from the parametric test for steps")
+  t1 <- table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE)
+  expect_true(all(grepl("^Mdn", t1[["control (n = 60)"]])))
+  # No variable fails: parametric tests for all.
+  p <- test_many(clinic, arm, c(age, bmi), consistent = TRUE)
+  expect_equal(attr(p, "info")$consistent$type, "p")
+  expect_match(methods_text(p)$text, "parametric tests were used for all of them")
+  expect_error(test_many(clinic, arm, age, consistent = NA), "consistent")
+})
+
+test_that("table_one marks adjusted p values and can show the CI (#5)", {
+  t1 <- table_one(clinic, arm, c(age, sex), p.adjust.method = "holm", ci = TRUE)
+  expect_true(all(c("p (Holm)", "95% CI") %in% names(t1)))
+  expect_false("p" %in% names(t1))
+  expect_match(t1[["95% CI"]][1], "^\\[")
+  expect_false("95% CI" %in% names(table_one(clinic, arm, age)))
+  expect_true("90% CI" %in% names(table_one(clinic, arm, age, ci = TRUE, conf.level = 0.90)))
+})

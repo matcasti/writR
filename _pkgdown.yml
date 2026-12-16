@@ -155,6 +155,7 @@ reference:
       - results_text
       - methods_text
       - write_report
+      - writR-lang
   - title: "Write and draw"
     desc: "Results in APA style and figures."
     contents:
