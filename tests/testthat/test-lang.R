@@ -57,7 +57,7 @@ test_that("tables have Spanish headers", {
                     "Tamaño del efecto", "IC 95%") %in% names(t1)))
   expect_match(methods_text(t1, lang = "es")$text, "^Para cada variable se evaluaron")
   r <- report_table(two_sample(clinic, arm, sbp_post), lang = "es")
-  expect_named(r, c("Efecto", "Prueba", "Estadístico", "p", "Tamaño del efecto", "IC"))
+  expect_named(r, c("Efecto", "Prueba", "Estadístico", "p", "Tamaño del efecto", "IC 95%"))
   expect_equal(r$Effect, NULL)
   expect_match(r$Efecto, "según")
 })
@@ -82,4 +82,28 @@ test_that("markdown can use Unicode instead of LaTeX", {
   k <- lablr(k_sample(iris, Species, Sepal.Length, type = "np"), markdown = TRUE)$full
   expect_match(k, "*χ*²(2)", fixed = TRUE)
   expect_no_match(format(results_text(linear_reg(clinic, age, sbp_post), markdown = TRUE)), "\\$|\\^2\\^")
+})
+
+test_that("the variables left out are named in Spanish in methods_text (#8)", {
+  set.seed(2)
+  d <- data.frame(g = rep(c("A", "B", "C"), each = 30), y1 = rnorm(90), y2 = rnorm(90))
+  d$z <- ifelse(d$g == "B", NA, d$y2)
+  d$v <- ifelse(d$g %in% c("B", "C"), NA, d$y2)
+  d$w <- NA_real_
+  d$u <- NA_real_
+  tm <- suppressMessages(test_many(d, g, c(y1, z, v, w, u)))
+  m <- methods_text(tm, software = FALSE, lang = "es")$text
+  expect_match(m, "z no se compar\u00f3 porque no ten\u00eda valores en el nivel B de g.", fixed = TRUE)
+  expect_match(m, "v no se compar\u00f3 porque no ten\u00eda valores en los niveles B y C de g.",
+               fixed = TRUE)
+  expect_match(m, "w y u no se compararon porque no ten\u00edan valores.", fixed = TRUE)
+  expect_no_match(m, "\\b(the|was|were|with|and|between|of|because|not|compared)\\b", perl = TRUE)
+  t1 <- suppressMessages(table_one(d, g, c(y1, z), lang = "es"))
+  expect_match(methods_text(t1, lang = "es")$text, "z no se compar\u00f3 porque", fixed = TRUE)
+  old <- options(writR.lang = "es")
+  on.exit(options(old), add = TRUE)
+  err <- writR:::.dropped_sentences(list(dropped = c(a = "boom", b = "boom"),
+                                         dropped_why = list(a = list(error = "boom"),
+                                                            b = list(error = "boom"))))
+  expect_equal(err, "a y b no se pudieron evaluar: boom.")
 })

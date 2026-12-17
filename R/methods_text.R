@@ -345,7 +345,7 @@ methods_text.writR_many <- function(x, software = TRUE, lang = getOption("writR.
       else sprintf("%s were used for %s, as set before the analysis rather than chosen from assumption checks.",
                    .cap(fams), whom))
   }
-  s <- c(s, .many_sentence(x))
+  s <- c(s, .many_sentence(x), .dropped_sentences(info))
   adj <- x$p.adjust.method[1L]
   if (adj != "none")
     s <- c(s, sprintf(.tr("P values were adjusted across variables by the %s method.",

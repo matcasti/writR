@@ -34,9 +34,12 @@
 #'
 #' @returns A `writR_many` table (a `data.table`) with one row per variable:
 #'   `variable`, the fields of a [writR result][writR-result], `p.adjusted`
-#'   and `p.adjust.method`. The full results are in `attr(, "results")`.
-#'   Variables left out are listed, with the reason, in
-#'   `attr(, "info")$dropped`.
+#'   and `p.adjust.method`. The full results are in `attr(, "results")`;
+#'   a row of the table, such as `tm[variable == "y1"]`, keeps the adjusted
+#'   p value in [results_text()], while `attr(tm, "results")$y1` is the
+#'   single test without the adjustment. Variables left out are listed, with
+#'   the reason, in `attr(, "info")$dropped`, and [methods_text()] mentions
+#'   them.
 #'
 #' @seealso [table_one()] for the descriptive table with these tests,
 #'   [report_table()] to format it, [autest()] for one variable.
@@ -48,6 +51,11 @@
 #'
 #' # One family of tests for every numeric variable
 #' test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
+#'
+#' # The text of one variable, with its adjusted p value, and the single test
+#' tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+#' results_text(tm[variable == "bmi"])
+#' results_text(attr(tm, "results")$bmi)
 #' @export
 test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
                       type = "auto", p.adjust.method = "none", consistent = FALSE, ...) {
@@ -78,13 +86,19 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
   }
   results <- list()
   dropped <- character()
+  # The reason of each variable left out, in parts, so that methods_text()
+  # can write it in either language.
+  why_parts <- list()
   for (v in vars) {
     why <- .untestable(data, v, x)
     if (is.null(why)) {
       r <- tryCatch(run(v, type), error = function(e) conditionMessage(e))
-      if (is.character(r)) why <- sub("\\s+$", "", r) else results[[v]] <- r
+      if (is.character(r)) why <- list(error = sub("\\s+$", "", r)) else results[[v]] <- r
     }
-    if (!is.null(why)) dropped[[v]] <- why
+    if (!is.null(why)) {
+      dropped[[v]] <- .why_text(why)
+      why_parts[[v]] <- why
+    }
   }
   reasons <- sub("([^.])$", "\\1.", dropped)
   if (!length(results))
@@ -123,25 +137,77 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
   data.table::setattr(res, "results", results)
   data.table::setattr(res, "info", list(x = x, vars = names(results), kind = "many",
                                         type = type, consistent = family,
-                                        dropped = dropped))
+                                        dropped = dropped, dropped_why = why_parts))
   data.table::setattr(res, "class", c("writR_many", class(res)))
   res[]
 }
 
-#' Why a variable cannot be compared across the levels of `x`, or NULL.
+#' Why a variable cannot be compared across the levels of `x`, as parts
+#' (`empty`: the levels of `x` with no values, or none when the variable has
+#' no values at all; `x`), or NULL.
 #' @noRd
 .untestable <- function(data, v, x) {
   has <- !is.na(data[[v]])
-  if (!any(has)) return("it has no values")
+  if (!any(has)) return(list(empty = character(), x = x))
   if (is.null(x)) return(NULL)
   g <- data[[x]]
   lv <- if (is.factor(g)) levels(droplevels(g[!is.na(g)])) else sort(unique(g[!is.na(g)]))
   seen <- unique(as.character(g[has & !is.na(g)]))
   empty <- setdiff(as.character(lv), seen)
-  if (length(empty))
-    return(sprintf("it has no values in %s %s of `%s`", if (length(empty) > 1L) "levels" else "level",
-                   paste(empty, collapse = ", "), x))
+  if (length(empty)) return(list(empty = empty, x = x))
   NULL
+}
+
+#' The reason a variable was left out, for the message and
+#' `attr(, "info")$dropped`: "it has no values in level B of `g`".
+#' @noRd
+.why_text <- function(why) {
+  if (!is.null(why$error)) return(why$error)
+  if (!length(why$empty)) return("it has no values")
+  sprintf("it has no values in %s %s of `%s`", if (length(why$empty) > 1L) "levels" else "level",
+          paste(why$empty, collapse = ", "), why$x)
+}
+
+#' A methods sentence on the variables left out, in the language in use:
+#' "z was not compared because it had no values in level B of g."
+#' Variables left out for the same reason share one sentence.
+#' @noRd
+.dropped_sentences <- function(info) {
+  dropped <- info$dropped
+  if (!length(dropped)) return(character())
+  parts <- info$dropped_why %||% list()
+  es <- .in_es()
+  key <- vapply(names(dropped), function(v) {
+    p <- parts[[v]]
+    if (is.null(p)) paste0("e\r", dropped[[v]])
+    else if (!is.null(p$error)) paste0("e\r", p$error)
+    else paste(c("l", p$empty), collapse = "\r")
+  }, "")
+  vapply(unique(key), function(k) {
+    vs <- names(dropped)[key == k]
+    many <- length(vs) > 1L
+    who <- .and(.lab_name(vs, NULL))
+    p <- parts[[vs[1L]]]
+    if (is.null(p) || !is.null(p$error)) {
+      msg <- sub("[.]$", "", p$error %||% dropped[[vs[1L]]])
+      return(if (es) sprintf("%s no se %s evaluar: %s.", who, if (many) "pudieron" else "pudo", msg)
+             else sprintf("%s could not be tested: %s.", who, msg))
+    }
+    where <- if (!length(p$empty)) ""
+             else if (es) sprintf(" en %s %s de %s", if (length(p$empty) > 1L) "los niveles" else "el nivel",
+                                  .and(p$empty), .lab_name(p$x, NULL))
+             else sprintf(" in %s %s of %s", if (length(p$empty) > 1L) "levels" else "level",
+                          .and(p$empty), .lab_name(p$x, NULL))
+    compared <- !is.null(p$x)
+    if (es)
+      sprintf("%s no se %s porque no %s valores%s.", who,
+              if (compared) (if (many) "compararon" else "compar\u00f3")
+              else (if (many) "evaluaron" else "evalu\u00f3"),
+              if (many) "ten\u00edan" else "ten\u00eda", where)
+    else
+      sprintf("%s %s not %s because %s had no values%s.", who, if (many) "were" else "was",
+              if (compared) "compared" else "tested", if (many) "they" else "it", where)
+  }, "", USE.NAMES = FALSE)
 }
 
 #' Whether a writR_many table still has what its methods need: a subset
@@ -230,7 +296,8 @@ print.writR_many <- function(x, ...) {
 #'   column per group, `Test`, `Statistic`, `p` (`p (Holm)` and so on when
 #'   the p values are adjusted), `Effect size` and, with `ci = TRUE`, the
 #'   confidence interval (`95% CI`), ready for [knitr::kable()] or a word
-#'   processor. The tests are in `attr(, "tests")`.
+#'   processor. The tests are in `attr(, "tests")`; variables left out are
+#'   listed, with the reason, in `attr(, "info")$dropped`.
 #'
 #' @seealso [desc_table()], [test_many()], [report_table()].
 #'
@@ -312,7 +379,9 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
   if (adjusted) names(out)[names(out) == "p"] <- sprintf("p (%s)", .adj_name(p.adjust.method))
   if (all(out$Level == "")) out$Level <- NULL
   names(out) <- .header(names(out))
-  structure(out, class = c("writR_report", "data.frame"), tests = tests)
+  structure(out, class = c("writR_report", "data.frame"), tests = tests,
+            info = list(x = x, vars = tests$variable, kind = "table_one",
+                        dropped = attr(tests, "info")$dropped))
 }
 
 #' Results as a formatted table
@@ -333,7 +402,8 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
 #' @param ... Not used; misspelled arguments are reported.
 #'
 #' @returns A `writR_report` data frame with columns `Effect` (what was
-#'   tested), `Test`, `Statistic`, `p`, `Effect size` and `CI`.
+#'   tested), `Test`, `Statistic`, `p`, `Effect size` and the confidence
+#'   interval, headed with its level (`95% CI`, `IC 95%` in Spanish).
 #'
 #' @seealso [lablr()] for the same text inline, [table_one()].
 #'
@@ -397,6 +467,9 @@ report_table <- function(x, markdown = FALSE, lang = getOption("writR.lang", "en
                     check.names = FALSE, stringsAsFactors = FALSE)
   if (adjusted)
     names(out)[4L] <- sprintf("p (%s)", .adj_name(tab$p.adjust.method[1L]))
+  # The CI column is headed with its level, as in table_one(): "95% CI".
+  lvl <- stats::na.omit(tab$conf.level)
+  if (length(lvl)) names(out)[6L] <- .ci_label(100 * lvl[1L])
   names(out) <- .header(names(out))
   structure(out, class = c("writR_report", "data.frame"))
 }

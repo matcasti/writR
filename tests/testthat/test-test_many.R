@@ -26,7 +26,7 @@ test_that("table_one has a column per group and one test per variable", {
 
 test_that("report_table formats every kind of result", {
   r <- report_table(two_sample(ToothGrowth, supp, len, type = "p"))
-  expect_named(r, c("Effect", "Test", "Statistic", "p", "Effect size", "CI"))
+  expect_named(r, c("Effect", "Test", "Statistic", "p", "Effect size", "95% CI"))
   expect_equal(r$Effect, "len by supp")
   a <- report_table(aov_r(stroop, score, between = gender, within = time, rowid = subject))
   expect_equal(nrow(a), 3)
@@ -113,4 +113,28 @@ test_that("table_one marks adjusted p values and can show the CI (#5)", {
   expect_match(t1[["95% CI"]][1], "^\\[")
   expect_false("95% CI" %in% names(table_one(clinic, arm, age)))
   expect_true("90% CI" %in% names(table_one(clinic, arm, age, ci = TRUE, conf.level = 0.90)))
+})
+
+test_that("table_one keeps the variables it leaves out in its own info (#8)", {
+  set.seed(1)
+  d <- data.frame(g = rep(c("A", "B"), each = 50), y1 = rnorm(100), y2 = rnorm(100))
+  d$z <- ifelse(d$g == "B", NA, d$y2)
+  t1 <- suppressMessages(table_one(d, g, c(y1, z)))
+  expect_equal(attr(t1, "info")$dropped, c(z = "it has no values in level B of `g`"))
+  expect_equal(attr(t1, "info")$dropped, attr(attr(t1, "tests"), "info")$dropped)
+  expect_length(attr(table_one(d, g, c(y1, y2)), "info")$dropped, 0L)
+})
+
+test_that("report_table heads the CI column with its level, as table_one does (#8)", {
+  d <- clinic
+  tm <- test_many(d, arm, c(age, bmi))
+  expect_equal(names(report_table(tm))[6], "95% CI")
+  expect_true("95% CI" %in% names(table_one(d, arm, c(age, bmi), ci = TRUE)))
+  expect_equal(names(report_table(test_many(d, arm, c(age, bmi), conf.level = 0.9)))[6], "90% CI")
+  cm <- corr_matrix(clinic, c(age, bmi, sbp_pre), conf.level = 0.9)
+  expect_equal(names(report_table(cm))[6], "90% CI")
+  expect_equal(names(report_table(cm, lang = "es"))[6], "IC 90%")
+  expect_equal(names(report_table(corr_test(clinic, age, bmi)))[6], "95% CI")
+  expect_equal(names(report_table(linear_reg(clinic, c(age, arm), sbp_post, conf.level = 0.9)))[6],
+               "90% CI")
 })

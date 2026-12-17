@@ -54,3 +54,25 @@ test_that("methods_text says when the tests were set, with plural agreement (#5)
   l <- methods_text(list(contingency(clinic, sex, arm), contingency(clinic, smoker, arm)))$text
   expect_match(l, "expected cell counts were checked")
 })
+
+test_that("methods_text names the variables left out of test_many and table_one (#8)", {
+  set.seed(2)
+  d <- data.frame(g = rep(c("A", "B"), each = 60), y1 = c(rnorm(60), rnorm(60, 0.7)),
+                  y2 = rnorm(120))
+  d$z <- ifelse(d$g == "B", NA, d$y2)
+  t1 <- suppressMessages(table_one(d, g, c(y1, z)))
+  expect_match(methods_text(t1)$text,
+               "z was not compared because it had no values in level B of g.", fixed = TRUE)
+  d$w <- NA_real_
+  d$k <- NA_real_
+  tm <- suppressMessages(test_many(d, g, c(y1, z, w, k)))
+  m <- methods_text(tm)$text
+  expect_match(m, "z was not compared because it had no values in level B of g.", fixed = TRUE)
+  expect_match(m, "w and k were not compared because they had no values.", fixed = TRUE)
+  one <- suppressMessages(test_many(d, NULL, c(y1, w)))
+  expect_match(methods_text(one)$text, "w was not tested because it had no values.", fixed = TRUE)
+  expect_no_match(methods_text(test_many(d, g, c(y1, y2)))$text, "not compared")
+  err <- writR:::.dropped_sentences(list(dropped = c(a = "boom."),
+                                         dropped_why = list(a = list(error = "boom."))))
+  expect_equal(err, "a could not be tested: boom.")
+})
