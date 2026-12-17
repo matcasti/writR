@@ -14,7 +14,7 @@ corr_test(
   type = "auto",
   rank.method = "spearman",
   beta = 0.2,
-  nboot = 599L,
+  nboot = 1000L,
   alternative = "two.sided",
   conf.level = 0.95,
   character.only = FALSE,
@@ -50,8 +50,7 @@ corr_test(
 - nboot:
 
   Bootstrap samples for the confidence interval of the percentage bend
-  correlation. Default `599`, the value recommended by Wilcox for a 95%
-  interval.
+  correlation. Default `1000`, as in the other tests.
 
 - alternative:
 

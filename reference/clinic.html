@@ -17,7 +17,7 @@ data-raw/clinic.R; no real patient is included."><meta property="og:image" conte
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -147,14 +147,14 @@ the 12 weeks.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smoker   no     46 (76.7%)           51 (85.0%)          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           yes    14 (23.3%)           9 (15.0%)           </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Test                                 Statistic      p    Effect size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Test                                 Statistic      p (Holm) Effect size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -1.37 .865     g = -0.25  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .865     V = .10    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = 0.28  &gt; .999   g = 0.05   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 0.86   &gt; .999   V = .05    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -0.26 &gt; .999   g = -0.05  </span>
 <span class="r-in"><span><span class="va">clinic</span><span class="op">$</span><span class="va">change</span> <span class="op">&lt;-</span> <span class="va">clinic</span><span class="op">$</span><span class="va">sbp_post</span> <span class="op">-</span> <span class="va">clinic</span><span class="op">$</span><span class="va">sbp_pre</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="two_sample.html">two_sample</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="va">change</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;writR&gt; Two Sample t-test </span>

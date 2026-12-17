@@ -120,11 +120,11 @@ methods_text(res)
 #> .05. Therefore, the response len was compared across the levels of supp
 #> with the Wilcoxon rank sum exact test. The effect size was the
 #> rank-biserial correlation, with its 95% confidence interval. Analyses
-#> were run in R (version 4.6.2) with the writR package (version 2.2.0).
+#> were run in R (version 4.6.2) with the writR package (version 2.2.1).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.1). https://doi.org/10.5281/zenodo.4603838
 #> - Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. Comprehensive Psychology, 3, 11.IT.3.1. https://doi.org/10.2466/11.IT.3.1
 #> - Mann, H. B., & Whitney, D. R. (1947). On a test of whether one of two random variables is stochastically larger than the other. The Annals of Mathematical Statistics, 18(1), 50-60. https://doi.org/10.1214/aoms/1177730491
 #> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/
@@ -189,15 +189,15 @@ table_one(clinic, "arm", c("age", "sex", "bmi", "activity", "steps"))
 #>           moderate 24 (40.0%)                 21 (35.0%)                
 #>           high     8 (13.3%)                  12 (20.0%)                
 #>  steps             Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2
-#>  Test                                 Statistic      p    Effect size
-#>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
-#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
-#>                                                                      
-#>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
-#>  Chi-squared test                     χ²(2) = 1.02   .601 V = .00    
-#>                                                                      
-#>                                                                      
-#>  Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23
+#>  Test                                 Statistic      p (Holm) Effect size
+#>  Two-sample t-test                    t(118) = -1.37 .692     g = -0.25  
+#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .692     V = .10    
+#>                                                                          
+#>  Two-sample t-test                    t(118) = 0.28  > .999   g = 0.05   
+#>  Chi-squared test                     χ²(2) = 1.02   > .999   V = .00    
+#>                                                                          
+#>                                                                          
+#>  Wilcoxon rank sum test               ln(W) = 7.23   .144     r = -.23
 ```
 
 ## Where to go next

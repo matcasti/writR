@@ -16,7 +16,7 @@ corr_matrix(
   type = "auto",
   rank.method = "spearman",
   beta = 0.2,
-  nboot = 599L,
+  nboot = 1000L,
   conf.level = 0.95,
   p.adjust.method = "holm",
   character.only = FALSE,
@@ -59,8 +59,7 @@ plot(x, title = NULL, subtitle = NULL, ...)
 - nboot:
 
   Bootstrap samples for the confidence interval of the percentage bend
-  correlation. Default `599`, the value recommended by Wilcox for a 95%
-  interval.
+  correlation. Default `1000`, as in the other tests.
 
 - conf.level:
 

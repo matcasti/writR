@@ -80,14 +80,14 @@ table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "sbp_pre"))
 #>  smoker   no     46 (76.7%)           51 (85.0%)          
 #>           yes    14 (23.3%)           9 (15.0%)           
 #>  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2
-#>  Test                                 Statistic      p    Effect size
-#>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
-#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
-#>                                                                      
-#>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
-#>  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    
-#>                                                                      
-#>  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  
+#>  Test                                 Statistic      p (Holm) Effect size
+#>  Two-sample t-test                    t(118) = -1.37 .865     g = -0.25  
+#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .865     V = .10    
+#>                                                                          
+#>  Two-sample t-test                    t(118) = 0.28  > .999   g = 0.05   
+#>  Chi-squared test (Yates' correction) χ²(1) = 0.86   > .999   V = .05    
+#>                                                                          
+#>  Two-sample t-test                    t(118) = -0.26 > .999   g = -0.05  
 clinic$change <- clinic$sbp_post - clinic$sbp_pre
 two_sample(clinic, arm, change)
 #> <writR> Two Sample t-test 

@@ -20,7 +20,7 @@ k_sample(
   var.equal = FALSE,
   sphericity = "auto",
   trim = 0.2,
-  nboot = 100L,
+  nboot = 1000L,
   effsize.type = "unbiased",
   conf.level = 0.95,
   character.only = FALSE,
@@ -77,7 +77,7 @@ k_sample(
 - nboot:
 
   Bootstrap samples for the confidence interval of the robust effect
-  size (independent groups). Default `100`.
+  size (independent groups). Default `1000`, as in the other tests.
 
 - effsize.type:
 

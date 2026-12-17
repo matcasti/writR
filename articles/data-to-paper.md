@@ -23,14 +23,14 @@ t1
 #>  smoker   no     46 (76.7%)           51 (85.0%)           97 (80.8%)          
 #>           yes    14 (23.3%)           9 (15.0%)            23 (19.2%)          
 #>  sbp_pre         M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 M = 151.6, SD = 12.6
-#>  Test                                 Statistic      p    Effect size
-#>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
-#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
-#>                                                                      
-#>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
-#>  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    
-#>                                                                      
-#>  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05
+#>  Test                                 Statistic      p (Holm) Effect size
+#>  Two-sample t-test                    t(118) = -1.37 .865     g = -0.25  
+#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .865     V = .10    
+#>                                                                          
+#>  Two-sample t-test                    t(118) = 0.28  > .999   g = 0.05   
+#>  Chi-squared test (Yates' correction) χ²(1) = 0.86   > .999   V = .05    
+#>                                                                          
+#>  Two-sample t-test                    t(118) = -0.26 > .999   g = -0.05
 ```
 
 Data imported from SPSS, Stata or SAS with haven keep their variable
@@ -144,15 +144,17 @@ results_text(pairwise_test(clinic, activity, steps))
 results_text(t1)
 #> age did not differ significantly between control (M = 57.2, SD = 9.9)
 #> and exercise (M = 59.4, SD = 8.1), t(118) = -1.37, p = .173, g = -0.25,
-#> 95% CI [-0.61, 0.11]. sex was not significantly associated with arm,
-#> χ²(1) = 1.68, p = .195, V = .10, 95% CI [.00, .30]. bmi did not differ
+#> 95% CI [-0.61, 0.11] (Holm-adjusted p = .865). sex was not
+#> significantly associated with arm, χ²(1) = 1.68, p = .195, V = .10, 95%
+#> CI [.00, .30] (Holm-adjusted p = .865). bmi did not differ
 #> significantly between control (M = 28.8, SD = 4.1) and exercise (M =
 #> 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05, 95% CI [-0.30,
-#> 0.41]. smoker was not significantly associated with arm, χ²(1) = 0.86,
-#> p = .354, V = .05, 95% CI [.00, .27]. sbp_pre did not differ
-#> significantly between control (M = 151.3, SD = 14.0) and exercise (M =
-#> 151.9, SD = 11.2), t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40,
-#> 0.31].
+#> 0.41] (Holm-adjusted p > .999). smoker was not significantly associated
+#> with arm, χ²(1) = 0.86, p = .354, V = .05, 95% CI [.00, .27]
+#> (Holm-adjusted p > .999). sbp_pre did not differ significantly between
+#> control (M = 151.3, SD = 14.0) and exercise (M = 151.9, SD = 11.2),
+#> t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40, 0.31]
+#> (Holm-adjusted p > .999).
 ```
 
 ## 4. Write the methods
@@ -173,8 +175,9 @@ methods_text(list(t1, bp, steps))
 #> were checked (alpha = .05), and the test was chosen from these checks.
 #> The difference between the levels of arm was tested with Pearson's
 #> chi-squared test with Yates' continuity correction for sex and smoker
-#> and the two-sample t-test for age, bmi and sbp_pre. Effect sizes were
-#> Hedges' g (bias-corrected standardized mean difference) and Cramer's V
+#> and the two-sample t-test for age, bmi and sbp_pre. P values were
+#> adjusted across variables by the Holm method. Effect sizes were Hedges'
+#> g (bias-corrected standardized mean difference) and Cramer's V
 #> (bias-adjusted), with 95% confidence intervals. The response systolic
 #> pressure after 12 weeks was compared across the levels of arm with the
 #> two-sample t-test. The effect size was Hedges' g (bias-corrected
@@ -183,14 +186,15 @@ methods_text(list(t1, bp, steps))
 #> activity with the Kruskal-Wallis rank sum test, because normality was
 #> rejected in at least one group. The effect size was rank epsilon
 #> squared, with its 95% confidence interval. Analyses were run in R
-#> (version 4.6.2) with the writR package (version 2.2.0).
+#> (version 4.6.2) with the writR package (version 2.2.1).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
 #> - Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.1). https://doi.org/10.5281/zenodo.4603838
 #> - Cochran, W. G. (1954). Some methods for strengthening the common chi-squared tests. Biometrics, 10(4), 417-451. https://doi.org/10.2307/3001616
 #> - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107
+#> - Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.
 #> - Kruskal, W. H., & Wallis, W. A. (1952). Use of ranks in one-criterion variance analysis. Journal of the American Statistical Association, 47(260), 583-621. https://doi.org/10.1080/01621459.1952.10483441
 #> - Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. Philosophical Magazine, 50(302), 157-175. https://doi.org/10.1080/14786440009463897
 #> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/

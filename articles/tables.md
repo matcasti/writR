@@ -60,18 +60,18 @@ t1
 #>           high     8 (13.3%)                  12 (20.0%)                
 #>  sbp_pre           M = 151.3, SD = 14.0       M = 151.9, SD = 11.2      
 #>  steps             Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2
-#>  Test                                 Statistic      p    Effect size
-#>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
-#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
-#>                                                                      
-#>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
-#>  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    
-#>                                                                      
-#>  Chi-squared test                     χ²(2) = 1.02   .601 V = .00    
-#>                                                                      
-#>                                                                      
-#>  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  
-#>  Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23
+#>  Test                                 Statistic      p (Holm) Effect size
+#>  Two-sample t-test                    t(118) = -1.37 > .999   g = -0.25  
+#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   > .999   V = .10    
+#>                                                                          
+#>  Two-sample t-test                    t(118) = 0.28  > .999   g = 0.05   
+#>  Chi-squared test (Yates' correction) χ²(1) = 0.86   > .999   V = .05    
+#>                                                                          
+#>  Chi-squared test                     χ²(2) = 1.02   > .999   V = .00    
+#>                                                                          
+#>                                                                          
+#>  Two-sample t-test                    t(118) = -0.26 > .999   g = -0.05  
+#>  Wilcoxon rank sum test               ln(W) = 7.23   .202     r = -.23
 ```
 
 With `markdown = TRUE`, symbols and italics are written for R Markdown
@@ -84,12 +84,12 @@ table:
 knitr::kable(table_one(clinic, "arm", c("age", "sex", "steps"), markdown = TRUE))
 ```
 
-| Variable | Level | control (n = 60) | exercise (n = 60) | Test | Statistic | p | Effect size |
+| Variable | Level | control (n = 60) | exercise (n = 60) | Test | Statistic | p (Holm) | Effect size |
 |:---|:---|:---|:---|:---|:---|:---|:---|
-| age |  | M = 57.2, SD = 9.9 | M = 59.4, SD = 8.1 | Two-sample t-test | $`t_{~Student}`$(118) = -1.37 | .173 | $`g_{~Hedges}`$ = -0.25 |
-| sex | female | 39 (65.0%) | 31 (51.7%) | Chi-squared test (Yates’ correction) | $`\chi^2_{~Pearson}`$(1) = 1.68 | .195 | $`V_{~Cramer}`$ = .10 |
+| age |  | M = 57.2, SD = 9.9 | M = 59.4, SD = 8.1 | Two-sample t-test | $`t_{~Student}`$(118) = -1.37 | .346 | $`g_{~Hedges}`$ = -0.25 |
+| sex | female | 39 (65.0%) | 31 (51.7%) | Chi-squared test (Yates’ correction) | $`\chi^2_{~Pearson}`$(1) = 1.68 | .346 | $`V_{~Cramer}`$ = .10 |
 |  | male | 21 (35.0%) | 29 (48.3%) |  |  |  |  |
-| steps |  | Mdn = 5741.0, IQR = 4338.0 | Mdn = 7176.0, IQR = 6308.2 | Wilcoxon rank sum test | $`\ln(W)`$ = 7.23 | .029 | $`\widehat{r}_{biserial}`$ = -.23 |
+| steps |  | Mdn = 5741.0, IQR = 4338.0 | Mdn = 7176.0, IQR = 6308.2 | Wilcoxon rank sum test | $`\ln(W)`$ = 7.23 | .086 | $`\widehat{r}_{biserial}`$ = -.23 |
 
 [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
 describes how the table was built, with references for every test used:
@@ -97,7 +97,7 @@ describes how the table was built, with references for every test used:
 ``` r
 
 methods_text(t1)$text
-#> [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.2.0)."
+#> [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. P values were adjusted across variables by the Holm method. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.2.1)."
 ```
 
 ### One family of tests, adjusted p values and intervals
@@ -107,14 +107,14 @@ table can mix t-tests (with means and SDs) and rank-based tests (with
 medians and IQRs). `consistent = TRUE` keeps one family for every
 numeric variable: rank-based tests for all of them as soon as one fails
 its checks. The checks are still kept with each result, and the methods
-paragraph says why. With adjusted *p* values the column says so
-(`p (Holm)`), and `ci = TRUE` adds the confidence interval of each
+paragraph says why. The *p* values are adjusted with Holm’s method by
+default, and the column says so (`p (Holm)`); `p.adjust.method = "none"`
+keeps them unadjusted. `ci = TRUE` adds the confidence interval of each
 effect size:
 
 ``` r
 
-table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
-          p.adjust.method = "holm", ci = TRUE)
+table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE, ci = TRUE)
 #>  Variable control (n = 60)           exercise (n = 60)         
 #>  age      Mdn = 56.0, IQR = 15.2     Mdn = 60.0, IQR = 9.5     
 #>  bmi      Mdn = 28.9, IQR = 5.0      Mdn = 28.0, IQR = 4.0     
@@ -133,12 +133,12 @@ the table is still built.
 
 [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
 runs the right test for each variable and adjusts the *p* values
-together, so a long list of outcomes does not inflate the error rate:
+together (Holm’s method by default), so a long list of outcomes does not
+inflate the error rate:
 
 ``` r
 
-tm <- test_many(clinic, "arm", c("age", "bmi", "sbp_pre", "sbp_post", "steps"),
-                p.adjust.method = "holm")
+tm <- test_many(clinic, "arm", c("age", "bmi", "sbp_pre", "sbp_post", "steps"))
 tm
 #> <writR> 5 variables compared by arm 
 #>  variable test                                             

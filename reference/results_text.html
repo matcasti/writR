@@ -13,7 +13,7 @@ difference is called significant depends on alpha."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -314,7 +314,7 @@ alone, <code><a href="write_report.html">write_report()</a></code> to put everyt
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One variable of a test_many() table: its row keeps the adjusted p value,</span></span></span>
 <span class="r-in"><span><span class="co"># the result in attr(, "results") is the single test without it</span></span></span>
-<span class="r-in"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu"><a href="test_many.html">test_many</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">sbp_post</span><span class="op">)</span>, p.adjust.method <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu"><a href="test_many.html">test_many</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">sbp_post</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">results_text</span><span class="op">(</span><span class="va">tm</span><span class="op">[</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"bmi"</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> bmi did not differ significantly between control (M = 28.8, SD = 4.1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,</span>

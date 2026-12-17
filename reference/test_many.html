@@ -19,7 +19,7 @@ adjusted for the number of variables."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,7 @@ adjusted for the number of variables.</p>
 <span>  rowid <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  paired <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"auto"</span>,</span>
-<span>  p.adjust.method <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  p.adjust.method <span class="op">=</span> <span class="st">"holm"</span>,</span>
 <span>  consistent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  character.only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
@@ -148,8 +148,8 @@ levels). Default <code>FALSE</code>.</p></dd>
 
 <dt id="arg-p-adjust-method">p.adjust.method<a class="anchor" aria-label="anchor" href="#arg-p-adjust-method"></a></dt>
 <dd><p>Method of <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> across the variables.
-Default <code>"none"</code>, as usual for a descriptive table; use <code>"holm"</code> when the
-variables answer one question together.</p></dd>
+Default <code>"holm"</code>, as in the other functions
+that make several tests; use <code>"none"</code> for unadjusted p values.</p></dd>
 
 
 <dt id="arg-consistent">consistent<a class="anchor" aria-label="anchor" href="#arg-consistent"></a></dt>
@@ -205,25 +205,25 @@ other variables are still tested.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  bmi      Two Sample t-test                                           </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre  Two Sample t-test                                           </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  steps    Wilcoxon rank sum test with continuity correction           </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  result                                                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = -1.37, p = .173, g = -0.25, 95% CI [-0.61, 0.11]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  χ²(1) = 1.68, p = .195, V = .10, 95% CI [.00, .30]       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = 0.28, p = .778, g = 0.05, 95% CI [-0.30, 0.41]  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40, 0.31]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  result                                                    p.adjusted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = -1.37, p = .173, g = -0.25, 95% CI [-0.61, 0.11] .692      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  χ²(1) = 1.68, p = .195, V = .10, 95% CI [.00, .30]        .692      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = 0.28, p = .778, g = 0.05, 95% CI [-0.30, 0.41]   &gt; .999    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40, 0.31] &gt; .999    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]     .144      </span>
 <span class="r-in"><span><span class="fu"><a href="report_table.html">report_table</a></span><span class="op">(</span><span class="va">tm</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Effect  Test                                 Statistic      p    Effect size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  age     Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  sex     Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi     Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  95% CI       </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.61, 0.11]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [.00, .30]   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.30, 0.41]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.40, 0.31]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [-.42, -.03] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Effect  Test                                 Statistic      p (Holm)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age     Two-sample t-test                    t(118) = -1.37 .692    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sex     Chi-squared test (Yates' correction) χ²(1) = 1.68   .692    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi     Two-sample t-test                    t(118) = 0.28  &gt; .999  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre Two-sample t-test                    t(118) = -0.26 &gt; .999  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .144    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Effect size 95% CI       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  g = -0.25   [-0.61, 0.11]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  V = .10     [.00, .30]   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  g = 0.05    [-0.30, 0.41]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  g = -0.05   [-0.40, 0.31]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  r = -.23    [-.42, -.03] </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One family of tests for every numeric variable</span></span></span>
 <span class="r-in"><span><span class="fu">test_many</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">steps</span><span class="op">)</span>, consistent <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
@@ -232,13 +232,13 @@ other variables are still tested.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  age      Wilcoxon rank sum test with continuity correction</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  bmi      Wilcoxon rank sum test with continuity correction</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  steps    Wilcoxon rank sum test with continuity correction</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  result                                               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04] </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  result                                                p.adjusted</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04]  .244      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]   .908      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03] .086      </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The text of one variable, with its adjusted p value, and the single test</span></span></span>
-<span class="r-in"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu">test_many</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">sbp_post</span><span class="op">)</span>, p.adjust.method <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu">test_many</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">sbp_post</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="results_text.html">results_text</a></span><span class="op">(</span><span class="va">tm</span><span class="op">[</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"bmi"</span><span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> bmi did not differ significantly between control (M = 28.8, SD = 4.1)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,</span>

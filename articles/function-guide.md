@@ -108,8 +108,8 @@ table_one(clinic, "arm", c("age", "sbp_pre", "sbp_post"))
 #>  age      M = 57.2, SD = 9.9   M = 59.4, SD = 8.1   Two-sample t-test
 #>  sbp_pre  M = 151.3, SD = 14.0 M = 151.9, SD = 11.2 Two-sample t-test
 #>  sbp_post M = 148.6, SD = 17.0 M = 141.0, SD = 13.6 Two-sample t-test
-#>  Statistic      p    Effect size
-#>  t(118) = -1.37 .173 g = -0.25  
-#>  t(118) = -0.26 .796 g = -0.05  
-#>  t(118) = 2.70  .008 g = 0.49
+#>  Statistic      p (Holm) Effect size
+#>  t(118) = -1.37 .346     g = -0.25  
+#>  t(118) = -0.26 .796     g = -0.05  
+#>  t(118) = 2.70  .024     g = 0.49
 ```

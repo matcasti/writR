@@ -15,7 +15,7 @@ categorical variables as counts and percentages."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,7 +94,7 @@ categorical variables as counts and percentages.</p>
 <span>  vars <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  type <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>  p.adjust.method <span class="op">=</span> <span class="st">"none"</span>,</span>
+<span>  p.adjust.method <span class="op">=</span> <span class="st">"holm"</span>,</span>
 <span>  overall <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  consistent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -136,8 +136,8 @@ columns, or columns named <code>id</code>, with a different value in each row).<
 
 <dt id="arg-p-adjust-method">p.adjust.method<a class="anchor" aria-label="anchor" href="#arg-p-adjust-method"></a></dt>
 <dd><p>Method of <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> across the variables.
-Default <code>"none"</code>, as usual for a descriptive table; use <code>"holm"</code> when the
-variables answer one question together.</p></dd>
+Default <code>"holm"</code>, as in the other functions
+that make several tests; use <code>"none"</code> for unadjusted p values.</p></dd>
 
 
 <dt id="arg-overall">overall<a class="anchor" aria-label="anchor" href="#arg-overall"></a></dt>
@@ -215,17 +215,17 @@ message, and the rest of the table is still built.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           moderate 24 (40.0%)           21 (35.0%)          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           high     8 (13.3%)            12 (20.0%)          </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre           M = 151.3, SD = 14.0 M = 151.9, SD = 11.2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Test                                 Statistic      p    Effect size</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 0.86   .354 V = .05    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test                     χ²(2) = 1.02   .601 V = .00    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Test                                 Statistic      p (Holm) Effect size</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -1.37 &gt; .999   g = -0.25  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 1.68   &gt; .999   V = .10    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = 0.28  &gt; .999   g = 0.05   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test (Yates' correction) χ²(1) = 0.86   &gt; .999   V = .05    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Chi-squared test                     χ²(2) = 1.02   &gt; .999   V = .00    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Two-sample t-test                    t(118) = -0.26 &gt; .999   g = -0.05  </span>
 <span class="r-in"><span><span class="fu"><a href="methods_text.html">methods_text</a></span><span class="op">(</span><span class="va">t1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> For each variable, normality with the Shapiro-Wilk test, homogeneity of</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> variances with Levene's test (median-centred) and expected cell counts</span>
@@ -233,17 +233,19 @@ message, and the rest of the table is still built.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The difference between the levels of arm was tested with Pearson's</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> chi-squared test for activity, Pearson's chi-squared test with Yates'</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> continuity correction for sex and smoker and the two-sample t-test for</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> age, bmi and sbp_pre. Effect sizes were Hedges' g (bias-corrected</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> standardized mean difference) and Cramer's V (bias-adjusted), with 95%</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> confidence intervals. Analyses were run in R (version 4.6.2) with the</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> writR package (version 2.2.0).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> age, bmi and sbp_pre. P values were adjusted across variables by the</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Holm method. Effect sizes were Hedges' g (bias-corrected standardized</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> mean difference) and Cramer's V (bias-adjusted), with 95% confidence</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> intervals. Analyses were run in R (version 4.6.2) with the writR</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> package (version 2.2.1).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> References</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Ben-Shachar, M. S., Ludecke, D., &amp; Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Brown, M. B., &amp; Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.0). https://doi.org/10.5281/zenodo.4603838</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.1). https://doi.org/10.5281/zenodo.4603838</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Cochran, W. G. (1954). Some methods for strengthening the common chi-squared tests. Biometrics, 10(4), 417-451. https://doi.org/10.2307/3001616</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Pearson, K. (1900). On the criterion that a given system of deviations from the probable in the case of a correlated system of variables is such that it can be reasonably supposed to have arisen from random sampling. Philosophical Magazine, 50(302), 157-175. https://doi.org/10.1080/14786440009463897</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591</span>
@@ -267,11 +269,11 @@ message, and the rest of the table is still built.</p>
 <span class="r-in"><span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu">table_one</span><span class="op">(</span><span class="va">clinic</span>, <span class="st">"arm"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sex"</span><span class="op">)</span>, markdown <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> |Variable |Level  |control (n = 60)   |exercise (n = 60)  |Test                                 |Statistic                     |p    |Effect size           |</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> |:--------|:------|:------------------|:------------------|:------------------------------------|:-----------------------------|:----|:---------------------|</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> |age      |       |M = 57.2, SD = 9.9 |M = 59.4, SD = 8.1 |Two-sample t-test                    |$t_{~Student}$(118) = -1.37   |.173 |$g_{~Hedges}$ = -0.25 |</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> |sex      |female |39 (65.0%)         |31 (51.7%)         |Chi-squared test (Yates' correction) |$\chi^2_{~Pearson}$(1) = 1.68 |.195 |$V_{~Cramer}$ = .10   |</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> |         |male   |21 (35.0%)         |29 (48.3%)         |                                     |                              |     |                      |</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> |Variable |Level  |control (n = 60)   |exercise (n = 60)  |Test                                 |Statistic                     |p (Holm) |Effect size           |</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> |:--------|:------|:------------------|:------------------|:------------------------------------|:-----------------------------|:--------|:---------------------|</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> |age      |       |M = 57.2, SD = 9.9 |M = 59.4, SD = 8.1 |Two-sample t-test                    |$t_{~Student}$(118) = -1.37   |.346     |$g_{~Hedges}$ = -0.25 |</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> |sex      |female |39 (65.0%)         |31 (51.7%)         |Chi-squared test (Yates' correction) |$\chi^2_{~Pearson}$(1) = 1.68 |.346     |$V_{~Cramer}$ = .10   |</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> |         |male   |21 (35.0%)         |29 (48.3%)         |                                     |                              |         |                      |</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

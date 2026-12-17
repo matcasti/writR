@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,14 @@
       <small>Source: <a href="https://github.com/matcasti/writR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.2.1" id="writr-221">writR 2.2.1<a class="anchor" aria-label="anchor" href="#writr-221"></a></h2>
+<p>The functions that share an argument now share its default.</p>
+<ul><li>
+<code><a href="../reference/test_many.html">test_many()</a></code> and <code><a href="../reference/table_one.html">table_one()</a></code> adjust the p values with Holm’s method by default (<code>p.adjust.method = "holm"</code>), as <code><a href="../reference/corr_matrix.html">corr_matrix()</a></code>, <code><a href="../reference/pairs_two_sample.html">pairs_two_sample()</a></code>, <code><a href="../reference/pairwise_test.html">pairwise_test()</a></code> and <code><a href="../reference/aov_pairs.html">aov_pairs()</a></code> already did. Use <code>p.adjust.method = "none"</code> for the unadjusted p values of earlier versions.</li>
+<li>
+<code>nboot</code> defaults to <code>1000</code> everywhere. <code><a href="../reference/k_sample.html">k_sample()</a></code> used <code>100</code> and <code><a href="../reference/corr_test.html">corr_test()</a></code> and <code><a href="../reference/corr_matrix.html">corr_matrix()</a></code> used <code>599</code>, so their bootstrap intervals are now more stable from run to run.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.2.0" id="writr-220">writR 2.2.0<a class="anchor" aria-label="anchor" href="#writr-220"></a></h2>
 <p>Every function now behaves the same way where they overlap.</p>

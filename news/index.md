@@ -1,5 +1,30 @@
 # Changelog
 
+## writR 2.2.1
+
+The functions that share an argument now share its default.
+
+- [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  and
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  adjust the p values with Holm’s method by default
+  (`p.adjust.method = "holm"`), as
+  [`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md),
+  [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md),
+  [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md)
+  and
+  [`aov_pairs()`](https://matcasti.github.io/writR/reference/aov_pairs.md)
+  already did. Use `p.adjust.method = "none"` for the unadjusted p
+  values of earlier versions.
+- `nboot` defaults to `1000` everywhere.
+  [`k_sample()`](https://matcasti.github.io/writR/reference/k_sample.md)
+  used `100` and
+  [`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md)
+  and
+  [`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md)
+  used `599`, so their bootstrap intervals are now more stable from run
+  to run.
+
 ## writR 2.2.0
 
 Every function now behaves the same way where they overlap.

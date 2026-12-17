@@ -19,7 +19,7 @@ test_many(
   rowid = NULL,
   paired = FALSE,
   type = "auto",
-  p.adjust.method = "none",
+  p.adjust.method = "holm",
   consistent = FALSE,
   character.only = FALSE,
   ...
@@ -64,8 +64,8 @@ print(x, ...)
 - p.adjust.method:
 
   Method of [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html)
-  across the variables. Default `"none"`, as usual for a descriptive
-  table; use `"holm"` when the variables answer one question together.
+  across the variables. Default `"holm"`, as in the other functions that
+  make several tests; use `"none"` for unadjusted p values.
 
 - consistent:
 
@@ -127,25 +127,25 @@ tm
 #>  bmi      Two Sample t-test                                           
 #>  sbp_pre  Two Sample t-test                                           
 #>  steps    Wilcoxon rank sum test with continuity correction           
-#>  result                                                   
-#>  t(118) = -1.37, p = .173, g = -0.25, 95% CI [-0.61, 0.11]
-#>  χ²(1) = 1.68, p = .195, V = .10, 95% CI [.00, .30]       
-#>  t(118) = 0.28, p = .778, g = 0.05, 95% CI [-0.30, 0.41]  
-#>  t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40, 0.31]
-#>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]    
+#>  result                                                    p.adjusted
+#>  t(118) = -1.37, p = .173, g = -0.25, 95% CI [-0.61, 0.11] .692      
+#>  χ²(1) = 1.68, p = .195, V = .10, 95% CI [.00, .30]        .692      
+#>  t(118) = 0.28, p = .778, g = 0.05, 95% CI [-0.30, 0.41]   > .999    
+#>  t(118) = -0.26, p = .796, g = -0.05, 95% CI [-0.40, 0.31] > .999    
+#>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]     .144      
 report_table(tm)
-#>  Effect  Test                                 Statistic      p    Effect size
-#>  age     Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
-#>  sex     Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
-#>  bmi     Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
-#>  sbp_pre Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  
-#>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23   
-#>  95% CI       
-#>  [-0.61, 0.11]
-#>  [.00, .30]   
-#>  [-0.30, 0.41]
-#>  [-0.40, 0.31]
-#>  [-.42, -.03] 
+#>  Effect  Test                                 Statistic      p (Holm)
+#>  age     Two-sample t-test                    t(118) = -1.37 .692    
+#>  sex     Chi-squared test (Yates' correction) χ²(1) = 1.68   .692    
+#>  bmi     Two-sample t-test                    t(118) = 0.28  > .999  
+#>  sbp_pre Two-sample t-test                    t(118) = -0.26 > .999  
+#>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .144    
+#>  Effect size 95% CI       
+#>  g = -0.25   [-0.61, 0.11]
+#>  V = .10     [.00, .30]   
+#>  g = 0.05    [-0.30, 0.41]
+#>  g = -0.05   [-0.40, 0.31]
+#>  r = -.23    [-.42, -.03] 
 
 # One family of tests for every numeric variable
 test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
@@ -154,13 +154,13 @@ test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
 #>  age      Wilcoxon rank sum test with continuity correction
 #>  bmi      Wilcoxon rank sum test with continuity correction
 #>  steps    Wilcoxon rank sum test with continuity correction
-#>  result                                               
-#>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04] 
-#>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]  
-#>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]
+#>  result                                                p.adjusted
+#>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04]  .244      
+#>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]   .908      
+#>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03] .086      
 
 # The text of one variable, with its adjusted p value, and the single test
-tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+tm <- test_many(clinic, arm, c(age, bmi, sbp_post))
 results_text(tm[variable == "bmi"])
 #> bmi did not differ significantly between control (M = 28.8, SD = 4.1)
 #> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,

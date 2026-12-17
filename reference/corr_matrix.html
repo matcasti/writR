@@ -13,7 +13,7 @@ all the rows complete for that pair (pairwise deletion)."><meta property="og:ima
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,7 @@ all the rows complete for that pair (pairwise deletion).</p>
 <span>  type <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  rank.method <span class="op">=</span> <span class="st">"spearman"</span>,</span>
 <span>  beta <span class="op">=</span> <span class="fl">0.2</span>,</span>
-<span>  nboot <span class="op">=</span> <span class="fl">599L</span>,</span>
+<span>  nboot <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  conf.level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  p.adjust.method <span class="op">=</span> <span class="st">"holm"</span>,</span>
 <span>  character.only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -135,8 +135,7 @@ and 0.5. Default <code>0.2</code>.</p></dd>
 
 <dt id="arg-nboot">nboot<a class="anchor" aria-label="anchor" href="#arg-nboot"></a></dt>
 <dd><p>Bootstrap samples for the confidence interval of the
-percentage bend correlation. Default <code>599</code>, the value recommended by
-Wilcox for a 95% interval.</p></dd>
+percentage bend correlation. Default <code>1000</code>, as in the other tests.</p></dd>
 
 
 <dt id="arg-conf-level">conf.level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
