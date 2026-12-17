@@ -99,13 +99,14 @@ two_sample <- function(data, x, y,
   .check_flag(paired, "paired")
   .check_flag(var.equal, "var.equal")
   .check_scalar(trim, "trim", 0, 0.5, upper_open = TRUE)
+  .check_scalar(nboot, "nboot", 10, Inf)
   .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
   .check_choice(alternative, "alternative", c("two.sided", "less", "greater"))
   es_code <- .es_two(effsize.type)
 
   .check_swapped(data, x, y, "two_sample")
   d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
-  .check_numeric(d[[y]], y)
+  .check_response(d[[y]], y)
   g <- d[[x]]
   lv <- levels(g)
   if (length(lv) != 2L)
@@ -175,7 +176,7 @@ check <- met <- NULL
   es <- .quiet(effectsize::rank_biserial(y1, y2, paired = paired, ci = conf.level,
                                          alternative = "two.sided", verbose = FALSE))
   list(statistic = wt$statistic, df = NA_real_, p.value = wt$p.value,
-       method = trimws(wt$method), es = .rb_parts(es, conf.level),
+       method = trimws(wt$method), es = .es_parts(es, conf.level),
        effectsize = "rank-biserial correlation")
 }
 

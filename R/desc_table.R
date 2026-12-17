@@ -19,6 +19,10 @@
 #'   normality in any group, median and IQR otherwise, the same for every
 #'   group of a variable), `"p"`, `"np"` or `"r"`. See [cent_disp()].
 #' @param digits Decimals of the `text` column. Default `1`.
+#' @param lang Language of the `text` column (`M`, `SD` or `M`, `DE`) and of
+#'   the group of all rows: `"en"` (default) or `"es"`. See [writR-lang].
+#' @param character.only `TRUE` to give `vars` and `by` as strings held in
+#'   variables; names with or without quotes are read either way.
 #' @param ... Not used; misspelled arguments are reported.
 #'
 #' @returns A `writR_desc` table (a `data.table`) with one row per variable
@@ -35,12 +39,17 @@
 #' # Categorical and numeric variables together
 #' desc_table(clinic, c("age", "sex", "steps"), by = "arm")
 #' @export
-desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1, ...) {
+desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1,
+                       lang = getOption("writR.lang", "en"), character.only = FALSE, ...) {
   .check_dots(..., .fn = "desc_table")
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  .check_flag(character.only, "character.only")
+  .use_lang(lang)
   env <- parent.frame()
-  by <- .select_cols(substitute(by), data, env, "by")
-  vars <- .select_cols(substitute(vars), data, env, "vars")
+  if (!character.only) {
+    by <- .select_cols(substitute(by), data, env, "by")
+    vars <- .select_cols(substitute(vars), data, env, "vars")
+  }
   if (!is.null(by)) .check_columns(data, by, "by")
   skipped <- NULL
   if (is.null(vars)) {
@@ -50,10 +59,10 @@ desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1, 
   }
   if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
   .check_columns(data, vars, "vars")
-  .check_choice(type, "type", c("auto", "p", "np", "r"))
+  type <- .resolve_type(type)
   .check_scalar(digits, "digits", 0, 10)
 
-  g <- if (is.null(by)) factor(rep("All", nrow(data))) else droplevels(factor(data[[by]]))
+  g <- if (is.null(by)) factor(rep(.tr("All", "Total"), nrow(data))) else droplevels(factor(data[[by]]))
   keep <- !is.na(g)
   rows <- lapply(vars, function(v) {
     val <- data[[v]][keep]

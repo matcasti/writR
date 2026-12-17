@@ -79,6 +79,8 @@
 #'   maximum likelihood (`FALSE`). [compare_models()] refits by maximum
 #'   likelihood when needed.
 #' @param conf.level Confidence level of the intervals. Default `0.95`.
+#' @param character.only `TRUE` to give the column names as strings held in
+#'   variables; names with or without quotes are read either way.
 #' @param ... Not used; unknown arguments give a warning.
 #'
 #' @returns A `writR_reg` table (a `data.table`) with one row per fixed
@@ -155,9 +157,10 @@
 #' @export
 mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
                       df.method = "satterthwaite", degree = 1, REML = TRUE,
-                      conf.level = 0.95, ...) {
+                      conf.level = 0.95, character.only = FALSE, ...) {
   .check_dots(..., .fn = "mixed_reg")
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  .check_flag(character.only, "character.only")
   .check_choice(random, "random", c("intercept", "slope"))
   .check_choice(df.method, "df.method", c("satterthwaite", "kenward-roger"))
   .check_flag(REML, "REML")
@@ -176,15 +179,15 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
     if (missing(x) || missing(y))
       stop("Give the predictors `x`, the response `y` and the groups `group`, or a `formula`.",
            call. = FALSE)
-    x <- .select_cols(substitute(x), data, env, "x")
-    y <- .select_cols(substitute(y), data, env, "y")
-    group <- .select_cols(substitute(group), data, env, "group")
+    if (!character.only) x <- .select_cols(substitute(x), data, env, "x")
+    if (!character.only) y <- .select_cols(substitute(y), data, env, "y")
+    if (!character.only) group <- .select_cols(substitute(group), data, env, "group")
     .check_columns(data, c(x, y, group), "x")
     if (length(y) != 1L) stop("`y` must name one column.", call. = FALSE)
     if (y %in% x) stop("The response cannot also be a predictor.", call. = FALSE)
     if (any(group %in% c(x, y)))
       stop("The groups cannot also be the response or a fixed predictor.", call. = FALSE)
-    .check_numeric(data[[y]], y)
+    .check_response(data[[y]], y)
     formula <- .mixed_formula(data, x, y, group, random, degree)
   } else {
     if (!inherits(formula, "formula") || length(formula) != 3L)
@@ -228,8 +231,7 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
   mf <- stats::model.frame(fit)
   yv <- stats::model.response(mf)
   ylab <- deparse(formula[[2L]])
-  .check_numeric(yv, ylab)
-  if (stats::sd(yv) == 0) stop(sprintf("`%s` has the same value in every row.", ylab), call. = FALSE)
+  .check_response(yv, ylab)
   n <- nrow(mf)
   ng <- lme4::ngrps(fit)
   ng <- ng[!duplicated(names(ng))]

@@ -81,7 +81,7 @@ rm_anova <- function(data, x, y,
   es_code <- .es_k(effsize.type)
 
   d <- clean_data(data, x, y, rowid, paired = TRUE, character.only = TRUE)
-  .check_numeric(d[[y]], y)
+  .check_response(d[[y]], y)
   g <- d[[x]]
   if (nlevels(g) < 2L) stop(sprintf("`%s` must have at least two levels.", x), call. = FALSE)
   wide <- .wide(d[[y]], g, d$rowid)

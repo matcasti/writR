@@ -80,7 +80,8 @@ compare_models <- function(...) {
     stop("Every model must be a result of linear_reg(), nonlinear_reg() or mixed_reg().",
          call. = FALSE)
   lab <- names(fits) %||% character(length(fits))
-  lab[!nzchar(lab)] <- sprintf("Model %d", which(!nzchar(lab)))
+  auto <- !nzchar(lab)
+  lab[auto] <- sprintf("Model %d", which(auto))
   if (anyDuplicated(lab)) stop("Give each model a different name.", call. = FALSE)
   info <- lapply(fits, attr, "info")
   yobs <- lapply(fits, function(f) {
@@ -118,7 +119,7 @@ compare_models <- function(...) {
     bic = bic, delta_aic = d_aic, delta_bic = bic - min(bic), weight = w)
   data.table::setattr(res, "fits", stats::setNames(fits, lab))
   data.table::setattr(res, "info", list(
-    kind = "models", response = info[[1L]]$response,
+    kind = "models", response = info[[1L]]$response, auto_names = auto,
     refit = any(vapply(info, function(i) identical(i$kind, "lmm") && isTRUE(i$REML), NA)),
     mixed = vapply(info, function(i) identical(i$kind, "lmm"), NA),
     boundary = any(vapply(ftest, function(t) isTRUE(t$boundary), NA))))
@@ -247,7 +248,7 @@ print.writR_models <- function(x, ...) {
   r2 <- if (markdown) .math("*R*^2^", "*R*\u00b2") else .sym("R\u00b2", "R2")
   delta <- .sym("\u0394", "delta ")
   lab <- lablr(x, markdown = markdown)
-  out <- data.frame(Model = x$x, Terms = x$model, Parameters = x$n_par,
+  out <- data.frame(Model = .model_names(x), Terms = x$model, Parameters = x$n_par,
                     R2 = .drop_zero(.fmt(x$r2, 2)), AIC = .fmt(x$aic, 1),
                     dAIC = .fmt(x$delta_aic, 2),
                     w = ifelse(x$weight < 0.005, "< .01", .drop_zero(.fmt(x$weight, 2))),
@@ -315,6 +316,14 @@ plot.writR_models <- function(x, title = NULL, subtitle = NULL, ...) {
     .writr_theme()
 }
 
+#' The names of the models, with those writR gave ("Model 1") in the
+#' language in use ("Modelo 1").
+#' @noRd
+.model_names <- function(x) {
+  auto <- attr(x, "info")$auto_names %||% rep(FALSE, nrow(x))
+  ifelse(auto & grepl("^Model [0-9]+$", x$x), sub("^Model", .tr("Model", "Modelo"), x$x), x$x)
+}
+
 #' @rdname results_text
 #' @export
 results_text.writR_models <- function(x, alpha = 0.05, labels = NULL, digits = 1,
@@ -322,23 +331,24 @@ results_text.writR_models <- function(x, alpha = 0.05, labels = NULL, digits = 1
                                       lang = getOption("writR.lang", "en"), ...) {
   .check_dots(..., .fn = "results_text")
   .text_args(alpha, labels, digits, markdown, lang)
+  nm <- .model_names(x)
   o <- order(x$aic)
   best <- o[1L]
   delta <- if (markdown) .math("$\\Delta$AIC", "\u0394AIC") else .sym("\u0394AIC", "delta AIC")
   first <- sprintf(.tr("Of the %d models of %s, %s (%s) had the lowest AIC (Akaike weight = %s)",
                        "De los %d modelos de %s, %s (%s) tuvo el menor AIC (peso de Akaike = %s)"),
-                   nrow(x), .lab_name(x$y[1L], labels), x$x[best], x$model[best],
+                   nrow(x), .lab_name(x$y[1L], labels), nm[best], x$model[best],
                    .drop_zero(.fmt(x$weight[best], 2)))
   first <- if (nrow(x) > 1L)
-    sprintf(.tr("%s, followed by %s (%s = %s).", "%s, seguido de %s (%s = %s)."), first, x$x[o[2L]],
+    sprintf(.tr("%s, followed by %s (%s = %s).", "%s, seguido de %s (%s = %s)."), first, nm[o[2L]],
             delta, .fmt(x$delta_aic[o[2L]], 2))
   else paste0(first, ".")
   lab <- lablr(x, markdown = markdown)
   tests <- vapply(which(!is.na(x$statistic)), function(i) {
-    sprintf("%s %s %s, %s, %s.", .cap(x$x[i]),
+    sprintf("%s %s %s, %s, %s.", .cap(nm[i]),
             if (x$p.value[i] < alpha) .tr("fitted significantly better than", "se ajust\u00f3 significativamente mejor que")
             else .tr("did not fit significantly better than", "no se ajust\u00f3 significativamente mejor que"),
-            x$x[i - 1L], lab$stats[i], lab$p[i])
+            nm[i - 1L], lab$stats[i], lab$p[i])
   }, "")
   .as_text(c(first, tests))
 }

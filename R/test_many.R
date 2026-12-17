@@ -58,24 +58,33 @@
 #' results_text(attr(tm, "results")$bmi)
 #' @export
 test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
-                      type = "auto", p.adjust.method = "none", consistent = FALSE, ...) {
+                      type = "auto", p.adjust.method = "none", consistent = FALSE,
+                      character.only = FALSE, ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  .check_flag(character.only, "character.only")
   env <- parent.frame()
-  x <- .select_cols(substitute(x), data, env, "x")
-  vars <- .select_cols(substitute(vars), data, env, "vars")
-  rowid <- .select_cols(substitute(rowid), data, env, "rowid")
+  if (!character.only) {
+    x <- .select_cols(substitute(x), data, env, "x")
+    vars <- .select_cols(substitute(vars), data, env, "vars")
+    rowid <- .select_cols(substitute(rowid), data, env, "rowid")
+  }
   if (!is.null(x)) .check_columns(data, x, "x")
   if (is.null(vars)) vars <- as.vector(.default_vars(data, c(x, rowid)))
   if (!is.character(vars) || !length(vars)) stop("`vars` must name columns of `data`.", call. = FALSE)
   .check_columns(data, vars, "vars")
   .check_choice(p.adjust.method, "p.adjust.method", stats::p.adjust.methods)
   .check_flag(consistent, "consistent")
+  .check_flag(paired, "paired")
   type <- .resolve_type(type)
 
-  dots <- list(...)
   # Arguments meant for the numeric tests (such as `test.value`) are not passed
-  # to contingency(), and the other way round, so that neither warns.
-  cat_dots <- dots[names(dots) %in% c("ratio", "conf.level")]
+  # to contingency(), and the other way round, so that neither warns; those
+  # no test takes are reported once, here.
+  dots <- .known_dots(list(...), list(contingency, one_sample, two_sample, k_sample), "test_many")
+  if (!is.null(dots$conf.level))
+    .check_scalar(dots$conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
+  cat_dots <- .dots_for(dots, contingency)
+  cat_dots <- cat_dots[!names(cat_dots) %in% c("paired", "type")]
   num_dots <- dots[!names(dots) %in% "ratio"]
   run <- function(v, type) {
     if (!is.numeric(data[[v]]))
@@ -149,6 +158,15 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
 .untestable <- function(data, v, x) {
   has <- !is.na(data[[v]])
   if (!any(has)) return(list(empty = character(), x = x))
+  val <- data[[v]][has]
+  if (is.character(val) || is.factor(val)) {
+    txt <- trimws(as.character(val))
+    txt <- txt[nzchar(txt)]
+    # Numbers stored as text would be compared as categories.
+    if (length(unique(txt)) > 10L && .looks_numeric(txt))
+      return(list(text = txt[1L], x = x))
+  }
+  if (length(unique(val)) < 2L) return(list(single = TRUE, x = x))
   if (is.null(x)) return(NULL)
   g <- data[[x]]
   lv <- if (is.factor(g)) levels(droplevels(g[!is.na(g)])) else sort(unique(g[!is.na(g)]))
@@ -163,6 +181,10 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
 #' @noRd
 .why_text <- function(why) {
   if (!is.null(why$error)) return(why$error)
+  if (isTRUE(why$single)) return("it has a single value")
+  if (!is.null(why$text))
+    return(sprintf(paste0("it holds numbers stored as text (for example \"%s\"); read the ",
+                          "file with read_data(), which turns them into numbers"), why$text))
   if (!length(why$empty)) return("it has no values")
   sprintf("it has no values in %s %s of `%s`", if (length(why$empty) > 1L) "levels" else "level",
           paste(why$empty, collapse = ", "), why$x)
@@ -181,6 +203,8 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
     p <- parts[[v]]
     if (is.null(p)) paste0("e\r", dropped[[v]])
     else if (!is.null(p$error)) paste0("e\r", p$error)
+    else if (isTRUE(p$single)) "s"
+    else if (!is.null(p$text)) "t"
     else paste(c("l", p$empty), collapse = "\r")
   }, "")
   vapply(unique(key), function(k) {
@@ -193,12 +217,24 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
       return(if (es) sprintf("%s no se %s evaluar: %s.", who, if (many) "pudieron" else "pudo", msg)
              else sprintf("%s could not be tested: %s.", who, msg))
     }
+    compared <- !is.null(p$x)
+    if (isTRUE(p$single) || !is.null(p$text)) {
+      if (es)
+        return(sprintf("%s no se %s porque %s.", who,
+                       if (compared) (if (many) "compararon" else "compar\u00f3")
+                       else (if (many) "evaluaron" else "evalu\u00f3"),
+                       if (isTRUE(p$single)) (if (many) "ten\u00edan un solo valor" else "ten\u00eda un solo valor")
+                       else if (many) "conten\u00edan n\u00fameros guardados como texto"
+                       else "conten\u00eda n\u00fameros guardados como texto"))
+      return(sprintf("%s %s not %s because %s %s.", who, if (many) "were" else "was",
+                     if (compared) "compared" else "tested", if (many) "they" else "it",
+                     if (isTRUE(p$single)) "had a single value" else "held numbers stored as text"))
+    }
     where <- if (!length(p$empty)) ""
              else if (es) sprintf(" en %s %s de %s", if (length(p$empty) > 1L) "los niveles" else "el nivel",
                                   .and(p$empty), .lab_name(p$x, NULL))
              else sprintf(" in %s %s of %s", if (length(p$empty) > 1L) "levels" else "level",
                           .and(p$empty), .lab_name(p$x, NULL))
-    compared <- !is.null(p$x)
     if (es)
       sprintf("%s no se %s porque no %s valores%s.", who,
               if (compared) (if (many) "compararon" else "compar\u00f3")
@@ -216,6 +252,14 @@ test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
 .many_intact <- function(x) {
   !is.null(attr(x, "results")) &&
     all(c("variable", "method", "p.value", "p.adjusted", "p.adjust.method") %in% names(x))
+}
+
+#' The test_many() table behind a test_many() or table_one() result, or NULL
+#' for a subset that lost its tests.
+#' @noRd
+.many_of <- function(x) {
+  m <- if (inherits(x, "writR_report")) attr(x, "tests") else x
+  if (inherits(m, "writR_many") && .many_intact(m)) m else NULL
 }
 
 #' @noRd
@@ -317,12 +361,19 @@ print.writR_many <- function(x, ...) {
 #' @export
 table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
                       p.adjust.method = "none", overall = FALSE, consistent = FALSE,
-                      ci = FALSE, markdown = FALSE, lang = getOption("writR.lang", "en"), ...) {
+                      ci = FALSE, markdown = FALSE, lang = getOption("writR.lang", "en"),
+                      character.only = FALSE, ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   if (missing(x)) stop("`x` must name the grouping column.", call. = FALSE)
+  .check_flag(character.only, "character.only")
   env <- parent.frame()
-  x <- .select_cols(substitute(x), data, env, "x")
-  vars <- .select_cols(substitute(vars), data, env, "vars")
+  if (!character.only) {
+    x <- .select_cols(substitute(x), data, env, "x")
+    vars <- .select_cols(substitute(vars), data, env, "vars")
+  }
+  dots <- .known_dots(list(...), list(contingency, one_sample, two_sample, k_sample, test_many),
+                      "table_one")
+  type <- .resolve_type(type)
   .check_columns(data, x, "x")
   .check_flag(markdown, "markdown")
   .check_flag(overall, "overall")
@@ -332,7 +383,7 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
   d <- data[!is.na(data[[x]]), , drop = FALSE]
   tests <- do.call(test_many, c(list(d, x = x, vars = vars, type = type,
                                      p.adjust.method = p.adjust.method,
-                                     consistent = consistent), list(...)))
+                                     consistent = consistent, character.only = TRUE), dots))
   # Variables left out by test_many() are left out of the table too, and the
   # numeric variables are described as they were tested.
   vars <- tests$variable
@@ -381,7 +432,7 @@ table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
   names(out) <- .header(names(out))
   structure(out, class = c("writR_report", "data.frame"), tests = tests,
             info = list(x = x, vars = tests$variable, kind = "table_one",
-                        dropped = attr(tests, "info")$dropped))
+                        dropped = attr(tests, "info")$dropped, lang = .lang()))
 }
 
 #' Results as a formatted table
@@ -436,10 +487,23 @@ report_table <- function(x, markdown = FALSE, lang = getOption("writR.lang", "en
     out <- .report_rows(x, paste0(x$group1, " vs ", x$group2,
                                   if ("by" %in% names(x)) paste0(" (", x$by, ")") else ""),
                         markdown, adjusted = TRUE)
+    # The fifth column is the effect size, whatever its header's language.
     if (identical(attr(x, "info")$kind, "aov_pairs"))
-      out$`Effect size` <- sprintf("MD = %s", .fmt(x$estimate, 2))
+      out[[5L]] <- sprintf("%s = %s", if (markdown) "$MD$" else "MD", .fmt(x$estimate, 2))
     return(out)
   }
+  # A table_one() table is already a report, written in its own language.
+  if (inherits(x, "writR_report")) {
+    made <- attr(x, "info")$lang %||% "en"
+    if (!identical(made, .lang()))
+      stop(sprintf(paste0("This table was made by table_one() in %s; make it again with ",
+                          "table_one(..., lang = \"%s\") for the other language."),
+                   if (made == "es") "Spanish" else "English", .lang()), call. = FALSE)
+    return(x)
+  }
+  if (inherits(x, "writR_desc"))
+    stop("A descriptive table has no tests to write about: use table_one() for groups with their tests.",
+         call. = FALSE)
   stop("`x` must be a writR result, a table of results or a list of writR results.",
        call. = FALSE)
 }

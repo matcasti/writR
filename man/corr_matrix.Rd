@@ -15,6 +15,7 @@ corr_matrix(
   nboot = 599L,
   conf.level = 0.95,
   p.adjust.method = "holm",
+  character.only = FALSE,
   ...
 )
 
@@ -45,6 +46,9 @@ Wilcox for a 95\% interval.}
 
 \item{p.adjust.method}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}} for the p values of all
 pairs. Default \code{"holm"}.}
+
+\item{character.only}{\code{TRUE} to give \code{vars} as strings held in a variable;
+names with or without quotes are read either way.}
 
 \item{...}{Not used; misspelled arguments are reported.}
 

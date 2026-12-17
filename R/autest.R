@@ -32,6 +32,7 @@ autest <- function(data, x = NULL, y,
                    ...) {
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
   if (missing(y)) stop("`y` must be given.", call. = FALSE)
+  dots <- .known_dots(list(...), list(contingency, one_sample, two_sample, k_sample), "autest")
   x <- deparser(x, character.only)
   x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
@@ -46,14 +47,15 @@ autest <- function(data, x = NULL, y,
   yv <- data[[y]]
   if (is.factor(yv) || is.character(yv) || is.logical(yv)) {
     ctype <- if (type %in% c("auto", "p", "exact")) type else "auto"
-    return(contingency(data, if (length(x)) x else y, if (length(x)) y else NULL,
-                       paired = paired, type = ctype, character.only = TRUE, ...))
+    return(do.call(contingency, c(list(data, if (length(x)) x else y, if (length(x)) y else NULL,
+                                       paired = paired, type = ctype, character.only = TRUE),
+                                  .dots_for(dots, contingency))))
   }
-  if (!length(x)) return(one_sample(data, y, type = type, character.only = TRUE, ...))
+  if (!length(x))
+    return(do.call(one_sample, c(list(data, y, type = type, character.only = TRUE),
+                                 .dots_for(dots, one_sample))))
   k <- length(unique(stats::na.omit(data[[x]])))
-  if (k == 2L)
-    return(two_sample(data, x, y, rowid = rowid, type = type, paired = paired,
-                      character.only = TRUE, ...))
-  k_sample(data, x, y, rowid = rowid, type = type, paired = paired,
-           character.only = TRUE, ...)
+  f <- if (k == 2L) two_sample else k_sample
+  do.call(f, c(list(data, x, y, rowid = rowid, type = type, paired = paired,
+                    character.only = TRUE), .dots_for(dots, f)))
 }

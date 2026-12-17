@@ -209,9 +209,30 @@ check_assumptions <- function(data, x, y, rowid = NULL, paired = FALSE,
     data.table::setattr(out, "class", c("writR_checks", class(out)))
     return(out)
   }
-  if (!missing(data) && inherits(data, c("writR", "writR_reg", "writR_aov", "writR_models")))
+  if (!missing(data) && missing(x) && missing(y) && inherits(data, c("writR_many", "writR_report")) &&
+      !is.null(.many_of(data))) {
+    # One table of the checks of every variable, as test_many() made them.
+    res <- attr(.many_of(data), "results")
+    out <- data.table::rbindlist(lapply(names(res), function(v) {
+      a <- attr(res[[v]], "assumptions")
+      if (is.null(a) || !nrow(a)) return(NULL)
+      cbind(data.table::data.table(variable = v), a)
+    }), fill = TRUE)
+    if (!nrow(out)) stop("These tests were set by `type`, so no assumption checks were made.",
+                         call. = FALSE)
+    data.table::setattr(out, "alpha", alpha)
+    data.table::setattr(out, "class", c("writR_checks", class(out)))
+    return(out)
+  }
+  writr_classes <- c("writR", "writR_reg", "writR_aov", "writR_models", "writR_many", "writR_report",
+                     "writR_pairs", "writR_pairwise", "writR_desc")
+  if (!missing(data) && inherits(data, writr_classes))
     stop(if (inherits(data, "writR_models"))
            "A comparison keeps no checks of its own: use check_assumptions() on each model."
+         else if (inherits(data, c("writR_pairs", "writR_pairwise")))
+           "Pairwise comparisons keep no checks of their own: use check_assumptions() on the test of all groups."
+         else if (inherits(data, "writR_desc"))
+           "A descriptive table makes no tests, so it has no assumption checks."
          else "This result kept no assumption checks.", call. = FALSE)
   x <- deparser(x, character.only)
   x <- .held_cols(x, match.call()$x, data, parent.frame())
@@ -252,6 +273,7 @@ print.writR_checks <- function(x, ...) {
              met = ifelse(is.na(x$met), "", ifelse(x$met, "yes", "no")),
              note = ifelse(is.na(x$note), "", x$note),
              stringsAsFactors = FALSE)
+  if (!is.null(x$variable)) out <- cbind(variable = x$variable, out)
   if (all(out$note == "")) out$note <- NULL
   out
 }

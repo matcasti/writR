@@ -12,6 +12,7 @@ linear_reg(
   type = "auto",
   degree = 1,
   conf.level = 0.95,
+  character.only = FALSE,
   ...
 )
 }
@@ -33,6 +34,9 @@ cannot describe.}
 (1, the default, is a straight line; 2 adds a squared term).}
 
 \item{conf.level}{Confidence level of the intervals. Default \code{0.95}.}
+
+\item{character.only}{\code{TRUE} to give the column names as strings held in
+variables; names with or without quotes are read either way.}
 
 \item{...}{Not used; unknown arguments give a warning.}
 }

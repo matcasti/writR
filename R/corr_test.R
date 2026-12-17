@@ -105,8 +105,9 @@ corr_test <- function(data, x, y,
   n_rows <- nrow(d)
   d <- d[stats::complete.cases(d)]
   if (nrow(d) < 4L) stop("A correlation needs at least four complete pairs.", call. = FALSE)
-  if (stats::sd(d$x) == 0 || stats::sd(d$y) == 0)
-    stop("A variable with a single value has no correlation.", call. = FALSE)
+  for (v in c("x", "y")) if (stats::sd(d[[v]]) == 0)
+    stop(sprintf("The variable \"%s\" has a single value, so it has no correlation.",
+                 get(v)), call. = FALSE)
 
   selection <- if (type == "auto") "auto" else "user"
   checks <- .no_checks()

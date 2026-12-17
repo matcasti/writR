@@ -73,10 +73,31 @@ NULL
     effectsize = effectsize,
     n_obs = n_obs
   )
+  res <- .at_bound(res)
   if (is.null(assumptions)) assumptions <- .no_checks()
   if (is.null(info$removed) && !is.null(attr(data, "removed"))) info$removed <- attr(data, "removed")
   structure(res, class = c("writR", paste0("writR.", kind), "list"),
             data = data, assumptions = assumptions, info = info)
+}
+
+#' An effect size at its bound (a correlation of -1 or 1, an omega squared
+#' of 1, a rank-biserial correlation when every difference goes the same
+#' way) has an interval that collapses to that bound, which is no interval:
+#' it is left out, reported as not estimable, with a message.
+#' @noRd
+.at_bound <- function(res) {
+  est <- res$estimate
+  if (is.null(est) || is.na(est) || abs(est) < 1 - 1e-12) return(res)
+  if (!isTRUE(.es_symbol(res$effectsize, FALSE)$bounded)) return(res)
+  lo <- res$conf.low
+  hi <- res$conf.high
+  if (!is.na(lo) && !is.na(hi) && abs(hi - lo) > 1e-8) return(res)
+  message(sprintf("%s = %s (%s) is at its bound, so its %s%% confidence interval cannot be estimated.",
+                  .es_symbol(res$effectsize, FALSE)$symbol, format(round(est)), res$effectsize,
+                  format(100 * res$conf.level)))
+  res$conf.low <- NA_real_
+  res$conf.high <- NA_real_
+  res
 }
 
 #' An empty assumption table (the test was chosen by the user).

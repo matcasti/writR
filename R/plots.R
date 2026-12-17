@@ -271,3 +271,31 @@ plot.writR_aov <- function(x, title = NULL, subtitle = NULL, ...) {
                     colour = if (length(fac) >= 2L) .lab_name(n[2L], NULL)) +
     .writr_theme()
 }
+
+#' plot() of a table of several tests: each test is drawn on its own.
+#' @noRd
+.plot_one_at_a_time <- function(x, hint) {
+  stop(sprintf("plot() draws one test at a time: %s", hint), call. = FALSE)
+}
+
+#' @export
+plot.writR_many <- function(x, ...) {
+  v <- if (.many_intact(x)) names(attr(x, "results"))[1L] else "age"
+  .plot_one_at_a_time(x, sprintf("use plot(attr(x, \"results\")$%s) for one variable.", v))
+}
+
+#' @export
+plot.writR_report <- function(x, ...) {
+  m <- .many_of(x)
+  v <- if (is.null(m)) "age" else names(attr(m, "results"))[1L]
+  .plot_one_at_a_time(x, sprintf(paste0("for one variable of this table, use ",
+                                        "plot(attr(attr(x, \"tests\"), \"results\")$%s)."), v))
+}
+
+#' @export
+plot.writR_pairs <- function(x, ...) {
+  .plot_one_at_a_time(x, "draw the test of all groups (for example plot(k_sample(...))), which shows every group.")
+}
+
+#' @export
+plot.writR_pairwise <- plot.writR_pairs

@@ -73,7 +73,7 @@ NULL
   txt <- trimws(as.character(v[!is.na(v)]))
   txt <- txt[nzchar(txt)]
   isnum <- grepl("^[-+]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][-+]?[0-9]+)?$", txt)
-  hint <- if (length(txt) && mean(isnum) >= 0.8) {
+  hint <- if (.looks_numeric(txt)) {
     odd <- unique(txt[!isnum])
     sprintf(paste0(" It holds numbers stored as text (for example \"%s\")%s. ",
                    "Read the file with read_data(), which turns them into numbers%s."),
@@ -85,6 +85,28 @@ NULL
   } else ""
   stop(sprintf("The response \"%s\" must be numeric, not %s.%s", name, class(v)[1L], hint),
        call. = FALSE)
+}
+
+#' Assert that a response is numeric and takes more than one value: with a
+#' single value there is nothing to compare, and the tests would return a
+#' statistic without a p value or an infinite one.
+#' @noRd
+.check_response <- function(v, name) {
+  .check_numeric(v, name)
+  # Fewer than two values are left to the checks of each test.
+  v <- v[!is.na(v)]
+  if (length(v) >= 2L && length(unique(v)) < 2L)
+    stop(sprintf("The response \"%s\" has a single value, so there is nothing to test.", name),
+         call. = FALSE)
+  invisible(v)
+}
+
+#' Whether text holds numbers: at least 80% of its non-empty entries read
+#' as numbers (with a dot or a comma as the decimal mark).
+#' @noRd
+.looks_numeric <- function(txt) {
+  isnum <- grepl("^[-+]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][-+]?[0-9]+)?$", txt)
+  length(txt) > 0L && mean(isnum) >= 0.8
 }
 
 #' Stop when `x` or `y` is missing, with a hint when a formula was given.
@@ -144,6 +166,13 @@ NULL
   nm <- nm[!is.na(nm) & nzchar(nm)]
   if (!length(nm)) return(invisible(NULL))
   allowed <- setdiff(names(formals(sys.function(sys.parent()))), "...")
+  .warn_unknown(nm, allowed, .fn)
+}
+
+#' Warn that the arguments `nm` are not among `allowed`, suggesting the
+#' closest allowed name, as `fn()`.
+#' @noRd
+.warn_unknown <- function(nm, allowed, .fn) {
   retired <- c(markdown = "it was removed in version 2.0.0; use `lablr(result, markdown = TRUE)`",
                is_spherical = "it was replaced by `sphericity` in version 2.0.0",
                adjust = "it was replaced by `sphericity` in version 2.0.0",
@@ -160,6 +189,23 @@ NULL
                   paste(parts, collapse = ", ")), call. = FALSE)
   invisible(NULL)
 }
+
+#' The arguments in `dots` that one of the functions `fns` takes. The others
+#' are reported once, as unknown arguments of `fn()` (the function the user
+#' called), instead of by each function the call is passed to.
+#' @noRd
+.known_dots <- function(dots, fns, fn) {
+  if (!length(dots)) return(dots)
+  nm <- names(dots) %||% rep("", length(dots))
+  allowed <- unique(unlist(lapply(fns, function(f) setdiff(names(formals(f)), "..."))))
+  bad <- nm[!nm %in% allowed]
+  if (length(bad)) .warn_unknown(ifelse(nzchar(bad), bad, "<unnamed>"), allowed, fn)
+  dots[nm %in% allowed]
+}
+
+#' The arguments in `dots` that the function `f` takes.
+#' @noRd
+.dots_for <- function(dots, f) dots[names(dots) %in% names(formals(f))]
 
 #' Sphericity choice from the version 1 arguments `is_spherical` and `adjust`.
 #'
@@ -210,23 +256,6 @@ NULL
 .es_parts <- function(es, conf.level) {
   list(estimate = .es_value(es), conf.level = conf.level,
        conf.low = as.numeric(es$CI_low)[1L], conf.high = as.numeric(es$CI_high)[1L])
-}
-
-#' The parts of a rank-biserial correlation. At its bound (-1 or 1: every
-#' non-zero difference, or every pair of values, goes the same way) the
-#' interval collapses to a single point, so it is left out and reported as
-#' not estimable, with a message.
-#' @noRd
-.rb_parts <- function(es, conf.level) {
-  out <- .es_parts(es, conf.level)
-  if (!is.na(out$estimate) && abs(out$estimate) >= 1 - 1e-12) {
-    message(sprintf(paste0("The rank-biserial correlation is %s, its largest possible size: ",
-                           "its %s%% confidence interval cannot be estimated."),
-                    format(round(out$estimate)), format(100 * conf.level)))
-    out$conf.low <- NA_real_
-    out$conf.high <- NA_real_
-  }
-  out
 }
 
 #' Empty effect size (for tests that have none).

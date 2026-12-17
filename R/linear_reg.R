@@ -45,6 +45,8 @@
 #' @param degree Degree of the polynomial for each numeric predictor in `x`
 #'   (1, the default, is a straight line; 2 adds a squared term).
 #' @param conf.level Confidence level of the intervals. Default `0.95`.
+#' @param character.only `TRUE` to give the column names as strings held in
+#'   variables; names with or without quotes are read either way.
 #' @param ... Not used; unknown arguments give a warning.
 #'
 #' @returns A `writR_reg` table (a `data.table`) with one row per
@@ -91,9 +93,10 @@
 #' linear_reg(clinic, formula = sbp_post ~ sbp_pre * arm)
 #' @export
 linear_reg <- function(data, x, y, formula = NULL, type = "auto", degree = 1,
-                       conf.level = 0.95, ...) {
+                       conf.level = 0.95, character.only = FALSE, ...) {
   .check_dots(..., .fn = "linear_reg")
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  .check_flag(character.only, "character.only")
   type <- .resolve_type(type)
   if (type == "np")
     stop("`type` must be \"auto\", \"p\" or \"r\"; rank-based regression is not available.",
@@ -105,12 +108,12 @@ linear_reg <- function(data, x, y, formula = NULL, type = "auto", degree = 1,
   if (is.null(formula)) {
     if (missing(x) || missing(y))
       stop("Give the predictors `x` and the response `y`, or a `formula`.", call. = FALSE)
-    x <- .select_cols(substitute(x), data, env, "x")
-    y <- .select_cols(substitute(y), data, env, "y")
+    if (!character.only) x <- .select_cols(substitute(x), data, env, "x")
+    if (!character.only) y <- .select_cols(substitute(y), data, env, "y")
     .check_columns(data, c(x, y), "x")
     if (length(y) != 1L) stop("`y` must name one column.", call. = FALSE)
     if (y %in% x) stop("The response cannot also be a predictor.", call. = FALSE)
-    .check_numeric(data[[y]], y)
+    .check_response(data[[y]], y)
     formula <- .reg_formula(data, x, y, degree)
   } else {
     if (!inherits(formula, "formula") || length(formula) != 3L)
@@ -131,7 +134,7 @@ linear_reg <- function(data, x, y, formula = NULL, type = "auto", degree = 1,
                                                    conditionMessage(e)), call. = FALSE))
   mf <- fit$model
   yv <- stats::model.response(mf)
-  .check_numeric(yv, deparse(formula[[2L]]))
+  .check_response(yv, deparse(formula[[2L]]))
   n <- nrow(mf)
   if (fit$rank < length(stats::coef(fit))) {
     al <- names(stats::coef(fit))[is.na(stats::coef(fit))]

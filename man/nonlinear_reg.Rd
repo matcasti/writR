@@ -13,6 +13,7 @@ nonlinear_reg(
   start = NULL,
   type = "auto",
   conf.level = 0.95,
+  character.only = FALSE,
   ...
 )
 }
@@ -39,6 +40,9 @@ automatic starting values.}
 (HC3 standard errors).}
 
 \item{conf.level}{Confidence level of the intervals. Default \code{0.95}.}
+
+\item{character.only}{\code{TRUE} to give the column names as strings held in
+variables; names with or without quotes are read either way.}
 
 \item{...}{Not used; unknown arguments give a warning.}
 }
