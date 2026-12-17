@@ -196,7 +196,7 @@ results_text(aov_r(stroop, score, between = gender, within = time, rowid = subje
 
 # One variable of a test_many() table: its row keeps the adjusted p value,
 # the result in attr(, "results") is the single test without it
-tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+tm <- test_many(clinic, arm, c(age, bmi, sbp_post))
 results_text(tm[variable == "bmi"])
 results_text(attr(tm, "results")$bmi)
 }

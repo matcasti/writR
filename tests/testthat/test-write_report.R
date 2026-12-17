@@ -13,7 +13,7 @@ test_that("write_report puts the analyses in a Markdown, HTML or Word document",
   expect_identical(normalizePath(out), normalizePath(md))
   txt <- readLines(md, encoding = "UTF-8")
   expect_true(any(grepl("## Methods", txt)))
-  expect_true(any(grepl("significantly higher in control", txt)))
+  expect_match(paste(txt, collapse = " "), "significantly higher in control")
   expect_true(any(grepl("**Table 1.** Baseline", txt, fixed = TRUE)))
   expect_true(any(grepl("**Table 3.** Descriptive statistics", txt, fixed = TRUE)))
   expect_true(any(grepl("Figure 1. Blood pressure", txt, fixed = TRUE)))

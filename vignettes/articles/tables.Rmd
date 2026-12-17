@@ -62,13 +62,13 @@ By default each variable gets the test its own checks call for, so one table
 can mix t-tests (with means and SDs) and rank-based tests (with medians and
 IQRs). `consistent = TRUE` keeps one family for every numeric variable:
 rank-based tests for all of them as soon as one fails its checks. The checks
-are still kept with each result, and the methods paragraph says why. With
-adjusted *p* values the column says so (`p (Holm)`), and `ci = TRUE` adds the
-confidence interval of each effect size:
+are still kept with each result, and the methods paragraph says why. The
+*p* values are adjusted with Holm's method by default, and the column says so
+(`p (Holm)`); `p.adjust.method = "none"` keeps them unadjusted. `ci = TRUE`
+adds the confidence interval of each effect size:
 
 ```{r}
-table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
-          p.adjust.method = "holm", ci = TRUE)
+table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE, ci = TRUE)
 ```
 
 A variable that cannot be compared, such as one measured in only one of the
@@ -78,11 +78,11 @@ is still built.
 ## Many outcomes, one correction
 
 `test_many()` runs the right test for each variable and adjusts the *p*
-values together, so a long list of outcomes does not inflate the error rate:
+values together (Holm's method by default), so a long list of outcomes does not
+inflate the error rate:
 
 ```{r}
-tm <- test_many(clinic, "arm", c("age", "bmi", "sbp_pre", "sbp_post", "steps"),
-                p.adjust.method = "holm")
+tm <- test_many(clinic, "arm", c("age", "bmi", "sbp_pre", "sbp_post", "steps"))
 tm
 ```
 

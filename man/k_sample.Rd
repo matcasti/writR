@@ -14,7 +14,7 @@ k_sample(
   var.equal = FALSE,
   sphericity = "auto",
   trim = 0.2,
-  nboot = 100L,
+  nboot = 1000L,
   effsize.type = "unbiased",
   conf.level = 0.95,
   character.only = FALSE,
@@ -49,7 +49,7 @@ test: \code{"auto"} (default; from Mauchly's test), \code{"none"}, \code{"GG"}
 \item{trim}{Proportion trimmed from each tail by the robust test. Default \code{0.2}.}
 
 \item{nboot}{Bootstrap samples for the confidence interval of the robust
-effect size (independent groups). Default \code{100}.}
+effect size (independent groups). Default \code{1000}, as in the other tests.}
 
 \item{effsize.type}{\code{"unbiased"} for omega squared (default) or \code{"biased"}
 for eta squared. Only used by the parametric tests.}

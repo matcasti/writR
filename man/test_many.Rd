@@ -12,7 +12,7 @@ test_many(
   rowid = NULL,
   paired = FALSE,
   type = "auto",
-  p.adjust.method = "none",
+  p.adjust.method = "holm",
   consistent = FALSE,
   character.only = FALSE,
   ...
@@ -41,8 +41,8 @@ levels). Default \code{FALSE}.}
 \code{"parametric"} are accepted.}
 
 \item{p.adjust.method}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}} across the variables.
-Default \code{"none"}, as usual for a descriptive table; use \code{"holm"} when the
-variables answer one question together.}
+Default \code{"holm"}, as in the other functions
+that make several tests; use \code{"none"} for unadjusted p values.}
 
 \item{consistent}{With \code{type = "auto"}, \code{TRUE} uses one family of tests for
 all the numeric variables: rank-based tests for all of them when the
@@ -90,7 +90,7 @@ report_table(tm)
 test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
 
 # The text of one variable, with its adjusted p value, and the single test
-tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+tm <- test_many(clinic, arm, c(age, bmi, sbp_post))
 results_text(tm[variable == "bmi"])
 results_text(attr(tm, "results")$bmi)
 }

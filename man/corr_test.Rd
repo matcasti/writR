@@ -11,7 +11,7 @@ corr_test(
   type = "auto",
   rank.method = "spearman",
   beta = 0.2,
-  nboot = 599L,
+  nboot = 1000L,
   alternative = "two.sided",
   conf.level = 0.95,
   character.only = FALSE,
@@ -33,8 +33,7 @@ corr_test(
 and 0.5. Default \code{0.2}.}
 
 \item{nboot}{Bootstrap samples for the confidence interval of the
-percentage bend correlation. Default \code{599}, the value recommended by
-Wilcox for a 95\% interval.}
+percentage bend correlation. Default \code{1000}, as in the other tests.}
 
 \item{alternative}{\code{"two.sided"} (default), \code{"greater"} (positive
 association) or \code{"less"} (negative association).}

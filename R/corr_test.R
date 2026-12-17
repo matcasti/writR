@@ -28,8 +28,7 @@
 #' @param beta Bending constant of the percentage bend correlation, between 0
 #'   and 0.5. Default `0.2`.
 #' @param nboot Bootstrap samples for the confidence interval of the
-#'   percentage bend correlation. Default `599`, the value recommended by
-#'   Wilcox for a 95% interval.
+#'   percentage bend correlation. Default `1000`, as in the other tests.
 #' @param alternative `"two.sided"` (default), `"greater"` (positive
 #'   association) or `"less"` (negative association).
 #' @param conf.level Confidence level of the interval. Default `0.95`.
@@ -76,7 +75,7 @@ corr_test <- function(data, x, y,
                       type = "auto",
                       rank.method = "spearman",
                       beta = 0.2,
-                      nboot = 599L,
+                      nboot = 1000L,
                       alternative = "two.sided",
                       conf.level = 0.95,
                       character.only = FALSE,
