@@ -81,8 +81,11 @@ k_sample <- function(data, x, y,
     .stop_xy(if (!missing(x)) substitute(x), "k_sample",
              "`x` names the column of groups and `y` the column of values")
   x <- deparser(x, character.only)
+  x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
   rowid <- deparser(rowid, character.only)
+  rowid <- .held_cols(rowid, match.call()$rowid, data, parent.frame())
   type <- if (missing(type)) "auto" else .resolve_type(type)
   .check_flag(paired, "paired")
   .check_flag(var.equal, "var.equal")

@@ -84,6 +84,7 @@ one_sample <- function(data, y,
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
   if (missing(y)) stop("`y` must be given.", call. = FALSE)
   y <- deparser(y, character.only)
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
   .check_columns(data, y, "y")
   type <- if (missing(type)) "auto" else .resolve_type(type)
   .check_scalar(test.value, "test.value")
@@ -137,7 +138,7 @@ one_sample <- function(data, y,
   es <- .quiet(effectsize::rank_biserial(v, mu = mu, ci = conf.level,
                                          alternative = "two.sided", verbose = FALSE))
   list(statistic = wt$statistic, df = NA_real_, p.value = wt$p.value,
-       method = "Wilcoxon signed rank test", es = .es_parts(es, conf.level),
+       method = "Wilcoxon signed rank test", es = .rb_parts(es, conf.level),
        effectsize = "rank-biserial correlation")
 }
 

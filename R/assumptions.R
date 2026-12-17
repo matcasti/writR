@@ -214,8 +214,11 @@ check_assumptions <- function(data, x, y, rowid = NULL, paired = FALSE,
            "A comparison keeps no checks of its own: use check_assumptions() on each model."
          else "This result kept no assumption checks.", call. = FALSE)
   x <- deparser(x, character.only)
+  x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
   rowid <- deparser(rowid, character.only)
+  rowid <- .held_cols(rowid, match.call()$rowid, data, parent.frame())
   .check_flag(paired, "paired")
   .check_scalar(alpha, "alpha", 0, 1, lower_open = TRUE, upper_open = TRUE)
   data <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)

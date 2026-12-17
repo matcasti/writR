@@ -90,8 +90,11 @@ two_sample <- function(data, x, y,
     .stop_xy(if (!missing(x)) substitute(x), "two_sample",
              "`x` names the column of groups and `y` the column of values")
   x <- deparser(x, character.only)
+  x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
   rowid <- deparser(rowid, character.only)
+  rowid <- .held_cols(rowid, match.call()$rowid, data, parent.frame())
   type <- if (missing(type)) "auto" else .resolve_type(type)
   .check_flag(paired, "paired")
   .check_flag(var.equal, "var.equal")
@@ -172,7 +175,7 @@ check <- met <- NULL
   es <- .quiet(effectsize::rank_biserial(y1, y2, paired = paired, ci = conf.level,
                                          alternative = "two.sided", verbose = FALSE))
   list(statistic = wt$statistic, df = NA_real_, p.value = wt$p.value,
-       method = trimws(wt$method), es = .es_parts(es, conf.level),
+       method = trimws(wt$method), es = .rb_parts(es, conf.level),
        effectsize = "rank-biserial correlation")
 }
 

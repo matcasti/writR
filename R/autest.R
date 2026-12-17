@@ -33,8 +33,11 @@ autest <- function(data, x = NULL, y,
   if (missing(data)) stop("`data` is missing.", call. = FALSE)
   if (missing(y)) stop("`y` must be given.", call. = FALSE)
   x <- deparser(x, character.only)
+  x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
   rowid <- deparser(rowid, character.only)
+  rowid <- .held_cols(rowid, match.call()$rowid, data, parent.frame())
   .check_columns(data, y, "y")
   if (length(x)) .check_columns(data, x, "x")
   type <- if (missing(type)) "auto" else type
