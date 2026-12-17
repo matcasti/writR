@@ -1,5 +1,31 @@
 # Changelog
 
+## writR 2.1.2
+
+More follow-ups from the same study
+([\#8](https://github.com/matcasti/writR/issues/8)).
+
+- [`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md),
+  [`two_sample()`](https://matcasti.github.io/writR/reference/two_sample.md),
+  [`k_sample()`](https://matcasti.github.io/writR/reference/k_sample.md)
+  and every other function that takes the names of columns now also take
+  a variable that holds them, as
+  [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
+  and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  already did: with `v <- "b"`, `corr_test(d, a, v)` uses column `b`.
+  This makes loops over variables work without
+  [`do.call()`](https://rdrr.io/r/base/do.call.html). A missing column
+  is reported for the argument that names it (`y`), not as “`x and y`”.
+- Rank-based tests where every non-zero difference goes the same way (a
+  rank-biserial correlation of -1 or 1) print `V = 0` instead of
+  `ln(V) = -Inf`, report the confidence interval as not estimable
+  (`95% CI not estimable`, `IC 95% no estimable`) instead of a
+  zero-width interval, with a message, and
+  [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+  of a paired test says so in words (“All 17 subjects whose value
+  changed increased; the other 3 did not change.”).
+
 ## writR 2.1.1
 
 Follow-ups to [\#5](https://github.com/matcasti/writR/issues/5)

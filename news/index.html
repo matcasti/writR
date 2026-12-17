@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,13 @@
       <small>Source: <a href="https://github.com/matcasti/writR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.1.2" id="writr-212">writR 2.1.2<a class="anchor" aria-label="anchor" href="#writr-212"></a></h2>
+<p>More follow-ups from the same study (<a href="https://github.com/matcasti/writR/issues/8" class="external-link">#8</a>).</p>
+<ul><li>
+<code><a href="../reference/corr_test.html">corr_test()</a></code>, <code><a href="../reference/two_sample.html">two_sample()</a></code>, <code><a href="../reference/k_sample.html">k_sample()</a></code> and every other function that takes the names of columns now also take a variable that holds them, as <code><a href="../reference/linear_reg.html">linear_reg()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> already did: with <code>v &lt;- "b"</code>, <code>corr_test(d, a, v)</code> uses column <code>b</code>. This makes loops over variables work without <code><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call()</a></code>. A missing column is reported for the argument that names it (<code>y</code>), not as “<code>x and y</code>”.</li>
+<li>Rank-based tests where every non-zero difference goes the same way (a rank-biserial correlation of -1 or 1) print <code>V = 0</code> instead of <code>ln(V) = -Inf</code>, report the confidence interval as not estimable (<code>95% CI not estimable</code>, <code>IC 95% no estimable</code>) instead of a zero-width interval, with a message, and <code><a href="../reference/results_text.html">results_text()</a></code> of a paired test says so in words (“All 17 subjects whose value changed increased; the other 3 did not change.”).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.1" id="writr-211">writR 2.1.1<a class="anchor" aria-label="anchor" href="#writr-211"></a></h2>
 <p>Follow-ups to <a href="https://github.com/matcasti/writR/issues/5" class="external-link">#5</a> (<a href="https://github.com/matcasti/writR/issues/8" class="external-link">#8</a>).</p>

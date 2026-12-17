@@ -103,7 +103,7 @@ below .05.
 lablr(res)$full
 #> [1] "t(118) = 1.56, p = .121, r = .14, 95% CI [-.04, .31]"
 methods_text(res)$text
-#> [1] "Normality of each variable was checked with the Shapiro-Wilk test (not rejected). Assumptions were judged at alpha = .05. Therefore, the association between age and sbp_pre was tested with Pearson's product-moment correlation test. The effect size was Pearson's r, with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.1)."
+#> [1] "Normality of each variable was checked with the Shapiro-Wilk test (not rejected). Assumptions were judged at alpha = .05. Therefore, the association between age and sbp_pre was tested with Pearson's product-moment correlation test. The effect size was Pearson's r, with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.2)."
 report_table(cm)
 #>  Effect               Test                            Statistic     p (Holm)
 #>  age and bmi          Spearman's rank correlation rho S = 233574.52 .349    

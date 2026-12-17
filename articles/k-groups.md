@@ -139,7 +139,7 @@ pairs_two_sample(clinic, activity, steps)
 
 res <- k_sample(clinic, activity, steps)
 methods_text(res)$text
-#> [1] "Normality of each group was checked with the Shapiro-Wilk test (rejected in at least one group). Assumptions were judged at alpha = .05. Therefore, the response steps was compared across the levels of activity with the Kruskal-Wallis rank sum test. The effect size was rank epsilon squared, with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.1)."
+#> [1] "Normality of each group was checked with the Shapiro-Wilk test (rejected in at least one group). Assumptions were judged at alpha = .05. Therefore, the response steps was compared across the levels of activity with the Kruskal-Wallis rank sum test. The effect size was rank epsilon squared, with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.2)."
 report_table(pairwise_test(clinic, activity, steps))
 #>  Effect           Test        Statistic p (Holm) Effect size CI
 #>  low vs moderate  Dunn's test z = -3.09 .006                   
