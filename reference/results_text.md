@@ -200,6 +200,13 @@ rank-based tests, and the 20% trimmed mean and winsorized standard
 deviation for robust tests. Variable names can be replaced by the words
 of the paper with `labels`.
 
+For one variable of a
+[`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+table, take its row: `results_text(tm[variable == "y1"])` gives that
+variable's sentence with its adjusted p value, while
+`results_text(attr(tm, "results")$y1)` gives the single test, without
+the adjustment.
+
 ## See also
 
 [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
@@ -237,4 +244,16 @@ results_text(aov_r(stroop, score, between = gender, within = time, rowid = subje
 #> significant, F(2, 116) = 5.99, p = .003, ω² = .01, 95% CI [.00, .06].
 #> The gender by time interaction on score was significant, F(2, 116) =
 #> 41.93, p < .001, ω² = .08, 95% CI [.01, .18].
+
+# One variable of a test_many() table: its row keeps the adjusted p value,
+# the result in attr(, "results") is the single test without it
+tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+results_text(tm[variable == "bmi"])
+#> bmi did not differ significantly between control (M = 28.8, SD = 4.1)
+#> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,
+#> 95% CI [-0.30, 0.41] (Holm-adjusted p = .778).
+results_text(attr(tm, "results")$bmi)
+#> bmi did not differ significantly between control (M = 28.8, SD = 4.1)
+#> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,
+#> 95% CI [-0.30, 0.41].
 ```

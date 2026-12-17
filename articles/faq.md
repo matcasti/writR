@@ -166,7 +166,7 @@ citation("writR")
 #> To cite package 'writR' in publications use:
 #> 
 #>   Castillo-Aguilar, M. (2026). writR: Inferential statistics and
-#>   reporting in APA style. R package version 2.1.0.
+#>   reporting in APA style. R package version 2.1.1.
 #>   https://doi.org/10.5281/zenodo.4603838
 #> 
 #> A BibTeX entry for LaTeX users is
@@ -175,7 +175,7 @@ citation("writR")
 #>     title = {{writR}: Inferential Statistics and Reporting in {APA} Style},
 #>     author = {Matías Castillo-Aguilar},
 #>     year = {2026},
-#>     note = {R package version 2.1.0},
+#>     note = {R package version 2.1.1},
 #>     doi = {10.5281/zenodo.4603838},
 #>     url = {https://matcasti.github.io/writR/},
 #>   }

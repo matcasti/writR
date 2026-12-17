@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,6 +70,16 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.1.1" id="writr-211">writR 2.1.1<a class="anchor" aria-label="anchor" href="#writr-211"></a></h2>
+<p>Follow-ups to <a href="https://github.com/matcasti/writR/issues/5" class="external-link">#5</a> (<a href="https://github.com/matcasti/writR/issues/8" class="external-link">#8</a>).</p>
+<ul><li>
+<code><a href="../reference/table_one.html">table_one()</a></code> now lists the variables it leaves out, with the reason, in its own <code>attr(, "info")$dropped</code>, as <code><a href="../reference/test_many.html">test_many()</a></code> does, and <code><a href="../reference/methods_text.html">methods_text()</a></code> of both says which variables were left out and why (“z was not compared because it had no values in level B of g.”), in English or Spanish.</li>
+<li>
+<code><a href="../reference/report_table.html">report_table()</a></code> heads the confidence interval column with its level (<code>95% CI</code>, <code>90% CI</code>; <code>IC 95%</code> in Spanish), as <code>table_one(ci = TRUE)</code> does, for every result with a confidence interval.</li>
+<li>
+<code><a href="../reference/results_text.html">?results_text</a></code> and <code><a href="../reference/test_many.html">?test_many</a></code> show how to get the text of one variable of a <code><a href="../reference/test_many.html">test_many()</a></code> table with its adjusted p value (<code>results_text(tm[variable == "y1"])</code>) and how it differs from the single test in <code>attr(tm, "results")</code>.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.0" id="writr-210">writR 2.1.0<a class="anchor" aria-label="anchor" href="#writr-210"></a></h2>
 <p>Fixes and suggestions from using <code><a href="../reference/table_one.html">table_one()</a></code>, <code><a href="../reference/test_many.html">test_many()</a></code> and <code><a href="../reference/corr_matrix.html">corr_matrix()</a></code> in a paper (<a href="https://github.com/matcasti/writR/issues/5" class="external-link">#5</a>).</p>
 <div class="section level3">
@@ -92,7 +102,7 @@
 <code><a href="../reference/methods_text.html">methods_text()</a></code> of <code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> no longer says that the tests were chosen from the checks when <code>type</code> was set: it says which tests were set before the analysis. “Expected cell counts were checked” now agrees in number.</li>
 <li>A subset of a <code><a href="../reference/test_many.html">test_many()</a></code> table made with <code>[</code> prints as a <code>data.table</code> instead of failing, and <code><a href="../reference/results_text.html">results_text()</a></code> and <code><a href="../reference/methods_text.html">methods_text()</a></code> explain that it has lost its tests.</li>
 <li>
-<code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> no longer stop with a misleading error when a variable has no values in one group: the variable is left out with a message that names it and gives the reason (also in <code>attr(, "info")$dropped</code>), and the rest of the table is built.</li>
+<code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> no longer stop with a misleading error when a variable has no values in one group: the variable is left out with a message that names it and gives the reason (also in <code>attr(, "info")$dropped</code> of either result), and the rest of the table is built.</li>
 </ul></div>
 </div>
     <div class="section level2">

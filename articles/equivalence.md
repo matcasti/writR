@@ -83,7 +83,7 @@ theory cares about (Lakens, 2017). Report them, and why you chose them.
 lablr(res)$full
 #> [1] "t(113.76) = 1.65, p = .051, MD = -2.27, 90% CI [-5.01, 0.48]"
 methods_text(res)$text
-#> [1] "Equivalence of age in the arm groups control and exercise was tested with two one-sided t-tests (TOST) with Welch's correction against bounds of -5 and 5, set before the analysis. Each one-sided test used alpha = .05, so equivalence was concluded when the 90% confidence interval of the mean difference lay inside the bounds. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.0)."
+#> [1] "Equivalence of age in the arm groups control and exercise was tested with two one-sided t-tests (TOST) with Welch's correction against bounds of -5 and 5, set before the analysis. Each one-sided test used alpha = .05, so equivalence was concluded when the 90% confidence interval of the mean difference lay inside the bounds. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.1)."
 ```
 
 ## References

@@ -237,11 +237,11 @@ methods_text(list(res, ph))
 #> level of gender was compared on the estimated marginal means of the
 #> ANOVA model, with t tests on the model's error term and p values
 #> adjusted by the Holm method in each set of comparisons. Analyses were
-#> run in R (version 4.6.2) with the writR package (version 2.1.0).
+#> run in R (version 4.6.2) with the writR package (version 2.1.1).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.1). https://doi.org/10.5281/zenodo.4603838
 #> - Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.
 #> - Lenth, R. V. (2024). emmeans: Estimated marginal means, aka least-squares means. R package. https://CRAN.R-project.org/package=emmeans
 #> - Mauchly, J. W. (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics, 11(2), 204-209. https://doi.org/10.1214/aoms/1177731915
@@ -254,7 +254,7 @@ report_table(res)
 #>  gender      Fisher's ANOVA          F(1, 58) = 18.78  < .001 ω² = .23   
 #>  time        Repeated measures ANOVA F(2, 116) = 5.99  .003   ω² = .01   
 #>  gender:time Repeated measures ANOVA F(2, 116) = 41.93 < .001 ω² = .08   
-#>  CI        
+#>  95% CI    
 #>  [.07, .40]
 #>  [.00, .06]
 #>  [.01, .18]
@@ -266,7 +266,7 @@ report_table(ph)
 #>  pre vs mid (gender = female)  t-tests on estimated marginal means
 #>  pre vs post (gender = female) t-tests on estimated marginal means
 #>  mid vs post (gender = female) t-tests on estimated marginal means
-#>  Statistic     p (Holm) Effect size CI              
+#>  Statistic     p (Holm) Effect size 95% CI          
 #>  t(58) = -4.30 < .001   MD = -13.26 [-19.43, -7.09] 
 #>  t(58) = -9.11 < .001   MD = -27.01 [-32.94, -21.08]
 #>  t(58) = -4.38 < .001   MD = -13.75 [-20.03, -7.47] 

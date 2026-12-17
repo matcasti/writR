@@ -85,8 +85,14 @@ A `writR_many` table (a `data.table`) with one row per variable:
 `variable`, the fields of a [writR
 result](https://matcasti.github.io/writR/reference/writR-result.md),
 `p.adjusted` and `p.adjust.method`. The full results are in
-`attr(, "results")`. Variables left out are listed, with the reason, in
-`attr(, "info")$dropped`.
+`attr(, "results")`; a row of the table, such as `tm[variable == "y1"]`,
+keeps the adjusted p value in
+[`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),
+while `attr(tm, "results")$y1` is the single test without the
+adjustment. Variables left out are listed, with the reason, in
+`attr(, "info")$dropped`, and
+[`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+mentions them.
 
 ## Details
 
@@ -128,7 +134,7 @@ report_table(tm)
 #>  bmi     Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
 #>  sbp_pre Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  
 #>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23   
-#>  CI           
+#>  95% CI       
 #>  [-0.61, 0.11]
 #>  [.00, .30]   
 #>  [-0.30, 0.41]
@@ -146,4 +152,15 @@ test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
 #>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04] 
 #>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]  
 #>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]
+
+# The text of one variable, with its adjusted p value, and the single test
+tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+results_text(tm[variable == "bmi"])
+#> bmi did not differ significantly between control (M = 28.8, SD = 4.1)
+#> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,
+#> 95% CI [-0.30, 0.41] (Holm-adjusted p = .778).
+results_text(attr(tm, "results")$bmi)
+#> bmi did not differ significantly between control (M = 28.8, SD = 4.1)
+#> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,
+#> 95% CI [-0.30, 0.41].
 ```

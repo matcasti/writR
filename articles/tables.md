@@ -97,7 +97,7 @@ describes how the table was built, with references for every test used:
 ``` r
 
 methods_text(t1)$text
-#> [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.0)."
+#> [1] "For each variable, normality with the Shapiro-Wilk test, homogeneity of variances with Levene's test (median-centred) and expected cell counts were checked (alpha = .05), and the test was chosen from these checks. The difference between the levels of arm was tested with Pearson's chi-squared test for activity, Pearson's chi-squared test with Yates' continuity correction for sex and smoker, the two-sample t-test for age, bmi and sbp_pre and the Wilcoxon rank sum test with continuity correction for steps. Effect sizes were Hedges' g (bias-corrected standardized mean difference), Cramer's V (bias-adjusted) and the rank-biserial correlation, with 95% confidence intervals. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.1)."
 ```
 
 ### One family of tests, adjusted p values and intervals
@@ -179,7 +179,7 @@ report_table(list(
 #>  Effect            Test                   Statistic     p    Effect size
 #>  Systolic pressure Two-sample t-test      t(118) = 2.70 .008 g = 0.49   
 #>  Daily steps       Wilcoxon rank sum test ln(W) = 7.23  .029 r = -.23   
-#>  CI          
+#>  95% CI      
 #>  [0.13, 0.85]
 #>  [-.42, -.03]
 report_table(aov_r(stroop, score, between = gender, within = time, rowid = subject))
@@ -187,7 +187,7 @@ report_table(aov_r(stroop, score, between = gender, within = time, rowid = subje
 #>  gender      Fisher's ANOVA          F(1, 58) = 18.78  < .001 ω² = .23   
 #>  time        Repeated measures ANOVA F(2, 116) = 5.99  .003   ω² = .01   
 #>  gender:time Repeated measures ANOVA F(2, 116) = 41.93 < .001 ω² = .08   
-#>  CI        
+#>  95% CI    
 #>  [.07, .40]
 #>  [.00, .06]
 #>  [.01, .18]

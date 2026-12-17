@@ -131,7 +131,7 @@ res <- two_sample(clinic, arm, sbp_post)
 lablr(res)$full
 #> [1] "t(118) = 2.70, p = .008, g = 0.49, 95% CI [0.13, 0.85]"
 methods_text(res)$text
-#> [1] "Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test centred on the median (not rejected). Assumptions were judged at alpha = .05. Therefore, the response sbp_post was compared across the levels of arm with the two-sample t-test. The effect size was Hedges' g (bias-corrected standardized mean difference), with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.0)."
+#> [1] "Normality of each group was checked with the Shapiro-Wilk test (not rejected). Homogeneity of variances was checked with Levene's test centred on the median (not rejected). Assumptions were judged at alpha = .05. Therefore, the response sbp_post was compared across the levels of arm with the two-sample t-test. The effect size was Hedges' g (bias-corrected standardized mean difference), with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.1)."
 ```
 
 ## References

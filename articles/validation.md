@@ -28,7 +28,7 @@ single printed digit.
 | [`one_sample()`](https://matcasti.github.io/writR/reference/one_sample.md) | 8 | 8 | 0 |
 | [`two_sample()`](https://matcasti.github.io/writR/reference/two_sample.md) | 20 | 20 | 1.5e-16 |
 | [`k_sample()`](https://matcasti.github.io/writR/reference/k_sample.md) | 18 | 18 | 0 |
-| [`rm_anova()`](https://matcasti.github.io/writR/reference/rm_anova.md) | 8 | 8 | 8.9e-16 |
+| [`rm_anova()`](https://matcasti.github.io/writR/reference/rm_anova.md) | 8 | 8 | 5.6e-16 |
 | [`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md) | 18 | 18 | 0 |
 | [`aov_pairs()`](https://matcasti.github.io/writR/reference/aov_pairs.md) | 9 | 9 | 0 |
 | [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md) | 15 | 15 | 5.9e-14 |
@@ -36,10 +36,10 @@ single printed digit.
 | [`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md) | 15 | 15 | 5.0e-17 |
 | [`contingency()`](https://matcasti.github.io/writR/reference/contingency.md) | 9 | 9 | 0 |
 | [`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md) | 7 | 7 | 1.1e-12 |
-| [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md) | 36 | 36 | 3.2e-14 |
+| [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md) | 36 | 36 | 2.8e-14 |
 | [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md) | 12 | 12 | 0 |
 | [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md) | 6 | 6 | 0 |
-| [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md) | 42 | 42 | 5.6e-17 |
+| [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md) | 42 | 42 | 0 |
 
 Each section below lists the values that were compared. The difference
 is the absolute difference between the two numbers; `0` means they are
@@ -135,14 +135,14 @@ is compared with the estimated marginal means of emmeans.
 
 | Case | Quantity | writR | Reference | Difference | Compared with |
 |:---|:---|---:|---:|---:|:---|
-| Uncorrected | F | 3.538217 | 3.538217 | 8.9e-16 | stats::aov() with Error() |
+| Uncorrected | F | 3.538217 | 3.538217 | 4.4e-16 | stats::aov() with Error() |
 |  | df | 2 | 2 | 0 |  |
 |  | df error | 118 | 118 | 0 |  |
-|  | p | 0.03218729 | 0.03218729 | 1.4e-17 |  |
-| Sphericity corrections | GG epsilon | 0.8700334 | 0.8700334 | 6.7e-16 | afex::aov_ez() |
-|  | p (GG) | 0.03870899 | 0.03870899 | 3.4e-16 |  |
-|  | p (HF) | 0.03740351 | 0.03740351 | 3.3e-16 |  |
-|  | Mauchly p | 0.009168835 | 0.009168835 | 2.4e-16 |  |
+|  | p | 0.03218729 | 0.03218729 | 0 |  |
+| Sphericity corrections | GG epsilon | 0.8700334 | 0.8700334 | 5.6e-16 | afex::aov_ez() |
+|  | p (GG) | 0.03870899 | 0.03870899 | 3.1e-16 |  |
+|  | p (HF) | 0.03740351 | 0.03740351 | 3.1e-16 |  |
+|  | Mauchly p | 0.009168835 | 0.009168835 | 1.8e-16 |  |
 | Two-way between, type III | F supp | 15.57198 | 15.57198 | 0 | afex::aov_ez(), effectsize::omega_squared() |
 |  | F dose | 91.99996 | 91.99996 | 0 |  |
 |  | F supp:dose | 4.106991 | 4.106991 | 0 |  |
@@ -313,38 +313,38 @@ performance where it is installed).
 |  | b wt | -2.878575 | -2.878575 | 0 |  |
 |  | b hp | -0.03747873 | -0.03747873 | 0 |  |
 |  | b am \[manual\] | 2.08371 | 2.08371 | 0 |  |
-|  | SE (Intercept) | 2.642659 | 2.642659 | 4.4e-16 |  |
-|  | SE wt | 0.9049705 | 0.9049705 | 0 |  |
-|  | SE hp | 0.009605422 | 0.009605422 | 1.7e-18 |  |
+|  | SE (Intercept) | 2.642659 | 2.642659 | 0 |  |
+|  | SE wt | 0.9049705 | 0.9049705 | 2.2e-16 |  |
+|  | SE hp | 0.009605422 | 0.009605422 | 0 |  |
 |  | SE am \[manual\] | 1.37642 | 1.37642 | 0 |  |
-|  | t (Intercept) | 12.86692 | 12.86692 | 3.6e-15 |  |
-|  | t wt | -3.18085 | -3.18085 | 0 |  |
-|  | t hp | -3.90183 | -3.90183 | 8.9e-16 |  |
+|  | t (Intercept) | 12.86692 | 12.86692 | 0 |  |
+|  | t wt | -3.18085 | -3.18085 | 8.9e-16 |  |
+|  | t hp | -3.90183 | -3.90183 | 0 |  |
 |  | t am \[manual\] | 1.513862 | 1.513862 | 0 |  |
-|  | p (Intercept) | 2.82403e-13 | 2.82403e-13 | 2.0e-27 |  |
-|  | p wt | 0.003574031 | 0.003574031 | 0 |  |
-|  | p hp | 0.0005464023 | 0.0005464023 | 3.1e-18 |  |
+|  | p (Intercept) | 2.82403e-13 | 2.82403e-13 | 0 |  |
+|  | p wt | 0.003574031 | 0.003574031 | 2.6e-18 |  |
+|  | p hp | 0.0005464023 | 0.0005464023 | 0 |  |
 |  | p am \[manual\] | 0.1412682 | 0.1412682 | 0 |  |
-|  | CI low (Intercept) | 28.58963 | 28.58963 | 3.6e-15 |  |
+|  | CI low (Intercept) | 28.58963 | 28.58963 | 0 |  |
 |  | CI low wt | -4.732324 | -4.732324 | 0 |  |
 |  | CI low hp | -0.05715454 | -0.05715454 | 0 |  |
-|  | CI low am \[manual\] | -0.7357587 | -0.7357587 | 0 |  |
+|  | CI low am \[manual\] | -0.7357587 | -0.7357587 | 4.4e-16 |  |
 |  | CI high (Intercept) | 39.41612 | 39.41612 | 0 |  |
-|  | CI high wt | -1.024827 | -1.024827 | 0 |  |
-|  | CI high hp | -0.01780291 | -0.01780291 | 3.5e-18 |  |
+|  | CI high wt | -1.024827 | -1.024827 | 4.4e-16 |  |
+|  | CI high hp | -0.01780291 | -0.01780291 | 0 |  |
 |  | CI high am \[manual\] | 4.903179 | 4.903179 | 0 |  |
-| Model fit | F | 48.96003 | 48.96003 | 7.1e-15 | stats::lm(), AIC(), BIC() |
+| Model fit | F | 48.96003 | 48.96003 | 0 | stats::lm(), AIC(), BIC() |
 |  | R squared | 0.8398903 | 0.8398903 | 0 |  |
 |  | adjusted R squared | 0.8227357 | 0.8227357 | 0 |  |
 |  | AIC | 156.1348 | 156.1348 | 2.8e-14 |  |
 |  | BIC | 163.4635 | 163.4635 | 2.8e-14 |  |
-| Breusch-Pagan | statistic | 5.534048 | 5.534048 | 3.2e-14 | lmtest::bptest() |
-|  | p | 0.1366163 | 0.1366163 | 1.9e-15 |  |
-| Cook’s distance | largest D | 0.3339169 | 0.3339169 | 9.4e-16 | stats::cooks.distance() |
-| Collinearity | largest VIF | 7.324517 | 7.324517 | 1.8e-15 | car::vif() |
-| HC3 standard errors | SE (Intercept) | 2.229805 | 2.229805 | 1.3e-15 | sandwich::vcovHC() |
-|  | SE wt | 0.7685191 | 0.7685191 | 1.2e-15 |  |
-|  | SE hp | 0.009385138 | 0.009385138 | 0 |  |
+| Breusch-Pagan | statistic | 5.534048 | 5.534048 | 1.6e-14 | lmtest::bptest() |
+|  | p | 0.1366163 | 0.1366163 | 9.7e-16 |  |
+| Cook’s distance | largest D | 0.3339169 | 0.3339169 | 1.0e-15 | stats::cooks.distance() |
+| Collinearity | largest VIF | 7.324517 | 7.324517 | 9.8e-15 | car::vif() |
+| HC3 standard errors | SE (Intercept) | 2.229805 | 2.229805 | 2.7e-15 | sandwich::vcovHC() |
+|  | SE wt | 0.7685191 | 0.7685191 | 6.7e-16 |  |
+|  | SE hp | 0.009385138 | 0.009385138 | 1.9e-17 |  |
 | Michaelis-Menten | estimate Vm | 212.6837 | 212.6837 | 0 | stats::nls(), AIC() |
 |  | estimate K | 0.06412123 | 0.06412123 | 0 |  |
 |  | SE Vm | 6.947153 | 6.947153 | 0 |  |
@@ -354,8 +354,8 @@ performance where it is installed).
 |  | p Vm | 3.24116e-11 | 3.24116e-11 | 0 |  |
 |  | p K | 1.565136e-05 | 1.565136e-05 | 0 |  |
 |  | AIC | 95.27097 | 95.27097 | 0 |  |
-| Logistic | estimate Asym | 937.0303 | 937.0303 | 0 | stats::nls() |
-|  | estimate xmid | 35.22297 | 35.22297 | 0 |  |
+| Logistic | estimate Asym | 937.0302 | 937.0302 | 0 | stats::nls() |
+|  | estimate xmid | 35.22296 | 35.22296 | 0 |  |
 |  | estimate scal | 11.40521 | 11.40521 | 0 |  |
 | Nested F | F | 18.27261 | 18.27261 | 0 | stats::anova() |
 |  | p | 0.000188924 | 0.000188924 | 0 |  |
@@ -381,7 +381,7 @@ performance where it is installed).
 |  | SD slope | 5.922138 | 5.922138 | 0 |  |
 |  | correlation | 0.06555124 | 0.06555124 | 0 |  |
 |  | SD residual | 25.5918 | 25.5918 | 0 |  |
-| Variance explained | marginal R squared | 0.2786511 | 0.2786511 | 5.6e-17 | performance::r2_nakagawa() |
+| Variance explained | marginal R squared | 0.2786511 | 0.2786511 | 0 | performance::r2_nakagawa() |
 |  | conditional R squared | 0.7992199 | 0.7992199 | 0 |  |
 | Random intercepts, terms | F time | 5.992616 | 5.992616 | 0 | lmerTest::anova(type = 3) |
 |  | F gender | 18.77588 | 18.77588 | 0 |  |

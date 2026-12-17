@@ -13,7 +13,7 @@ difference is called significant depends on alpha."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -273,6 +273,10 @@ for parametric tests, the median and interquartile range for rank-based
 tests, and the 20% trimmed mean and winsorized standard deviation for
 robust tests. Variable names can be replaced by the words of the paper
 with <code>labels</code>.</p>
+<p>For one variable of a <code><a href="test_many.html">test_many()</a></code> table, take its row:
+<code>results_text(tm[variable == "y1"])</code> gives that variable's sentence with
+its adjusted p value, while <code>results_text(attr(tm, "results")$y1)</code> gives
+the single test, without the adjustment.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -307,6 +311,18 @@ alone, <code><a href="write_report.html">write_report()</a></code> to put everyt
 <span class="r-out co"><span class="r-pr">#&gt;</span> significant, F(2, 116) = 5.99, p = .003, ω² = .01, 95% CI [.00, .06].</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> The gender by time interaction on score was significant, F(2, 116) =</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 41.93, p &lt; .001, ω² = .08, 95% CI [.01, .18].</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># One variable of a test_many() table: its row keeps the adjusted p value,</span></span></span>
+<span class="r-in"><span><span class="co"># the result in attr(, "results") is the single test without it</span></span></span>
+<span class="r-in"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu"><a href="test_many.html">test_many</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">sbp_post</span><span class="op">)</span>, p.adjust.method <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">results_text</span><span class="op">(</span><span class="va">tm</span><span class="op">[</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"bmi"</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> bmi did not differ significantly between control (M = 28.8, SD = 4.1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95% CI [-0.30, 0.41] (Holm-adjusted p = .778).</span>
+<span class="r-in"><span><span class="fu">results_text</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">tm</span>, <span class="st">"results"</span><span class="op">)</span><span class="op">$</span><span class="va">bmi</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> bmi did not differ significantly between control (M = 28.8, SD = 4.1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95% CI [-0.30, 0.41].</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

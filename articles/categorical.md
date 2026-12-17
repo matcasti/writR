@@ -85,7 +85,7 @@ of changes that went one way.
 lablr(contingency(clinic, smoker, arm), markdown = TRUE)$full
 #> [1] "$\\chi^2_{~Pearson}$(1) = 0.86, *p* = .354, $V_{~Cramer}$ = .05, 95% CI [.00, .27]"
 methods_text(contingency(clinic, smoker, arm))$text
-#> [1] "Expected counts were at least 5 in every cell. Assumptions were judged at alpha = .05. Therefore, the association between smoker and arm was tested with Pearson's chi-squared test with Yates' continuity correction. The effect size was Cramer's V (bias-adjusted), with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.0)."
+#> [1] "Expected counts were at least 5 in every cell. Assumptions were judged at alpha = .05. Therefore, the association between smoker and arm was tested with Pearson's chi-squared test with Yates' continuity correction. The effect size was Cramer's V (bias-adjusted), with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.1)."
 ```
 
 ## References

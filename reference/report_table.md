@@ -46,7 +46,8 @@ print(x, ...)
 ## Value
 
 A `writR_report` data frame with columns `Effect` (what was tested),
-`Test`, `Statistic`, `p`, `Effect size` and `CI`.
+`Test`, `Statistic`, `p`, `Effect size` and the confidence interval,
+headed with its level (`95% CI`, `IC 95%` in Spanish).
 
 ## See also
 
@@ -62,13 +63,13 @@ report_table(aov_r(stroop, score, between = gender, within = time, rowid = subje
 #>  gender      Fisher's ANOVA          F(1, 58) = 18.78  < .001 ω² = .23   
 #>  time        Repeated measures ANOVA F(2, 116) = 5.99  .003   ω² = .01   
 #>  gender:time Repeated measures ANOVA F(2, 116) = 41.93 < .001 ω² = .08   
-#>  CI        
+#>  95% CI    
 #>  [.07, .40]
 #>  [.00, .06]
 #>  [.01, .18]
 report_table(list(Sepal = k_sample(iris, Species, Sepal.Length),
                   Petal = k_sample(iris, Species, Petal.Length)))
-#>  Effect Test          Statistic             p      Effect size CI        
+#>  Effect Test          Statistic             p      Effect size 95% CI    
 #>  Sepal  Welch's ANOVA F(2, 92.21) = 138.91  < .001 ω² = .74    [.65, .80]
 #>  Petal  Welch's ANOVA F(2, 78.07) = 1828.09 < .001 ω² = .98    [.97, .98]
 ```

@@ -84,11 +84,11 @@ methods_text(fit)
 #> multiplying each coefficient by the standard deviation of its term and
 #> dividing by that of the response; for factors only the response was
 #> standardized. Analyses were run in R (version 4.6.2) with the writR
-#> package (version 2.1.0).
+#> package (version 2.1.1).
 #> 
 #> References
 #> - Breusch, T. S., & Pagan, A. R. (1979). A simple test for heteroscedasticity and random coefficient variation. Econometrica, 47(5), 1287-1294. https://doi.org/10.2307/1911963
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.1). https://doi.org/10.5281/zenodo.4603838
 #> - Cook, R. D. (1977). Detection of influential observation in linear regression. Technometrics, 19(1), 15-18. https://doi.org/10.1080/00401706.1977.10489493
 #> - Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics. Journal of the American Statistical Association, 87(417), 178-183. https://doi.org/10.1080/01621459.1992.10475190
 #> - Koenker, R. (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics, 17(1), 107-112. https://doi.org/10.1016/0304-4076(81)90062-2
@@ -335,12 +335,12 @@ methods_text(cmp_mixed)
 #> models were also compared with likelihood-ratio tests. Tests of added
 #> random effects are conservative, because the variance under the null
 #> hypothesis lies at the boundary of its range. Analyses were run in R
-#> (version 4.6.2) with the writR package (version 2.1.0).
+#> (version 4.6.2) with the writR package (version 2.1.1).
 #> 
 #> References
 #> - Akaike, H. (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control, 19(6), 716-723. https://doi.org/10.1109/TAC.1974.1100705
 #> - Burnham, K. P., & Anderson, D. R. (2002). Model selection and multimodel inference: A practical information-theoretic approach (2nd ed.). Springer. https://doi.org/10.1007/b97636
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.1). https://doi.org/10.5281/zenodo.4603838
 #> - Pinheiro, J. C., & Bates, D. M. (2000). Mixed-effects models in S and S-PLUS. Springer. https://doi.org/10.1007/b98882
 #> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.2). R Foundation for Statistical Computing. https://www.R-project.org/
 #> - Schwarz, G. (1978). Estimating the dimension of a model. The Annals of Statistics, 6(2), 461-464. https://doi.org/10.1214/aos/1176344136
@@ -389,12 +389,12 @@ methods_text(stroop_fit)
 #> each coefficient by the standard deviation of its term and dividing by
 #> that of the response; for factors only the response was standardized.
 #> Analyses were run in R (version 4.6.2) with the writR package (version
-#> 2.1.0).
+#> 2.1.1).
 #> 
 #> References
 #> - Bates, D., Mächler, M., Bolker, B., & Walker, S. (2015). Fitting linear mixed-effects models using lme4. Journal of Statistical Software, 67(1), 1-48. https://doi.org/10.18637/jss.v067.i01
 #> - Breusch, T. S., & Pagan, A. R. (1979). A simple test for heteroscedasticity and random coefficient variation. Econometrica, 47(5), 1287-1294. https://doi.org/10.2307/1911963
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.1.1). https://doi.org/10.5281/zenodo.4603838
 #> - Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics. Journal of the American Statistical Association, 87(417), 178-183. https://doi.org/10.1080/01621459.1992.10475190
 #> - Koenker, R. (1981). A note on studentizing a test for heteroscedasticity. Journal of Econometrics, 17(1), 107-112. https://doi.org/10.1016/0304-4076(81)90062-2
 #> - Kuznetsova, A., Brockhoff, P. B., & Christensen, R. H. B. (2017). lmerTest package: Tests in linear mixed effects models. Journal of Statistical Software, 82(13), 1-26. https://doi.org/10.18637/jss.v082.i13
@@ -608,7 +608,7 @@ report_table(fit)
 #>  sbp_pre        Linear regression t(116) = 21.91 < .001 b = 1.09   
 #>  age            Linear regression t(116) = 0.47  .642   b = 0.032  
 #>  arm [exercise] Linear regression t(116) = -6.68 < .001 b = -8.33  
-#>  CI             
+#>  95% CI         
 #>  [-33.93, -2.06]
 #>  [0.99, 1.19]   
 #>  [-0.105, 0.170]
@@ -626,7 +626,7 @@ report_table(slopes)
 #>  Effect      Test                                  Statistic     p     
 #>  (Intercept) Linear mixed model (Satterthwaite df) t(17) = 36.84 < .001
 #>  Days        Linear mixed model (Satterthwaite df) t(17) = 6.77  < .001
-#>  Effect size CI              
+#>  Effect size 95% CI          
 #>  b = 251.41  [237.01, 265.80]
 #>  b = 10.47   [7.21, 13.73]
 ```

@@ -19,7 +19,7 @@ adjusted for the number of variables."><meta property="og:image" content="https:
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -169,9 +169,12 @@ Default <code>FALSE</code>: each test is chosen from its own checks.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>writR_many</code> table (a <code>data.table</code>) with one row per variable:
 <code>variable</code>, the fields of a <a href="writR-result.html">writR result</a>, <code>p.adjusted</code>
-and <code>p.adjust.method</code>. The full results are in <code>attr(, "results")</code>.
-Variables left out are listed, with the reason, in
-<code>attr(, "info")$dropped</code>.</p>
+and <code>p.adjust.method</code>. The full results are in <code>attr(, "results")</code>;
+a row of the table, such as <code>tm[variable == "y1"]</code>, keeps the adjusted
+p value in <code><a href="results_text.html">results_text()</a></code>, while <code>attr(tm, "results")$y1</code> is the
+single test without the adjustment. Variables left out are listed, with
+the reason, in <code>attr(, "info")$dropped</code>, and <code><a href="methods_text.html">methods_text()</a></code> mentions
+them.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -209,7 +212,7 @@ other variables are still tested.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  bmi     Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sbp_pre Two-sample t-test                    t(118) = -0.26 .796 g = -0.05  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  steps   Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  CI           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  95% CI       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.61, 0.11]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [.00, .30]   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  [-0.30, 0.41]</span>
@@ -227,6 +230,17 @@ other variables are still tested.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.32, p = .122, r = -.16, 95% CI [-.36, .04] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.51, p = .908, r = .01, 95% CI [-.19, .22]  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ln(W) = 7.23, p = .029, r = -.23, 95% CI [-.42, -.03]</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The text of one variable, with its adjusted p value, and the single test</span></span></span>
+<span class="r-in"><span><span class="va">tm</span> <span class="op">&lt;-</span> <span class="fu">test_many</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">sbp_post</span><span class="op">)</span>, p.adjust.method <span class="op">=</span> <span class="st">"holm"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="results_text.html">results_text</a></span><span class="op">(</span><span class="va">tm</span><span class="op">[</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"bmi"</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> bmi did not differ significantly between control (M = 28.8, SD = 4.1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95% CI [-0.30, 0.41] (Holm-adjusted p = .778).</span>
+<span class="r-in"><span><span class="fu"><a href="results_text.html">results_text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">tm</span>, <span class="st">"results"</span><span class="op">)</span><span class="op">$</span><span class="va">bmi</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> bmi did not differ significantly between control (M = 28.8, SD = 4.1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> and exercise (M = 28.6, SD = 3.1), t(118) = 0.28, p = .778, g = 0.05,</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 95% CI [-0.30, 0.41].</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
