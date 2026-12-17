@@ -68,6 +68,7 @@ results_text <- function(x, alpha = 0.05, labels = NULL, digits = 1, markdown = 
 results_text.default <- function(x, alpha = 0.05, labels = NULL, digits = 1,
                                  markdown = FALSE,
                                  lang = getOption("writR.lang", "en"), ...) {
+  if (inherits(x, "writR_desc")) stop("A descriptive table has no tests to write about: use table_one() for groups with their tests.", call. = FALSE)
   stop("`x` must be a writR result or a list of writR results.", call. = FALSE)
 }
 

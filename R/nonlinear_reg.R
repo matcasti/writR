@@ -78,9 +78,10 @@
 #'               start = c(Vm = 200, K = 0.1))
 #' @export
 nonlinear_reg <- function(data, x, y, model = "logistic", formula = NULL, start = NULL,
-                          type = "auto", conf.level = 0.95, ...) {
+                          type = "auto", conf.level = 0.95, character.only = FALSE, ...) {
   .check_dots(..., .fn = "nonlinear_reg")
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
+  .check_flag(character.only, "character.only")
   type <- .resolve_type(type)
   if (type == "np")
     stop("`type` must be \"auto\", \"p\" or \"r\"; rank-based regression is not available.",
@@ -95,8 +96,8 @@ nonlinear_reg <- function(data, x, y, model = "logistic", formula = NULL, start 
     if (missing(x) || missing(y))
       stop("Give the predictor `x` and the response `y`, or a `formula` with `start`.",
            call. = FALSE)
-    x <- .select_cols(substitute(x), data, env, "x")
-    y <- .select_cols(substitute(y), data, env, "y")
+    if (!character.only) x <- .select_cols(substitute(x), data, env, "x")
+    if (!character.only) y <- .select_cols(substitute(y), data, env, "y")
     .check_columns(data, c(x, y), "x")
     if (length(x) != 1L || length(y) != 1L)
       stop("`x` and `y` must each name one column.", call. = FALSE)
@@ -104,7 +105,7 @@ nonlinear_reg <- function(data, x, y, model = "logistic", formula = NULL, start 
     spec <- .nls_models[[model]]
     d <- stats::na.omit(data.frame(x = data[[x]], y = data[[y]]))
     .check_numeric(d$x, x)
-    .check_numeric(d$y, y)
+    .check_response(d$y, y)
     removed <- nrow(data) - nrow(d)
     if (nrow(d) <= length(spec$par))
       stop(sprintf("The %s model has %d parameters and needs more rows than that.",

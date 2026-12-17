@@ -16,6 +16,7 @@ table_one(
   ci = FALSE,
   markdown = FALSE,
   lang = getOption("writR.lang", "en"),
+  character.only = FALSE,
   ...
 )
 }
@@ -57,6 +58,9 @@ size. Default \code{FALSE}.}
 (Spanish). Defaults to the option \code{writR.lang}, so
 \code{options(writR.lang = "es")} sets it once for every call; see
 \link{writR-lang}.}
+
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
 
 \item{...}{Further arguments for the tests, such as \code{test.value} or
 \code{conf.level}.}

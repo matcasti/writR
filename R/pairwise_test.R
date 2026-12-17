@@ -91,7 +91,7 @@ pairwise_test <- function(data, x, y,
 
   .check_swapped(data, x, y, "pairwise_test")
   d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
-  .check_numeric(d[[y]], y)
+  .check_response(d[[y]], y)
   g <- d[[x]]
   if (nlevels(g) < 2L) stop(sprintf("`%s` must have at least two levels.", x), call. = FALSE)
   if (any(table(g) < 2L)) stop("Each group needs at least two values.", call. = FALSE)
@@ -122,7 +122,8 @@ pairwise_test <- function(data, x, y,
   res[, p.adjusted := if (gh) p.value else stats::p.adjust(p.value, p.adjust.method)]
   res[, p.adjust.method := if (gh) "none (studentized range)" else p.adjust.method]
   data.table::setattr(res, "info", list(selection = selection, type = type, paired = paired,
-                                        x = x, y = y, kind = "pairwise"))
+                                        x = x, y = y, kind = "pairwise",
+                                        removed = attr(d, "removed")))
   data.table::setattr(res, "class", c("writR_pairwise", class(res)))
   res[]
 }
@@ -262,6 +263,8 @@ print.writR_pairwise <- function(x, ...) {
                                     else "",
                                     if (grepl("^none", adj)) "p values not adjusted"
                                     else sprintf("p values adjusted by the %s method", .adj_name(adj))))
+  rm <- .removed_text(info$removed)
+  if (!is.null(rm)) cat(sprintf("  %s\n", .cap(rm)))
   tb <- data.table::as.data.table(unclass(x))
   num <- c("estimate", "statistic", "df")
   tb[, (num) := lapply(.SD, round, 2), .SDcols = num]

@@ -91,7 +91,7 @@ aov_r <- function(data,
   .check_choice(sphericity, "sphericity", c("auto", "none", "GG", "HF"))
   .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
   es_code <- .es_k(effsize.type)
-  .check_numeric(data[[response]], response)
+  .check_response(data[[response]], response)
 
   d <- data.table::as.data.table(data)[, c(rowid, response, between, within), with = FALSE]
   if (!length(rowid)) {

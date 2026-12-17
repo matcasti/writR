@@ -41,6 +41,7 @@ methods_text <- function(x, software = TRUE, lang = getOption("writR.lang", "en"
 #' @rdname methods_text
 #' @export
 methods_text.default <- function(x, software = TRUE, lang = getOption("writR.lang", "en"), ...) {
+  if (inherits(x, "writR_desc")) stop("A descriptive table has no tests to write about: use table_one() for groups with their tests.", call. = FALSE)
   stop("`x` must be a writR result.", call. = FALSE)
 }
 
@@ -221,6 +222,7 @@ methods_text.writR_pairwise <- function(x, software = TRUE, lang = getOption("wr
                      ", cuyos valores p ya consideran el n\u00famero de comparaciones")
                else sprintf(.tr(", with p values adjusted by the %s method",
                                 ", con valores p ajustados por el m\u00e9todo de %s"), .adj_name(adj)))
+  s <- c(s, .missing_sentence(info$removed))
   keys <- c(.method_keys(m, list()), if (adj == "holm") "holm")
   .finish_methods(s, keys, software)
 }
@@ -235,7 +237,8 @@ methods_text.writR_pairs <- function(x, software = TRUE, lang = getOption("writR
                      "Cada par de niveles se compar\u00f3 con %s, con valores p ajustados por el m\u00e9todo de %s."),
                  .method_phrase(x$method[1L]), .adj_name(adj)),
          sprintf(.tr("The effect size was %s.", "El tama\u00f1o del efecto fue %s."),
-                 .es_phrase(x$effectsize[1L])))
+                 .es_phrase(x$effectsize[1L])),
+         .missing_sentence(attr(x, "info")$removed))
   keys <- c(.method_keys(x$method[1L], list()), .es_keys(x$effectsize[1L]),
             if (adj == "holm") "holm")
   .finish_methods(s, keys, software)
@@ -345,7 +348,7 @@ methods_text.writR_many <- function(x, software = TRUE, lang = getOption("writR.
       else sprintf("%s were used for %s, as set before the analysis rather than chosen from assumption checks.",
                    .cap(fams), whom))
   }
-  s <- c(s, .many_sentence(x), .dropped_sentences(info))
+  s <- c(s, .many_sentence(x), .many_missing_sentence(rinfo), .dropped_sentences(info))
   adj <- x$p.adjust.method[1L]
   if (adj != "none")
     s <- c(s, sprintf(.tr("P values were adjusted across variables by the %s method.",
@@ -851,6 +854,20 @@ print.writR_methods <- function(x, ...) {
   r = "R Core Team. (2024). R: A language and environment for statistical computing. R Foundation for Statistical Computing. https://www.R-project.org/",
   writr = "Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style. R package version 2.0.0. https://doi.org/10.5281/zenodo.4603838"
 )
+
+#' The rows left out of the test of each variable of a test_many() table:
+#' "Rows with missing values were left out variable by variable (bmi: 3)."
+#' @noRd
+.many_missing_sentence <- function(rinfo) {
+  n <- vapply(rinfo, function(i) as.integer(i$removed$n %||% 0L), 0L)
+  if (!any(n > 0L)) return(character())
+  unit <- rinfo[[which(n > 0L)[1L]]]$removed$unit
+  counts <- paste(sprintf("%s: %d", .lab_name(names(n)[n > 0L], NULL), n[n > 0L]), collapse = "; ")
+  if (.in_es())
+    return(sprintf("Se excluyeron %s con valores perdidos en cada variable (%s).",
+                   .unit_es(unit)[2L], counts))
+  sprintf("%s with missing values were left out variable by variable (%s).", .cap(unit), counts)
+}
 
 #' "Rows with missing values were left out of the analysis (n = 3)."
 #' @noRd

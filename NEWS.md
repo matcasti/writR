@@ -1,3 +1,50 @@
+# writR 2.2.0
+
+Every function now behaves the same way where they overlap.
+
+## Arguments
+
+* Every function that takes column names accepts `character.only`:
+  `linear_reg()`, `nonlinear_reg()`, `mixed_reg()`, `corr_matrix()`,
+  `desc_table()`, `test_many()` and `table_one()` warned that it was unknown,
+  and `test_many()` and `table_one()` failed with it.
+* `nboot` is checked by `two_sample()`, `one_sample()` and `k_sample()` too,
+  as by `corr_test()`.
+* `test_many()`, `table_one()` and `autest()` report a misspelled argument
+  under their own name, not under the test they pass it to, and
+  `test_many()` checks `paired` and `conf.level` before running any test.
+* `table_one()` and `desc_table()` take the full names of the families
+  (`type = "nonparametric"`), as the tests do. `desc_table()` gains `lang`.
+
+## Edge cases
+
+* A response with a single value stops every test with the same message
+  ("The response \"y\" has a single value, so there is nothing to test.")
+  instead of returning a test without a p value, an infinite statistic or an
+  unclear error. `test_many()` and `table_one()` leave such a variable out,
+  with the reason, and so a column of numbers stored as text, which they
+  compared as categories before.
+* An effect size at its bound (a correlation of -1 or 1, a rank-biserial
+  correlation of -1 or 1) has its interval reported as not estimable, with
+  a message, for every test, not only for rank-based tests.
+
+## Results
+
+* `check_assumptions()` of a `test_many()` or `table_one()` result returns
+  the checks of every variable in one table. For pairwise comparisons and
+  descriptive tables it says why there are none.
+* `plot()` of a table of tests (`test_many()`, `table_one()`, pairwise
+  comparisons) says how to draw one of its tests, instead of failing with a
+  base graphics error or drawing a meaningless scatterplot matrix.
+* `report_table()` of a `table_one()` table returns it, and stops when asked
+  for another language. `results_text()`, `methods_text()` and
+  `report_table()` of a `desc_table()` say it has no tests.
+* `pairs_two_sample()`, `pairwise_test()` and `test_many()` report the rows
+  left out for missing values, in `print()` and in `methods_text()`, as the
+  single tests do.
+* In Spanish, `compare_models()` names its models "Modelo 1", "Modelo 2", and
+  the effect size column of `aov_pairs()` in `report_table()` is translated.
+
 # writR 2.1.2
 
 More follow-ups from the same study (#8).

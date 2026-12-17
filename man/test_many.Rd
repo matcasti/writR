@@ -14,6 +14,7 @@ test_many(
   type = "auto",
   p.adjust.method = "none",
   consistent = FALSE,
+  character.only = FALSE,
   ...
 )
 
@@ -49,6 +50,9 @@ checks lead away from the parametric test for any one, parametric tests
 otherwise. A table then describes every numeric variable in the same way
 (median and IQR, or mean and SD). The checks are kept with each result.
 Default \code{FALSE}: each test is chosen from its own checks.}
+
+\item{character.only}{If \code{TRUE}, \code{y} is taken as a character string. Useful
+inside functions and loops.}
 
 \item{...}{Further arguments for the tests, such as \code{test.value} or
 \code{conf.level}.}

@@ -89,12 +89,13 @@ one_sample <- function(data, y,
   type <- if (missing(type)) "auto" else .resolve_type(type)
   .check_scalar(test.value, "test.value")
   .check_scalar(trim, "trim", 0, 0.5, upper_open = TRUE)
+  .check_scalar(nboot, "nboot", 10, Inf)
   .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
   .check_choice(alternative, "alternative", c("two.sided", "less", "greater"))
   es_code <- .es_two(effsize.type)
 
   v <- data[[y]]
-  .check_numeric(v, y)
+  .check_response(v, y)
   v <- v[!is.na(v)]
   if (length(v) < 2L) stop("`y` needs at least two non-missing values.", call. = FALSE)
 
@@ -138,7 +139,7 @@ one_sample <- function(data, y,
   es <- .quiet(effectsize::rank_biserial(v, mu = mu, ci = conf.level,
                                          alternative = "two.sided", verbose = FALSE))
   list(statistic = wt$statistic, df = NA_real_, p.value = wt$p.value,
-       method = "Wilcoxon signed rank test", es = .rb_parts(es, conf.level),
+       method = "Wilcoxon signed rank test", es = .es_parts(es, conf.level),
        effectsize = "rank-biserial correlation")
 }
 

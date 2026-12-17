@@ -98,7 +98,7 @@ equivalence_test <- function(data, x = NULL, y,
   if (!length(x)) {
     .check_columns(data, y, "y")
     v <- data[[y]]
-    .check_numeric(v, y)
+    .check_response(v, y)
     v <- v[!is.na(v)]
     if (length(v) < 2L) stop("`y` needs at least two non-missing values.", call. = FALSE)
     d <- data.table::data.table(y = v)
@@ -112,7 +112,7 @@ equivalence_test <- function(data, x = NULL, y,
     design <- "one"
   } else {
     d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
-    .check_numeric(d[[y]], y)
+    .check_response(d[[y]], y)
     g <- d[[x]]
     if (nlevels(g) != 2L)
       stop(sprintf("`%s` must have exactly two levels.", x), call. = FALSE)

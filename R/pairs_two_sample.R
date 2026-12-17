@@ -54,7 +54,7 @@ pairs_two_sample <- function(data, x, y,
 
   .check_swapped(data, x, y, "pairs_two_sample")
   d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
-  .check_numeric(d[[y]], y)
+  .check_response(d[[y]], y)
   g <- d[[x]]
   if (nlevels(g) < 2L) stop(sprintf("`%s` must have at least two levels.", x), call. = FALSE)
   selection <- if (type == "auto") "auto" else "user"
@@ -78,7 +78,8 @@ pairs_two_sample <- function(data, x, y,
   out[, p.adjusted := stats::p.adjust(p.value, p.adjust.method)]
   out[, p.adjust.method := p.adjust.method]
   data.table::setattr(out, "info", list(selection = selection, type = type, paired = paired,
-                                        x = x, y = y, kind = "pairs"))
+                                        x = x, y = y, kind = "pairs",
+                                        removed = attr(d, "removed")))
   data.table::setattr(out, "class", c("writR_pairs", class(out)))
   out[]
 }
@@ -88,6 +89,8 @@ print.writR_pairs <- function(x, ...) {
   .check_dots(..., .fn = "print")
   cat("<writR> Two-group tests on every pair:", x$method[1L], "\n")
   cat(sprintf("  p values adjusted: %s\n", x$p.adjust.method[1L]))
+  rm <- .removed_text(attr(x, "info")$removed)
+  if (!is.null(rm)) cat(sprintf("  %s\n", .cap(rm)))
   tb <- data.table::data.table(group1 = x$group1, group2 = x$group2, text = lablr(x)$full,
                                p.adjusted = style_p(x$p.adjusted, relation = FALSE))
   print(tb, row.names = FALSE)

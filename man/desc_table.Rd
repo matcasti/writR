@@ -6,7 +6,16 @@
 \alias{plot.writR_desc}
 \title{Descriptive statistics for several variables, by group}
 \usage{
-desc_table(data, vars = NULL, by = NULL, type = "auto", digits = 1, ...)
+desc_table(
+  data,
+  vars = NULL,
+  by = NULL,
+  type = "auto",
+  digits = 1,
+  lang = getOption("writR.lang", "en"),
+  character.only = FALSE,
+  ...
+)
 
 \method{print}{writR_desc}(x, ...)
 
@@ -29,6 +38,12 @@ normality in any group, median and IQR otherwise, the same for every
 group of a variable), \code{"p"}, \code{"np"} or \code{"r"}. See \code{\link[=cent_disp]{cent_disp()}}.}
 
 \item{digits}{Decimals of the \code{text} column. Default \code{1}.}
+
+\item{lang}{Language of the \code{text} column (\code{M}, \code{SD} or \code{M}, \code{DE}) and of
+the group of all rows: \code{"en"} (default) or \code{"es"}. See \link{writR-lang}.}
+
+\item{character.only}{\code{TRUE} to give \code{vars} and \code{by} as strings held in
+variables; names with or without quotes are read either way.}
 
 \item{...}{Not used; misspelled arguments are reported.}
 

@@ -91,12 +91,13 @@ k_sample <- function(data, x, y,
   .check_flag(var.equal, "var.equal")
   .check_choice(sphericity, "sphericity", c("auto", "none", "GG", "HF"))
   .check_scalar(trim, "trim", 0, 0.5, upper_open = TRUE)
+  .check_scalar(nboot, "nboot", 10, Inf)
   .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
   es_code <- .es_k(effsize.type)
 
   .check_swapped(data, x, y, "k_sample")
   d <- clean_data(data, x, y, rowid, paired = paired, character.only = TRUE)
-  .check_numeric(d[[y]], y)
+  .check_response(d[[y]], y)
   g <- d[[x]]
   if (nlevels(g) < 2L) stop(sprintf("`%s` must have at least two levels.", x), call. = FALSE)
   if (any(table(g) < 2L)) stop("Each group needs at least two values.", call. = FALSE)

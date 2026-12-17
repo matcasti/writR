@@ -154,7 +154,7 @@ test_that("mixed_reg() gives clear errors and warnings", {
   d$row <- seq_len(nrow(d))
   expect_error(mixed_reg(d, Days, Reaction, group = row), "more than one observation")
   d$flat <- 1
-  expect_error(mixed_reg(d, Days, flat, group = Subject), "same value")
+  expect_error(mixed_reg(d, Days, flat, group = Subject), "has a single value")
   expect_warning(mixed_reg(stroop[stroop$subject %in% c("S01", "S02", "S03"), ], time, score,
                            group = subject), "fewer than 5 groups")
   expect_warning(mixed_reg(sleep, Days, Reaction, group = Subject, conf.levl = 0.9), "conf.level")

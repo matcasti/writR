@@ -13,6 +13,8 @@
 #' @param vars Two or more numeric columns of `data`, with or without
 #'   quotes: `c(mpg, wt)`, `c("mpg", "wt")` or a range such as `mpg:wt`.
 #'   Defaults to all the numeric columns.
+#' @param character.only `TRUE` to give `vars` as strings held in a variable;
+#'   names with or without quotes are read either way.
 #' @param p.adjust.method Method of [stats::p.adjust()] for the p values of all
 #'   pairs. Default `"holm"`.
 #'
@@ -35,10 +37,11 @@ corr_matrix <- function(data, vars = NULL,
                         nboot = 599L,
                         conf.level = 0.95,
                         p.adjust.method = "holm",
-                        ...) {
+                        character.only = FALSE, ...) {
   .check_dots(..., .fn = "corr_matrix")
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
-  vars <- .select_cols(substitute(vars), data, parent.frame(), "vars")
+  .check_flag(character.only, "character.only")
+  if (!character.only) vars <- .select_cols(substitute(vars), data, parent.frame(), "vars")
   vars <- vars %||% names(data)[vapply(data, is.numeric, NA)]
   if (!is.character(vars) || length(vars) < 2L)
     stop("`vars` must name two or more numeric columns.", call. = FALSE)
