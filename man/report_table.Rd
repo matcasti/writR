@@ -25,7 +25,8 @@ writR results (named, to label the rows).}
 }
 \value{
 A \code{writR_report} data frame with columns \code{Effect} (what was
-tested), \code{Test}, \code{Statistic}, \code{p}, \verb{Effect size} and \code{CI}.
+tested), \code{Test}, \code{Statistic}, \code{p}, \verb{Effect size} and the confidence
+interval, headed with its level (\verb{95\% CI}, \verb{IC 95\%} in Spanish).
 }
 \description{
 Turns any result of the package into a data frame of formatted text, one

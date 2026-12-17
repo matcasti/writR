@@ -1,3 +1,20 @@
+# writR 2.1.1
+
+Follow-ups to #5 (#8).
+
+* `table_one()` now lists the variables it leaves out, with the reason, in
+  its own `attr(, "info")$dropped`, as `test_many()` does, and
+  `methods_text()` of both says which variables were left out and why
+  ("z was not compared because it had no values in level B of g."), in
+  English or Spanish.
+* `report_table()` heads the confidence interval column with its level
+  (`95% CI`, `90% CI`; `IC 95%` in Spanish), as `table_one(ci = TRUE)` does,
+  for every result with a confidence interval.
+* `?results_text` and `?test_many` show how to get the text of one variable
+  of a `test_many()` table with its adjusted p value
+  (`results_text(tm[variable == "y1"])`) and how it differs from the single
+  test in `attr(tm, "results")`.
+
 # writR 2.1.0
 
 Fixes and suggestions from using `table_one()`, `test_many()` and
@@ -40,8 +57,8 @@ Fixes and suggestions from using `table_one()`, `test_many()` and
   it has lost its tests.
 * `table_one()` and `test_many()` no longer stop with a misleading error when a
   variable has no values in one group: the variable is left out with a message
-  that names it and gives the reason (also in `attr(, "info")$dropped`), and
-  the rest of the table is built.
+  that names it and gives the reason (also in `attr(, "info")$dropped` of
+  either result), and the rest of the table is built.
 
 # writR 2.0.0
 

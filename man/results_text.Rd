@@ -178,6 +178,11 @@ for parametric tests, the median and interquartile range for rank-based
 tests, and the 20\% trimmed mean and winsorized standard deviation for
 robust tests. Variable names can be replaced by the words of the paper
 with \code{labels}.
+
+For one variable of a \code{\link[=test_many]{test_many()}} table, take its row:
+\code{results_text(tm[variable == "y1"])} gives that variable's sentence with
+its adjusted p value, while \code{results_text(attr(tm, "results")$y1)} gives
+the single test, without the adjustment.
 }
 \examples{
 res <- two_sample(clinic, arm, sbp_post)
@@ -188,6 +193,12 @@ results_text(res, labels = c(sbp_post = "Systolic pressure after 12 weeks",
 results_text(k_sample(clinic, activity, steps))
 results_text(corr_test(clinic, sbp_pre, sbp_post))
 results_text(aov_r(stroop, score, between = gender, within = time, rowid = subject))
+
+# One variable of a test_many() table: its row keeps the adjusted p value,
+# the result in attr(, "results") is the single test without it
+tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+results_text(tm[variable == "bmi"])
+results_text(attr(tm, "results")$bmi)
 }
 \seealso{
 \code{\link[=methods_text]{methods_text()}} for the methods section, \code{\link[=lablr]{lablr()}} for the test

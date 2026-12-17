@@ -66,7 +66,8 @@ A \code{writR_report} data frame with columns \code{Variable}, \code{Level}, one
 column per group, \code{Test}, \code{Statistic}, \code{p} (\code{p (Holm)} and so on when
 the p values are adjusted), \verb{Effect size} and, with \code{ci = TRUE}, the
 confidence interval (\verb{95\% CI}), ready for \code{\link[knitr:kable]{knitr::kable()}} or a word
-processor. The tests are in \code{attr(, "tests")}.
+processor. The tests are in \code{attr(, "tests")}; variables left out are
+listed, with the reason, in \code{attr(, "info")$dropped}.
 }
 \description{
 Describes every variable of \code{vars} in each level of \code{x} and adds the test

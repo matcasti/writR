@@ -11,6 +11,11 @@
 #' robust tests. Variable names can be replaced by the words of the paper
 #' with `labels`.
 #'
+#' For one variable of a [test_many()] table, take its row:
+#' `results_text(tm[variable == "y1"])` gives that variable's sentence with
+#' its adjusted p value, while `results_text(attr(tm, "results")$y1)` gives
+#' the single test, without the adjustment.
+#'
 #' @param x A result of a writR test, [aov_r()], [pairwise_test()],
 #'   [pairs_two_sample()], [corr_matrix()], [test_many()] or [table_one()],
 #'   or a list of these.
@@ -46,6 +51,12 @@
 #' results_text(k_sample(clinic, activity, steps))
 #' results_text(corr_test(clinic, sbp_pre, sbp_post))
 #' results_text(aov_r(stroop, score, between = gender, within = time, rowid = subject))
+#'
+#' # One variable of a test_many() table: its row keeps the adjusted p value,
+#' # the result in attr(, "results") is the single test without it
+#' tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+#' results_text(tm[variable == "bmi"])
+#' results_text(attr(tm, "results")$bmi)
 #' @export
 results_text <- function(x, alpha = 0.05, labels = NULL, digits = 1, markdown = FALSE,
                          lang = getOption("writR.lang", "en"), ...) {
