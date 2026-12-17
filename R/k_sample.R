@@ -25,7 +25,7 @@
 #' @param effsize.type `"unbiased"` for omega squared (default) or `"biased"`
 #'   for eta squared. Only used by the parametric tests.
 #' @param nboot Bootstrap samples for the confidence interval of the robust
-#'   effect size (independent groups). Default `100`.
+#'   effect size (independent groups). Default `1000`, as in the other tests.
 #'
 #' @returns A `writR` result (see [writR-result]).
 #'
@@ -67,7 +67,7 @@ k_sample <- function(data, x, y,
                      var.equal = FALSE,
                      sphericity = "auto",
                      trim = 0.2,
-                     nboot = 100L,
+                     nboot = 1000L,
                      effsize.type = "unbiased",
                      conf.level = 0.95,
                      character.only = FALSE,

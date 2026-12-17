@@ -21,8 +21,8 @@
 #' @param rowid The subject identifier for paired designs, with or without
 #'   quotes.
 #' @param p.adjust.method Method of [stats::p.adjust()] across the variables.
-#'   Default `"none"`, as usual for a descriptive table; use `"holm"` when the
-#'   variables answer one question together.
+#'   Default `"holm"`, as in the other functions
+#'   that make several tests; use `"none"` for unadjusted p values.
 #' @param consistent With `type = "auto"`, `TRUE` uses one family of tests for
 #'   all the numeric variables: rank-based tests for all of them when the
 #'   checks lead away from the parametric test for any one, parametric tests
@@ -53,12 +53,12 @@
 #' test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
 #'
 #' # The text of one variable, with its adjusted p value, and the single test
-#' tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+#' tm <- test_many(clinic, arm, c(age, bmi, sbp_post))
 #' results_text(tm[variable == "bmi"])
 #' results_text(attr(tm, "results")$bmi)
 #' @export
 test_many <- function(data, x = NULL, vars = NULL, rowid = NULL, paired = FALSE,
-                      type = "auto", p.adjust.method = "none", consistent = FALSE,
+                      type = "auto", p.adjust.method = "holm", consistent = FALSE,
                       character.only = FALSE, ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)
   .check_flag(character.only, "character.only")
@@ -350,17 +350,16 @@ print.writR_many <- function(x, ...) {
 #' t1
 #' methods_text(t1)
 #'
-#' # The same family of tests for every numeric variable, with Holm-adjusted
-#' # p values and the confidence interval of each effect size
-#' table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
-#'           p.adjust.method = "holm", ci = TRUE)
+#' # The same family of tests for every numeric variable, with the confidence
+#' # interval of each effect size
+#' table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE, ci = TRUE)
 #'
 #' # In R Markdown or Quarto
 #' if (requireNamespace("knitr", quietly = TRUE))
 #'   knitr::kable(table_one(clinic, "arm", c("age", "sex"), markdown = TRUE))
 #' @export
 table_one <- function(data, x, vars = NULL, type = "auto", digits = 1,
-                      p.adjust.method = "none", overall = FALSE, consistent = FALSE,
+                      p.adjust.method = "holm", overall = FALSE, consistent = FALSE,
                       ci = FALSE, markdown = FALSE, lang = getOption("writR.lang", "en"),
                       character.only = FALSE, ...) {
   if (missing(data) || !is.data.frame(data)) stop("`data` must be a data frame.", call. = FALSE)

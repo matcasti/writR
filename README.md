@@ -107,12 +107,12 @@ methods_text(res)
 #> of arm with the two-sample t-test. The effect size was Hedges' g
 #> (bias-corrected standardized mean difference), with its 95% confidence
 #> interval. Analyses were run in R (version 4.6.1) with the writR package
-#> (version 2.2.0).
+#> (version 2.2.1).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
 #> - Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.0). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.1). https://doi.org/10.5281/zenodo.4603838
 #> - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107
 #> - R Core Team. (2026). R: A language and environment for statistical computing (Version 4.6.1). R Foundation for Statistical Computing. https://www.R-project.org/
 #> - Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591
@@ -132,15 +132,15 @@ table_one(clinic, arm, c(age, sex, bmi, activity, steps))
 #>           moderate 24 (40.0%)                 21 (35.0%)                
 #>           high     8 (13.3%)                  12 (20.0%)                
 #>  steps             Mdn = 5741.0, IQR = 4338.0 Mdn = 7176.0, IQR = 6308.2
-#>  Test                                 Statistic      p    Effect size
-#>  Two-sample t-test                    t(118) = -1.37 .173 g = -0.25  
-#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .195 V = .10    
-#>                                                                      
-#>  Two-sample t-test                    t(118) = 0.28  .778 g = 0.05   
-#>  Chi-squared test                     χ²(2) = 1.02   .601 V = .00    
-#>                                                                      
-#>                                                                      
-#>  Wilcoxon rank sum test               ln(W) = 7.23   .029 r = -.23
+#>  Test                                 Statistic      p (Holm) Effect size
+#>  Two-sample t-test                    t(118) = -1.37 .692     g = -0.25  
+#>  Chi-squared test (Yates' correction) χ²(1) = 1.68   .692     V = .10    
+#>                                                                          
+#>  Two-sample t-test                    t(118) = 0.28  > .999   g = 0.05   
+#>  Chi-squared test                     χ²(2) = 1.02   > .999   V = .00    
+#>                                                                          
+#>                                                                          
+#>  Wilcoxon rank sum test               ln(W) = 7.23   .144     r = -.23
 ```
 
 And everything in one Word document, ready to edit:
@@ -158,7 +158,7 @@ citation("writR")
 To cite package 'writR' in publications use:
 
   Castillo-Aguilar, M. (2026). writR: Inferential statistics and
-  reporting in APA style. R package version 2.2.0.
+  reporting in APA style. R package version 2.2.1.
   https://doi.org/10.5281/zenodo.4603838
 
 A BibTeX entry for LaTeX users is
@@ -167,7 +167,7 @@ A BibTeX entry for LaTeX users is
     title = {{writR}: Inferential Statistics and Reporting in {APA} Style},
     author = {Matías Castillo-Aguilar},
     year = {2026},
-    note = {R package version 2.2.0},
+    note = {R package version 2.2.1},
     doi = {10.5281/zenodo.4603838},
     url = {https://matcasti.github.io/writR/},
   }

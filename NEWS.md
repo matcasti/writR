@@ -1,3 +1,15 @@
+# writR 2.2.1
+
+The functions that share an argument now share its default.
+
+* `test_many()` and `table_one()` adjust the p values with Holm's method by
+  default (`p.adjust.method = "holm"`), as `corr_matrix()`,
+  `pairs_two_sample()`, `pairwise_test()` and `aov_pairs()` already did. Use
+  `p.adjust.method = "none"` for the unadjusted p values of earlier versions.
+* `nboot` defaults to `1000` everywhere. `k_sample()` used `100` and
+  `corr_test()` and `corr_matrix()` used `599`, so their bootstrap intervals
+  are now more stable from run to run.
+
 # writR 2.2.0
 
 Every function now behaves the same way where they overlap.

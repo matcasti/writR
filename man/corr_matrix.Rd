@@ -12,7 +12,7 @@ corr_matrix(
   type = "auto",
   rank.method = "spearman",
   beta = 0.2,
-  nboot = 599L,
+  nboot = 1000L,
   conf.level = 0.95,
   p.adjust.method = "holm",
   character.only = FALSE,
@@ -39,8 +39,7 @@ Defaults to all the numeric columns.}
 and 0.5. Default \code{0.2}.}
 
 \item{nboot}{Bootstrap samples for the confidence interval of the
-percentage bend correlation. Default \code{599}, the value recommended by
-Wilcox for a 95\% interval.}
+percentage bend correlation. Default \code{1000}, as in the other tests.}
 
 \item{conf.level}{Confidence level of the interval. Default \code{0.95}.}
 

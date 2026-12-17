@@ -10,7 +10,7 @@ table_one(
   vars = NULL,
   type = "auto",
   digits = 1,
-  p.adjust.method = "none",
+  p.adjust.method = "holm",
   overall = FALSE,
   consistent = FALSE,
   ci = FALSE,
@@ -37,8 +37,8 @@ columns, or columns named \code{id}, with a different value in each row).}
 \item{digits}{Decimals of the descriptive statistics. Default \code{1}.}
 
 \item{p.adjust.method}{Method of \code{\link[stats:p.adjust]{stats::p.adjust()}} across the variables.
-Default \code{"none"}, as usual for a descriptive table; use \code{"holm"} when the
-variables answer one question together.}
+Default \code{"holm"}, as in the other functions
+that make several tests; use \code{"none"} for unadjusted p values.}
 
 \item{overall}{\code{TRUE} adds a column with the whole sample.}
 
