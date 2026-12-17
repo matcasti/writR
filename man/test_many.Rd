@@ -56,9 +56,12 @@ Default \code{FALSE}: each test is chosen from its own checks.}
 \value{
 A \code{writR_many} table (a \code{data.table}) with one row per variable:
 \code{variable}, the fields of a \link[=writR-result]{writR result}, \code{p.adjusted}
-and \code{p.adjust.method}. The full results are in \code{attr(, "results")}.
-Variables left out are listed, with the reason, in
-\code{attr(, "info")$dropped}.
+and \code{p.adjust.method}. The full results are in \code{attr(, "results")};
+a row of the table, such as \code{tm[variable == "y1"]}, keeps the adjusted
+p value in \code{\link[=results_text]{results_text()}}, while \code{attr(tm, "results")$y1} is the
+single test without the adjustment. Variables left out are listed, with
+the reason, in \code{attr(, "info")$dropped}, and \code{\link[=methods_text]{methods_text()}} mentions
+them.
 }
 \description{
 Runs \code{\link[=autest]{autest()}} on every variable of \code{vars}: numeric variables are compared
@@ -81,6 +84,11 @@ report_table(tm)
 
 # One family of tests for every numeric variable
 test_many(clinic, arm, c(age, bmi, steps), consistent = TRUE)
+
+# The text of one variable, with its adjusted p value, and the single test
+tm <- test_many(clinic, arm, c(age, bmi, sbp_post), p.adjust.method = "holm")
+results_text(tm[variable == "bmi"])
+results_text(attr(tm, "results")$bmi)
 }
 \seealso{
 \code{\link[=table_one]{table_one()}} for the descriptive table with these tests,
