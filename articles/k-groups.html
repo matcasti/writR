@@ -33,7 +33,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -270,7 +270,7 @@ is often what a table in a paper needs:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/k_sample.html">k_sample</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">activity</span>, <span class="va">steps</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/methods_text.html">methods_text</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">$</span><span class="va">text</span></span>
-<span><span class="co">#&gt; [1] "Normality of each group was checked with the Shapiro-Wilk test (rejected in at least one group). Assumptions were judged at alpha = .05. Therefore, the response steps was compared across the levels of activity with the Kruskal-Wallis rank sum test. The effect size was rank epsilon squared, with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.1.2)."</span></span>
+<span><span class="co">#&gt; [1] "Normality of each group was checked with the Shapiro-Wilk test (rejected in at least one group). Assumptions were judged at alpha = .05. Therefore, the response steps was compared across the levels of activity with the Kruskal-Wallis rank sum test. The effect size was rank epsilon squared, with its 95% confidence interval. Analyses were run in R (version 4.6.2) with the writR package (version 2.2.0)."</span></span>
 <span><span class="fu"><a href="../reference/report_table.html">report_table</a></span><span class="op">(</span><span class="fu"><a href="../reference/pairwise_test.html">pairwise_test</a></span><span class="op">(</span><span class="va">clinic</span>, <span class="va">activity</span>, <span class="va">steps</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  Effect           Test        Statistic p (Holm) Effect size CI</span></span>
 <span><span class="co">#&gt;  low vs moderate  Dunn's test z = -3.09 .006                   </span></span>

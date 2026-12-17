@@ -17,7 +17,7 @@ like linear_reg()."><meta property="og:image" content="https://matcasti.github.i
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -102,6 +102,7 @@ like <code><a href="linear_reg.html">linear_reg()</a></code>.</p>
 <span>  degree <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  REML <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  conf.level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  character.only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -158,6 +159,11 @@ likelihood when needed.</p></dd>
 
 <dt id="arg-conf-level">conf.level<a class="anchor" aria-label="anchor" href="#arg-conf-level"></a></dt>
 <dd><p>Confidence level of the intervals. Default <code>0.95</code>.</p></dd>
+
+
+<dt id="arg-character-only">character.only<a class="anchor" aria-label="anchor" href="#arg-character-only"></a></dt>
+<dd><p><code>TRUE</code> to give the column names as strings held in
+variables; names with or without quotes are read either way.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

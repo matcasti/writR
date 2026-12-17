@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,37 @@
       <small>Source: <a href="https://github.com/matcasti/writR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.2.0" id="writr-220">writR 2.2.0<a class="anchor" aria-label="anchor" href="#writr-220"></a></h2>
+<p>Every function now behaves the same way where they overlap.</p>
+<div class="section level3">
+<h3 id="arguments-2-2-0">Arguments<a class="anchor" aria-label="anchor" href="#arguments-2-2-0"></a></h3>
+<ul><li>Every function that takes column names accepts <code>character.only</code>: <code><a href="../reference/linear_reg.html">linear_reg()</a></code>, <code><a href="../reference/nonlinear_reg.html">nonlinear_reg()</a></code>, <code><a href="../reference/mixed_reg.html">mixed_reg()</a></code>, <code><a href="../reference/corr_matrix.html">corr_matrix()</a></code>, <code><a href="../reference/desc_table.html">desc_table()</a></code>, <code><a href="../reference/test_many.html">test_many()</a></code> and <code><a href="../reference/table_one.html">table_one()</a></code> warned that it was unknown, and <code><a href="../reference/test_many.html">test_many()</a></code> and <code><a href="../reference/table_one.html">table_one()</a></code> failed with it.</li>
+<li>
+<code>nboot</code> is checked by <code><a href="../reference/two_sample.html">two_sample()</a></code>, <code><a href="../reference/one_sample.html">one_sample()</a></code> and <code><a href="../reference/k_sample.html">k_sample()</a></code> too, as by <code><a href="../reference/corr_test.html">corr_test()</a></code>.</li>
+<li>
+<code><a href="../reference/test_many.html">test_many()</a></code>, <code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/autest.html">autest()</a></code> report a misspelled argument under their own name, not under the test they pass it to, and <code><a href="../reference/test_many.html">test_many()</a></code> checks <code>paired</code> and <code>conf.level</code> before running any test.</li>
+<li>
+<code><a href="../reference/table_one.html">table_one()</a></code> and <code><a href="../reference/desc_table.html">desc_table()</a></code> take the full names of the families (<code>type = "nonparametric"</code>), as the tests do. <code><a href="../reference/desc_table.html">desc_table()</a></code> gains <code>lang</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="edge-cases-2-2-0">Edge cases<a class="anchor" aria-label="anchor" href="#edge-cases-2-2-0"></a></h3>
+<ul><li>A response with a single value stops every test with the same message (“The response "y" has a single value, so there is nothing to test.”) instead of returning a test without a p value, an infinite statistic or an unclear error. <code><a href="../reference/test_many.html">test_many()</a></code> and <code><a href="../reference/table_one.html">table_one()</a></code> leave such a variable out, with the reason, and so a column of numbers stored as text, which they compared as categories before.</li>
+<li>An effect size at its bound (a correlation of -1 or 1, a rank-biserial correlation of -1 or 1) has its interval reported as not estimable, with a message, for every test, not only for rank-based tests.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="results-2-2-0">Results<a class="anchor" aria-label="anchor" href="#results-2-2-0"></a></h3>
+<ul><li>
+<code><a href="../reference/check_assumptions.html">check_assumptions()</a></code> of a <code><a href="../reference/test_many.html">test_many()</a></code> or <code><a href="../reference/table_one.html">table_one()</a></code> result returns the checks of every variable in one table. For pairwise comparisons and descriptive tables it says why there are none.</li>
+<li>
+<code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> of a table of tests (<code><a href="../reference/test_many.html">test_many()</a></code>, <code><a href="../reference/table_one.html">table_one()</a></code>, pairwise comparisons) says how to draw one of its tests, instead of failing with a base graphics error or drawing a meaningless scatterplot matrix.</li>
+<li>
+<code><a href="../reference/report_table.html">report_table()</a></code> of a <code><a href="../reference/table_one.html">table_one()</a></code> table returns it, and stops when asked for another language. <code><a href="../reference/results_text.html">results_text()</a></code>, <code><a href="../reference/methods_text.html">methods_text()</a></code> and <code><a href="../reference/report_table.html">report_table()</a></code> of a <code><a href="../reference/desc_table.html">desc_table()</a></code> say it has no tests.</li>
+<li>
+<code><a href="../reference/pairs_two_sample.html">pairs_two_sample()</a></code>, <code><a href="../reference/pairwise_test.html">pairwise_test()</a></code> and <code><a href="../reference/test_many.html">test_many()</a></code> report the rows left out for missing values, in <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> and in <code><a href="../reference/methods_text.html">methods_text()</a></code>, as the single tests do.</li>
+<li>In Spanish, <code><a href="../reference/compare_models.html">compare_models()</a></code> names its models “Modelo 1”, “Modelo 2”, and the effect size column of <code><a href="../reference/aov_pairs.html">aov_pairs()</a></code> in <code><a href="../reference/report_table.html">report_table()</a></code> is translated.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.1.2" id="writr-212">writR 2.1.2<a class="anchor" aria-label="anchor" href="#writr-212"></a></h2>
 <p>More follow-ups from the same study (<a href="https://github.com/matcasti/writR/issues/8" class="external-link">#8</a>).</p>

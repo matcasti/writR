@@ -17,7 +17,7 @@ values."><meta property="og:image" content="https://matcasti.github.io/writR/ref
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,7 +91,16 @@ values.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">desc_table</span><span class="op">(</span><span class="va">data</span>, vars <span class="op">=</span> <span class="cn">NULL</span>, by <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"auto"</span>, digits <span class="op">=</span> <span class="fl">1</span>, <span class="va">...</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">desc_table</span><span class="op">(</span></span>
+<span>  <span class="va">data</span>,</span>
+<span>  vars <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>  lang <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"writR.lang"</span>, <span class="st">"en"</span><span class="op">)</span>,</span>
+<span>  character.only <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'writR_desc'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
@@ -129,6 +138,16 @@ group of a variable), <code>"p"</code>, <code>"np"</code> or <code>"r"</code>. S
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
 <dd><p>Decimals of the <code>text</code> column. Default <code>1</code>.</p></dd>
+
+
+<dt id="arg-lang">lang<a class="anchor" aria-label="anchor" href="#arg-lang"></a></dt>
+<dd><p>Language of the <code>text</code> column (<code>M</code>, <code>SD</code> or <code>M</code>, <code>DE</code>) and of
+the group of all rows: <code>"en"</code> (default) or <code>"es"</code>. See <a href="writR-lang.html">writR-lang</a>.</p></dd>
+
+
+<dt id="arg-character-only">character.only<a class="anchor" aria-label="anchor" href="#arg-character-only"></a></dt>
+<dd><p><code>TRUE</code> to give <code>vars</code> and <code>by</code> as strings held in
+variables; names with or without quotes are read either way.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

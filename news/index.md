@@ -1,5 +1,105 @@
 # Changelog
 
+## writR 2.2.0
+
+Every function now behaves the same way where they overlap.
+
+### Arguments
+
+- Every function that takes column names accepts `character.only`:
+  [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md),
+  [`nonlinear_reg()`](https://matcasti.github.io/writR/reference/nonlinear_reg.md),
+  [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md),
+  [`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md),
+  [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md),
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  and
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  warned that it was unknown, and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  and
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  failed with it.
+- `nboot` is checked by
+  [`two_sample()`](https://matcasti.github.io/writR/reference/two_sample.md),
+  [`one_sample()`](https://matcasti.github.io/writR/reference/one_sample.md)
+  and
+  [`k_sample()`](https://matcasti.github.io/writR/reference/k_sample.md)
+  too, as by
+  [`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md).
+- [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md),
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  and [`autest()`](https://matcasti.github.io/writR/reference/autest.md)
+  report a misspelled argument under their own name, not under the test
+  they pass it to, and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  checks `paired` and `conf.level` before running any test.
+- [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  and
+  [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md)
+  take the full names of the families (`type = "nonparametric"`), as the
+  tests do.
+  [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md)
+  gains `lang`.
+
+### Edge cases
+
+- A response with a single value stops every test with the same message
+  (“The response "y" has a single value, so there is nothing to test.”)
+  instead of returning a test without a p value, an infinite statistic
+  or an unclear error.
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  and
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  leave such a variable out, with the reason, and so a column of numbers
+  stored as text, which they compared as categories before.
+- An effect size at its bound (a correlation of -1 or 1, a rank-biserial
+  correlation of -1 or 1) has its interval reported as not estimable,
+  with a message, for every test, not only for rank-based tests.
+
+### Results
+
+- [`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
+  of a
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  or
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  result returns the checks of every variable in one table. For pairwise
+  comparisons and descriptive tables it says why there are none.
+- [`plot()`](https://rdrr.io/r/graphics/plot.default.html) of a table of
+  tests
+  ([`test_many()`](https://matcasti.github.io/writR/reference/test_many.md),
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md),
+  pairwise comparisons) says how to draw one of its tests, instead of
+  failing with a base graphics error or drawing a meaningless
+  scatterplot matrix.
+- [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+  of a
+  [`table_one()`](https://matcasti.github.io/writR/reference/table_one.md)
+  table returns it, and stops when asked for another language.
+  [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md),
+  [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md)
+  and
+  [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+  of a
+  [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md)
+  say it has no tests.
+- [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md),
+  [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md)
+  and
+  [`test_many()`](https://matcasti.github.io/writR/reference/test_many.md)
+  report the rows left out for missing values, in
+  [`print()`](https://rdrr.io/r/base/print.html) and in
+  [`methods_text()`](https://matcasti.github.io/writR/reference/methods_text.md),
+  as the single tests do.
+- In Spanish,
+  [`compare_models()`](https://matcasti.github.io/writR/reference/compare_models.md)
+  names its models “Modelo 1”, “Modelo 2”, and the effect size column of
+  [`aov_pairs()`](https://matcasti.github.io/writR/reference/aov_pairs.md)
+  in
+  [`report_table()`](https://matcasti.github.io/writR/reference/report_table.md)
+  is translated.
+
 ## writR 2.1.2
 
 More follow-ups from the same study

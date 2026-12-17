@@ -21,6 +21,7 @@ test_many(
   type = "auto",
   p.adjust.method = "none",
   consistent = FALSE,
+  character.only = FALSE,
   ...
 )
 
@@ -74,6 +75,11 @@ print(x, ...)
   otherwise. A table then describes every numeric variable in the same
   way (median and IQR, or mean and SD). The checks are kept with each
   result. Default `FALSE`: each test is chosen from its own checks.
+
+- character.only:
+
+  If `TRUE`, `y` is taken as a character string. Useful inside functions
+  and loops.
 
 - ...:
 

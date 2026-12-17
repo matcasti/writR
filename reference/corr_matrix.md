@@ -19,6 +19,7 @@ corr_matrix(
   nboot = 599L,
   conf.level = 0.95,
   p.adjust.method = "holm",
+  character.only = FALSE,
   ...
 )
 
@@ -69,6 +70,11 @@ plot(x, title = NULL, subtitle = NULL, ...)
 
   Method of [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html)
   for the p values of all pairs. Default `"holm"`.
+
+- character.only:
+
+  `TRUE` to give `vars` as strings held in a variable; names with or
+  without quotes are read either way.
 
 - ...:
 

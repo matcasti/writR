@@ -10,7 +10,16 @@ percentage of each level, with percentages of the non-missing values.
 ## Usage
 
 ``` r
-desc_table(data, vars = NULL, by = NULL, type = "auto", digits = 1, ...)
+desc_table(
+  data,
+  vars = NULL,
+  by = NULL,
+  type = "auto",
+  digits = 1,
+  lang = getOption("writR.lang", "en"),
+  character.only = FALSE,
+  ...
+)
 
 # S3 method for class 'writR_desc'
 print(x, ...)
@@ -48,6 +57,17 @@ plot(x, title = NULL, subtitle = NULL, ...)
 - digits:
 
   Decimals of the `text` column. Default `1`.
+
+- lang:
+
+  Language of the `text` column (`M`, `SD` or `M`, `DE`) and of the
+  group of all rows: `"en"` (default) or `"es"`. See
+  [writR-lang](https://matcasti.github.io/writR/reference/writR-lang.md).
+
+- character.only:
+
+  `TRUE` to give `vars` and `by` as strings held in variables; names
+  with or without quotes are read either way.
 
 - ...:
 

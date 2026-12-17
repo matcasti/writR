@@ -20,6 +20,7 @@ nonlinear_reg(
   start = NULL,
   type = "auto",
   conf.level = 0.95,
+  character.only = FALSE,
   ...
 )
 ```
@@ -64,6 +65,11 @@ nonlinear_reg(
 - conf.level:
 
   Confidence level of the intervals. Default `0.95`.
+
+- character.only:
+
+  `TRUE` to give the column names as strings held in variables; names
+  with or without quotes are read either way.
 
 - ...:
 
