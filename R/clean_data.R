@@ -58,8 +58,11 @@ clean_data <- function(data, x, y,
   .check_flag(wide, "wide")
 
   x_name <- deparser(x, character.only)
+  x_name <- .held_cols(x_name, match.call()$x, data, parent.frame())
   y_name <- deparser(y, character.only)
+  y_name <- .held_cols(y_name, match.call()$y, data, parent.frame())
   id_name <- deparser(rowid, character.only)
+  id_name <- .held_cols(id_name, match.call()$rowid, data, parent.frame())
   .check_columns(data, x_name, "x")
   .check_columns(data, y_name, "y")
   if (length(id_name)) .check_columns(data, id_name, "rowid")

@@ -212,6 +212,23 @@ NULL
        conf.low = as.numeric(es$CI_low)[1L], conf.high = as.numeric(es$CI_high)[1L])
 }
 
+#' The parts of a rank-biserial correlation. At its bound (-1 or 1: every
+#' non-zero difference, or every pair of values, goes the same way) the
+#' interval collapses to a single point, so it is left out and reported as
+#' not estimable, with a message.
+#' @noRd
+.rb_parts <- function(es, conf.level) {
+  out <- .es_parts(es, conf.level)
+  if (!is.na(out$estimate) && abs(out$estimate) >= 1 - 1e-12) {
+    message(sprintf(paste0("The rank-biserial correlation is %s, its largest possible size: ",
+                           "its %s%% confidence interval cannot be estimated."),
+                    format(round(out$estimate)), format(100 * conf.level)))
+    out$conf.low <- NA_real_
+    out$conf.high <- NA_real_
+  }
+  out
+}
+
 #' Empty effect size (for tests that have none).
 #' @noRd
 .es_none <- function(conf.level) {
@@ -263,6 +280,25 @@ NULL
   if (!is.character(val))
     stop(sprintf("`%s` must name columns of `data`, with or without quotes.", arg), call. = FALSE)
   val
+}
+
+#' Columns held in a variable, for the functions that read their arguments
+#' with deparser().
+#'
+#' deparser() turns `v` into "v". When that is not a column of `data` but `v`
+#' (as written by the caller, `expr`) evaluates in `env` to a character
+#' vector, its value is used instead (`data` can also be the allowed names), so that `corr_test(d, a, v)` with
+#' `v <- "b"` reads column "b", as linear_reg() and test_many() do.
+#' @noRd
+.held_cols <- function(cols, expr, data, env) {
+  # `data` is the data frame, or the allowed names themselves (aov_pairs()).
+  nms <- tryCatch(if (is.data.frame(data)) names(data) else if (is.character(data)) data,
+                  error = function(e) NULL)
+  if (!length(cols) || is.null(nms) || all(cols %in% nms)) return(cols)
+  if (is.call(expr) && identical(expr[[1L]], as.name("c"))) return(cols)
+  if (!is.symbol(expr) && !is.call(expr)) return(cols)
+  val <- tryCatch(eval(expr, env), error = function(e) NULL)
+  if (is.character(val) && length(val) && !anyNA(val)) val else cols
 }
 
 #' A test's name as it reads in a table: "Two-sample t-test", not

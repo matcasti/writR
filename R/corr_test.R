@@ -87,8 +87,11 @@ corr_test <- function(data, x, y,
     .stop_xy(if (!missing(x)) substitute(x), "corr_test",
              "`x` and `y` name the two numeric columns to correlate")
   x <- deparser(x, character.only)
+  x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
-  .check_columns(data, c(x, y), "x and y")
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
+  .check_columns(data, x, "x")
+  .check_columns(data, y, "y")
   type <- if (missing(type)) "auto" else .resolve_type(type)
   .check_choice(rank.method, "rank.method", c("spearman", "kendall"))
   .check_scalar(beta, "beta", 0, 0.5, lower_open = TRUE, upper_open = TRUE)

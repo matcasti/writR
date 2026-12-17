@@ -75,3 +75,55 @@ test_that("two_sample checks its arguments", {
   expect_error(two_sample(ToothGrowth, supp, len, alternative = "bigger"), "alternative")
   expect_warning(two_sample(ToothGrowth, supp, len, pared = TRUE), "did you mean `paired`")
 })
+
+test_that("a column name held in a variable is read as that column", {
+  set.seed(1)
+  d <- data.frame(a = rnorm(30), b = rnorm(30), g = rep(c("x", "y", "z"), 10))
+  v <- "b"
+  d2 <- d[d$g != "z", ]
+  expect_identical(lablr(two_sample(d2, g, v))$full, lablr(two_sample(d2, g, b))$full)
+  expect_identical(lablr(k_sample(d, g, v))$full, lablr(k_sample(d, g, b))$full)
+  expect_identical(lablr(corr_test(d, a, v))$full, lablr(corr_test(d, a, b))$full)
+  # Inside a loop or a wrapper.
+  p <- vapply(c("a", "b"), function(w) corr_test(d, "a", w)$p.value, 0)
+  expect_equal(unname(p[2L]), corr_test(d, a, b)$p.value)
+  f <- function(col) two_sample(d2, g, col)
+  expect_identical(lablr(f("b"))$full, lablr(two_sample(d2, g, b))$full)
+  # A missing column still names the argument it came from.
+  expect_error(corr_test(d, a, nope), "`y` names a column that is not in `data`: \"nope\"")
+  w <- "nope"
+  expect_error(corr_test(d, a, w), "`y` names a column that is not in `data`: \"nope\"")
+})
+
+test_that("a paired rank test with every difference the same way reports V and no interval", {
+  set.seed(1)
+  p <- data.frame(id = rep(1:20, 2),
+                  dia = factor(rep(c("pre", "post"), each = 20), levels = c("pre", "post")),
+                  y = c(rep(6.5, 20), 6.5 + c(rep(0, 3), runif(17, 1, 5))))
+  expect_message(r <- two_sample(p, dia, y, rowid = id, paired = TRUE, type = "np"),
+                 "confidence interval cannot be estimated")
+  expect_true(is.na(r$conf.low) && is.na(r$conf.high))
+  expect_identical(lablr(r)$stats, "V = 0")
+  expect_identical(lablr(r)$ci, "95% CI not estimable")
+  expect_identical(lablr(r, markdown = TRUE)$stats, "$V$ = 0")
+  txt <- results_text(r)
+  expect_match(txt, "V = 0, p < .001, r = -1.00, 95% CI not estimable.", fixed = TRUE)
+  expect_match(txt, "All 17 subjects whose value changed increased; the other 3 did not change.",
+               fixed = TRUE)
+  txt_es <- results_text(r, lang = "es")
+  expect_match(txt_es, "IC 95% no estimable", fixed = TRUE)
+  expect_match(txt_es, "Los 17 sujetos cuyo valor cambió aumentaron; los otros 3 no cambiaron.",
+               fixed = TRUE)
+  # No ties: every subject moved the same way.
+  q <- p
+  q$y[21:23] <- 6.5 + 1:3 / 10
+  expect_match(suppressMessages(results_text(two_sample(q, dia, y, rowid = id, paired = TRUE,
+                                                        type = "np"))),
+               "All 20 subjects increased.", fixed = TRUE)
+  # Differences in both directions keep the usual interval and ln(V).
+  q$y[21] <- 6
+  r2 <- two_sample(q, dia, y, rowid = id, paired = TRUE, type = "np")
+  expect_match(lablr(r2)$stats, "^ln\\(V\\) = ")
+  expect_false(is.na(r2$conf.low))
+  expect_no_match(results_text(r2), "subjects")
+})

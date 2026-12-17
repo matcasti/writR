@@ -71,8 +71,11 @@ rm_anova <- function(data, x, y,
     .stop_xy(if (!missing(x)) substitute(x), "rm_anova",
              "`x` names the column of conditions or times and `y` the column of values")
   x <- deparser(x, character.only)
+  x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
   rowid <- deparser(rowid, character.only)
+  rowid <- .held_cols(rowid, match.call()$rowid, data, parent.frame())
   .check_choice(sphericity, "sphericity", c("auto", "none", "GG", "HF"))
   .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
   es_code <- .es_k(effsize.type)

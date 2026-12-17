@@ -306,6 +306,45 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
   a > b
 }
 
+#' The sentence of a paired two-sample result.
+#' @noRd
+.paired_sentence <- function(Y, lv, desc, down, sig, lab, es) {
+  if (es)
+    return(if (sig) sprintf("%s %s significativamente de %s (%s) a %s (%s), %s.",
+                            Y, if (down) "disminuy\u00f3" else "aument\u00f3",
+                            lv[1L], desc[1L], lv[2L], desc[2L], lab)
+           else sprintf("%s no cambi\u00f3 significativamente de %s (%s) a %s (%s), %s.",
+                        Y, lv[1L], desc[1L], lv[2L], desc[2L], lab))
+  if (sig) sprintf("%s %s significantly from %s (%s) to %s (%s), %s.",
+                   Y, if (down) "decreased" else "increased",
+                   lv[1L], desc[1L], lv[2L], desc[2L], lab)
+  else sprintf("%s did not change significantly from %s (%s) to %s (%s), %s.",
+               Y, lv[1L], desc[1L], lv[2L], desc[2L], lab)
+}
+
+#' " All 17 subjects whose value changed increased; the other 3 did not
+#' change." when every non-zero difference of a rank-based paired test goes
+#' the same way (the rank-biserial correlation at -1 or 1), or "".
+#' @noRd
+.same_way <- function(vals, type, estimate, down) {
+  if (!identical(type, "np") || is.na(estimate) || abs(estimate) < 1 - 1e-12) return("")
+  n <- length(vals[[1L]])
+  same <- sum(vals[[1L]] == vals[[2L]], na.rm = TRUE)
+  moved <- n - same
+  if (.in_es()) {
+    verb <- if (down) "disminuyeron" else "aumentaron"
+    if (!same) return(sprintf(" Los %d sujetos %s.", n, verb))
+    return(sprintf(" Los %d sujetos cuyo valor cambi\u00f3 %s; %s.", moved, verb,
+                   if (same == 1L) "el sujeto restante no cambi\u00f3"
+                   else sprintf("los otros %d no cambiaron", same)))
+  }
+  verb <- if (down) "decreased" else "increased"
+  if (!same) return(sprintf(" All %d subjects %s.", n, verb))
+  sprintf(" All %d subjects whose value changed %s; %s.", moved, verb,
+          if (same == 1L) "the remaining subject did not change"
+          else sprintf("the other %d did not change", same))
+}
+
 #' The sentence of one result.
 #' @noRd
 .result_sentence <- function(x, alpha, labels, digits, markdown, sig = NULL) {
@@ -342,17 +381,8 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
       down <- .above(cen[1L], cen[2L], x$estimate)
       if (isTRUE(info$paired)) {
         # Repeated measures read as a change from the first level to the second.
-        if (es)
-          return(if (sig) sprintf("%s %s significativamente de %s (%s) a %s (%s), %s.",
-                                  Y, if (down) "disminuy\u00f3" else "aument\u00f3",
-                                  lv[1L], desc[1L], lv[2L], desc[2L], lab)
-                 else sprintf("%s no cambi\u00f3 significativamente de %s (%s) a %s (%s), %s.",
-                              Y, lv[1L], desc[1L], lv[2L], desc[2L], lab))
-        return(if (sig) sprintf("%s %s significantly from %s (%s) to %s (%s), %s.",
-                                Y, if (down) "decreased" else "increased",
-                                lv[1L], desc[1L], lv[2L], desc[2L], lab)
-               else sprintf("%s did not change significantly from %s (%s) to %s (%s), %s.",
-                            Y, lv[1L], desc[1L], lv[2L], desc[2L], lab))
+        return(paste0(.paired_sentence(Y, lv, desc, down, sig, lab, es),
+                      .same_way(vals, type, x$estimate, down)))
       }
       if (sig) {
         hi <- if (down) 1L else 2L

@@ -98,8 +98,13 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
                           sprintf("(%s, %s)", .fmt_df(df), .fmt_df(df2))))
   stats <- vapply(seq_len(n), function(i) {
     if (is.na(stat[i]) || is.null(sym[[i]])) return(NA_character_)
-    s <- if (grepl("ln", sym[[i]], fixed = TRUE)) log(stat[i]) else stat[i]
-    paste0(sym[[i]], df_txt[i], " = ", .fmt(s, 2))
+    if (!grepl("ln", sym[[i]], fixed = TRUE))
+      return(paste0(sym[[i]], df_txt[i], " = ", .fmt(stat[i], 2)))
+    # W and V are given on the log scale; when the log is not finite (V = 0,
+    # every non-zero difference going the same way) the statistic itself is.
+    if (stat[i] > 0) return(paste0(sym[[i]], df_txt[i], " = ", .fmt(log(stat[i]), 2)))
+    paste0(sub("\\\\?ln\\((.*)\\)", "\\1", sym[[i]]), df_txt[i], " = ",
+           if (stat[i] == round(stat[i])) format(stat[i]) else .fmt(stat[i], 2))
   }, character(1))
 
   p_lab <- ifelse(is.na(p), NA_character_,
@@ -113,11 +118,15 @@ as.data.frame.writR_label <- function(x, row.names = NULL, optional = FALSE, ...
   }, character(1))
 
   ci <- vapply(seq_len(n), function(i) {
-    if (is.na(lo[i]) || is.na(hi[i])) return(NA_character_)
     b <- isTRUE(es_sym[[i]]$bounded)
-    f <- function(v) if (b) .drop_zero(.fmt(v, 2)) else .fmt(v, 2)
     lv <- lvl[i]
     if (!is.na(lv) && lv <= 1) lv <- lv * 100
+    # An effect size at its bound (r = -1 or 1) has no interval to report.
+    if ((is.na(lo[i]) || is.na(hi[i])) && b && !is.na(est[i]) && !is.na(lv) &&
+        abs(est[i]) >= 1 - 1e-12)
+      return(paste(.ci_label(lv), .tr("not estimable", "no estimable")))
+    if (is.na(lo[i]) || is.na(hi[i])) return(NA_character_)
+    f <- function(v) if (b) .drop_zero(.fmt(v, 2)) else .fmt(v, 2)
     sprintf("%s [%s, %s]", .ci_label(lv), f(lo[i]), f(hi[i]))
   }, character(1))
 

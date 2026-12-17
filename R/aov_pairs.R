@@ -55,7 +55,11 @@ aov_pairs <- function(x, term, by = NULL, p.adjust.method = "holm", conf.level =
     stop("`x` must be a result of aov_r().", call. = FALSE)
   if (missing(term)) stop("`term` must name the factor to compare.", call. = FALSE)
   term <- deparser(term, character.only)
+  term <- .held_cols(term, match.call()$term,
+                     c(attr(x, "info")$between, attr(x, "info")$within), parent.frame())
   by <- deparser(by, character.only)
+  by <- .held_cols(by, match.call()$by,
+                   c(attr(x, "info")$between, attr(x, "info")$within), parent.frame())
   .check_choice(p.adjust.method, "p.adjust.method", stats::p.adjust.methods)
   .check_scalar(conf.level, "conf.level", 0, 1, lower_open = TRUE, upper_open = TRUE)
   info <- attr(x, "info")

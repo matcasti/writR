@@ -77,8 +77,11 @@ equivalence_test <- function(data, x = NULL, y,
   if (missing(bounds)) stop("`bounds` must be given, and set before looking at the data.",
                             call. = FALSE)
   x <- deparser(x, character.only)
+  x <- .held_cols(x, match.call()$x, data, parent.frame())
   y <- deparser(y, character.only)
+  y <- .held_cols(y, match.call()$y, data, parent.frame())
   rowid <- deparser(rowid, character.only)
+  rowid <- .held_cols(rowid, match.call()$rowid, data, parent.frame())
   .check_flag(paired, "paired")
   .check_flag(var.equal, "var.equal")
   .check_choice(bounds.type, "bounds.type", c("raw", "d"))
