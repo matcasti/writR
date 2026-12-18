@@ -219,7 +219,8 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
     tryCatch(lme4::lmer(formula, data = data, REML = REML, na.action = stats::na.omit,
                         control = lme4::lmerControl(calc.derivs = nrow(data) <= 1e5,
                                                     check.rankX = "stop.deficient")),
-             error = function(e) stop(.lmer_error(conditionMessage(e)), call. = FALSE)),
+             error = function(e) stop(.lmer_error(conditionMessage(e), data, all.vars(formula)),
+                                      call. = FALSE)),
     warning = function(w) {
       conds <<- c(conds, conditionMessage(w))
       invokeRestart("muffleWarning")
@@ -310,7 +311,7 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
 
 #' Readable errors for the usual reasons lme4 cannot fit a model.
 #' @noRd
-.lmer_error <- function(msg) {
+.lmer_error <- function(msg, data = NULL, vars = NULL) {
   if (grepl("rank deficient", msg))
     return(paste("The fixed predictors are collinear, so their coefficients cannot be",
                  "estimated. Drop one of the predictors involved."))
@@ -320,7 +321,27 @@ mixed_reg <- function(data, x, y, group, formula = NULL, random = "intercept",
                  "more than one observation (and more than one per random slope)."))
   if (grepl("grouping factors must have > 1 sampled level", msg, fixed = TRUE))
     return("The groups column has a single group; random effects need two or more groups.")
+  if (grepl("contrasts can be applied only to factors with 2 or more levels", msg, fixed = TRUE))
+    return(.one_level_msg(data, vars))
   sprintf("The model could not be fitted: %s", msg)
+}
+
+#' Readable error for a categorical predictor left with a single level.
+#' @noRd
+.one_level_msg <- function(data = NULL, vars = NULL) {
+  one <- character()
+  if (!is.null(data) && length(vars)) {
+    vars <- intersect(vars, names(data))
+    cc <- stats::complete.cases(as.data.frame(data)[vars])
+    one <- vars[vapply(vars, function(v) {
+      val <- data[[v]][cc]
+      (is.character(val) || is.factor(val) || is.logical(val)) &&
+        length(unique(val)) < 2L
+    }, NA)]
+  }
+  sprintf(paste0("%s has a single level in the rows with complete data, so it cannot be ",
+                 "compared: a categorical predictor needs at least two levels with data."),
+          if (length(one)) .and(sprintf("`%s`", one)) else "A categorical predictor")
 }
 
 #' beta = b times SD of the term over SD of the response (numeric terms),

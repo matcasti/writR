@@ -6,6 +6,9 @@
 #' first, so it is also a quick way to see which observations a test will use.
 #'
 #' For independent groups, rows with a missing group or response are dropped.
+#' Blank group labels (`""` or spaces, as `read.csv()` gives for an empty cell)
+#' count as missing. A group that had rows but no values of the response is
+#' left out with a warning that names it.
 #' For repeated measures (`paired = TRUE`), a subject is kept only when it has
 #' a value at every level of `x`, so that all levels are compared on the same
 #' subjects; levels with no values at all are dropped first.
@@ -67,10 +70,11 @@ clean_data <- function(data, x, y,
   .check_columns(data, y_name, "y")
   if (length(id_name)) .check_columns(data, id_name, "rowid")
 
-  g <- factor(data[[x_name]])
+  .check_numeric(data[[y_name]], y_name)
+  g <- .blank_as_na(data[[x_name]])
   dt <- data.table::data.table(x = g, y = data[[y_name]])
   if (paired && length(id_name)) {
-    dt[, rowid := factor(data[[id_name]])]
+    dt[, rowid := .blank_as_na(data[[id_name]])]
   } else {
     dt[, rowid := factor(seq_len(.N)), by = "x"]
   }
@@ -96,6 +100,15 @@ clean_data <- function(data, x, y,
     dt[, x := droplevels(x)]
   }
 
+  had_rows <- levels(droplevels(g[!is.na(g)]))
+  lost <- setdiff(had_rows, levels(dt$x))
+  if (length(lost))
+    warning(sprintf("%s %s of `%s` %s no values of `%s`, so %s left out.",
+                    if (length(lost) == 1L) "The group" else "The groups",
+                    .and(paste0("\"", lost, "\"")), x_name,
+                    if (length(lost) == 1L) "has" else "have", y_name,
+                    if (length(lost) == 1L) "it was" else "they were"), call. = FALSE)
+
   removed <- if (paired) {
     list(n = n_ids - nlevels(dt$rowid), unit = "subjects")
   } else list(n = n_rows - nrow(dt), unit = "rows")
@@ -108,6 +121,19 @@ clean_data <- function(data, x, y,
   data.table::setnames(dt, c("x", "y"), c(x_name, y_name))
   data.table::setattr(dt, "removed", removed)
   dt[]
+}
+
+#' A grouping column as a factor, with empty or blank labels as missing.
+#'
+#' A blank cell read by read.csv() comes as "" and would otherwise be a group
+#' of its own with no name.
+#' @noRd
+.blank_as_na <- function(v) {
+  if (!is.character(v) && !is.factor(v)) return(factor(v))
+  lv <- if (is.factor(v)) levels(v) else NULL
+  v <- as.character(v)
+  v[!is.na(v) & !nzchar(trimws(v))] <- NA
+  if (is.null(lv)) factor(v) else factor(v, levels = lv[nzchar(trimws(lv))])
 }
 
 #' How many rows or subjects were left out for missing values.

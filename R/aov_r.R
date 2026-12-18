@@ -98,12 +98,24 @@ aov_r <- function(data,
     rowid <- ".rowid"
     d[, .rowid := seq_len(.N)]
   }
+  if (is.character(d[[rowid]]) || is.factor(d[[rowid]]))
+    data.table::set(d, j = rowid, value = .blank_as_na(d[[rowid]]))
   n_before <- data.table::uniqueN(d[[rowid]][!is.na(d[[rowid]])])
+  for (f in c(between, within)) data.table::set(d, j = f, value = .blank_as_na(d[[f]]))
   d <- stats::na.omit(d)
-  for (f in c(between, within)) data.table::set(d, j = f, value = droplevels(factor(d[[f]])))
+  for (f in c(between, within)) {
+    data.table::set(d, j = f, value = droplevels(d[[f]]))
+    if (nlevels(d[[f]]) < 2L)
+      stop(sprintf(paste0("The factor `%s` has %s in the rows with complete data, so it ",
+                          "cannot be compared: each factor needs at least two levels."),
+                   f, if (nlevels(d[[f]]) == 1L) sprintf("a single level (\"%s\")", levels(d[[f]]))
+                      else "no levels"), call. = FALSE)
+  }
 
-  model <- .quiet(afex::aov_ez(id = rowid, dv = response, data = as.data.frame(d),
-                               between = between, within = within, type = ss_type))
+  model <- tryCatch(.quiet(afex::aov_ez(id = rowid, dv = response, data = as.data.frame(d),
+                                        between = between, within = within, type = ss_type)),
+                    error = function(e) stop(.afex_error(conditionMessage(e), rowid, between),
+                                             call. = FALSE))
   corr <- if (!length(within)) "none"
           else if (sphericity == "auto") sphericity_check(model) else sphericity
   tab <- as.data.frame(.quiet(stats::anova(model, correction = corr, es = "none")))
@@ -146,6 +158,20 @@ aov_r <- function(data,
 }
 
 .rowid <- NULL
+
+#' Readable errors for the usual reasons afex cannot fit a design.
+#' @noRd
+.afex_error <- function(msg, rowid, between) {
+  if (grepl("more than one between subjects condition", msg, fixed = TRUE))
+    return(sprintf(paste0("Some subjects (`%s`) appear in more than one level of %s. Each ",
+                          "subject must belong to one level of a between-subject factor."),
+                   rowid, .and(sprintf("`%s`", between))))
+  if (grepl("contrasts can be applied only to factors with 2 or more levels", msg, fixed = TRUE))
+    return(paste0("A factor has a single level among the subjects with complete data ",
+                  "(those measured in every within-subject condition), so it cannot be ",
+                  "compared: each factor needs at least two levels with data."))
+  sprintf("The ANOVA could not be fitted: %s", msg)
+}
 
 #' Assumption checks of a factorial ANOVA.
 #' @noRd

@@ -9,7 +9,23 @@
   many they have.
 * A numeric variable with infinite values (`Inf` or `-Inf`) now gets an error
   that names it and its rows, instead of "missing value where TRUE/FALSE
-  needed".
+  needed". This covers `desc_table()` and `check_assumptions()` too.
+* Blank group labels (`""` or spaces) count as missing values, as `NA` does,
+  instead of forming an empty group that broke `pairwise_test()`,
+  `pairs_two_sample()` and the text of their results. Blank subject ids in
+  `aov_r()` are treated the same way.
+* A group whose values of the response are all missing is no longer dropped
+  silently: a warning names it.
+* `aov_r()`, `linear_reg()` and `mixed_reg()` name the factor left with a
+  single level in the rows with complete data, instead of passing on the
+  modelling package's message about contrasts.
+* `contingency(paired = TRUE)` explains that `x` and `y` must be the same
+  variable measured twice (one row per subject) when they share no categories,
+  says so when no subject changed category, and keeps Bowker's test finite
+  when a pair of off-diagonal cells is empty.
+* `results_text()` copes with missing p values.
+* New tests run every main function on messy data (missing, infinite, blank,
+  constant and one-group values) so these cases stay covered.
 
 # writR 2.2.1
 

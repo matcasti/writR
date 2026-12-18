@@ -53,6 +53,9 @@ first, so it is also a quick way to see which observations a test will use.
 }
 \details{
 For independent groups, rows with a missing group or response are dropped.
+Blank group labels (\code{""} or spaces, as \code{read.csv()} gives for an empty cell)
+count as missing. A group that had rows but no values of the response is
+left out with a warning that names it.
 For repeated measures (\code{paired = TRUE}), a subject is kept only when it has
 a value at every level of \code{x}, so that all levels are compared on the same
 subjects; levels with no values at all are dropped first.

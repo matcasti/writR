@@ -151,7 +151,7 @@ results_text.writR_corr <- function(x, alpha = 0.05, labels = NULL, digits = 1,
   .check_dots(..., .fn = "results_text")
   .text_args(alpha, labels, digits, markdown, lang)
   p <- x$p.adjusted
-  sig <- p < alpha
+  sig <- !is.na(p) & p < alpha
   sym <- .es_symbol(x$effectsize[1L], markdown)$symbol
   pv <- function(i) sprintf("%s = %s, %s", sym, .drop_zero(.fmt(x$estimate[i], 2)),
                             .p_text(p[i], markdown))
@@ -351,7 +351,7 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
 .result_sentence <- function(x, alpha, labels, digits, markdown, sig = NULL) {
   info <- attr(x, "info") %||% list()
   lab <- lablr(x, markdown = markdown)$full
-  sig <- sig %||% (x$p.value < alpha)
+  sig <- sig %||% isTRUE(x$p.value < alpha)
   y <- .lab_name(x$y, labels)
   g <- .lab_name(x$x, labels)
   Y <- .subject(x$y, labels)
@@ -478,7 +478,7 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
 #' @noRd
 .pairs_sentence <- function(x, intro, alpha, markdown) {
   p <- x$p.adjusted
-  sig <- p < alpha
+  sig <- !is.na(p) & p < alpha
   adj <- x$p.adjust.method[1L]
   adj_txt <- if (grepl("^none", adj)) ""
              else sprintf(.tr(" (%s adjustment)", " (ajuste de %s)"), .adj_name(adj))
@@ -488,7 +488,7 @@ as.character.writR_text <- function(x, ...) paste(unclass(x), collapse = " ")
   if (!any(sig))
     return(.as_text(sprintf(.tr("%s%s found no pair of levels that differed significantly (smallest adjusted %s).",
                                 "%s%s no encontraron ning\u00fan par de niveles con diferencias significativas (menor valor ajustado: %s)."),
-                            intro, adj_txt, .p_text(min(p), markdown))))
+                            intro, adj_txt, .p_text(min(p, na.rm = TRUE), markdown))))
   s <- sprintf(.tr("%s%s showed significant differences between %s.",
                    "%s%s mostraron diferencias significativas entre %s."), intro, adj_txt,
                .and(sprintf("%s (%s)", pairs[sig], ptxt[sig])))

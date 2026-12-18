@@ -130,8 +130,12 @@ linear_reg <- function(data, x, y, formula = NULL, type = "auto", degree = 1,
   }
 
   fit <- tryCatch(stats::lm(formula, data = data, na.action = stats::na.omit),
-                  error = function(e) stop(sprintf("The model could not be fitted: %s",
-                                                   conditionMessage(e)), call. = FALSE))
+                  error = function(e) {
+                    msg <- conditionMessage(e)
+                    stop(if (grepl("contrasts can be applied only to factors", msg, fixed = TRUE))
+                           .one_level_msg(data, all.vars(formula))
+                         else sprintf("The model could not be fitted: %s", msg), call. = FALSE)
+                  })
   mf <- fit$model
   yv <- stats::model.response(mf)
   .check_response(yv, deparse(formula[[2L]]))

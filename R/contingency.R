@@ -21,7 +21,9 @@
 #' @param y Name of the second categorical variable, or `NULL` for a
 #'   goodness-of-fit test.
 #' @param paired `TRUE` when `x` and `y` are the same variable measured twice
-#'   on the same subjects (McNemar's test). Default `FALSE`.
+#'   on the same subjects (McNemar's test). Default `FALSE`. The data need one
+#'   row per subject, with the first measurement in `x` and the second in `y`,
+#'   sharing the same categories.
 #' @param ratio Expected proportions for the goodness-of-fit test, one per
 #'   level of `x`; rescaled to sum one. Default: equal proportions.
 #' @param type `"auto"` (default) chooses between the chi-squared test and
@@ -88,7 +90,7 @@ contingency <- function(data, x, y = NULL,
   if (!length(y)) {
     out <- .gof(data[[x]], ratio, conf.level)
   } else if (paired) {
-    out <- .mcnemar(data[[x]], data[[y]], conf.level)
+    out <- .mcnemar(data[[x]], data[[y]], conf.level, c(x, y))
   } else {
     out <- .independence(data[[x]], data[[y]], type, conf.level)
   }
@@ -134,11 +136,34 @@ contingency <- function(data, x, y = NULL,
 
 #' McNemar's test with Cohen's g.
 #' @noRd
-.mcnemar <- function(a, b, conf.level) {
-  lv <- union(levels(factor(a)), levels(factor(b)))
+.mcnemar <- function(a, b, conf.level, names = c("x", "y")) {
+  la <- levels(droplevels(factor(a)))
+  lb <- levels(droplevels(factor(b)))
+  if (!length(intersect(la, lb)))
+    stop(sprintf(paste0("With `paired = TRUE`, `%s` and `%s` must be the same variable measured ",
+                        "twice, one row per subject, with the same categories; `%s` has %s and ",
+                        "`%s` has %s."),
+                 names[1L], names[2L], names[1L], .short_list(la), names[2L], .short_list(lb)),
+         call. = FALSE)
+  lv <- union(la, lb)
   tab <- table(factor(a, lv), factor(b, lv), dnn = c("first", "second"))
   if (nrow(tab) < 2L) stop("McNemar's test needs at least two categories.", call. = FALSE)
+  off <- tab + t(tab)
+  pairs_with_data <- off[upper.tri(off)] > 0
+  if (!any(pairs_with_data))
+    stop(sprintf(paste0("No subject changed category between `%s` and `%s`, so McNemar's ",
+                        "test has nothing to compare: report that all %d subjects kept ",
+                        "their category."), names[1L], names[2L], sum(tab)), call. = FALSE)
   mt <- stats::mcnemar.test(tab)
+  if (is.nan(mt$statistic)) {
+    # Bowker's test with pairs of categories that no subject moved between:
+    # those pairs add nothing, so they are left out of the sum and the df.
+    d <- (tab - t(tab))[upper.tri(tab)][pairs_with_data]
+    stat <- sum(d^2 / off[upper.tri(off)][pairs_with_data])
+    df <- sum(pairs_with_data)
+    mt <- list(statistic = c("McNemar's chi-squared" = stat), parameter = c(df = df),
+               p.value = stats::pchisq(stat, df, lower.tail = FALSE), method = mt$method)
+  }
   es <- .quiet(effectsize::cohens_g(tab, ci = conf.level, alternative = "two.sided"))
   list(statistic = mt$statistic, df = mt$parameter, p.value = mt$p.value,
        method = trimws(mt$method), es = .es_parts(es, conf.level), effectsize = "Cohen's g",

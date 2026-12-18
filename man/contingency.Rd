@@ -25,7 +25,9 @@ contingency(
 goodness-of-fit test.}
 
 \item{paired}{\code{TRUE} when \code{x} and \code{y} are the same variable measured twice
-on the same subjects (McNemar's test). Default \code{FALSE}.}
+on the same subjects (McNemar's test). Default \code{FALSE}. The data need one
+row per subject, with the first measurement in \code{x} and the second in \code{y},
+sharing the same categories.}
 
 \item{ratio}{Expected proportions for the goodness-of-fit test, one per
 level of \code{x}; rescaled to sum one. Default: equal proportions.}

@@ -62,12 +62,12 @@ desc_table <- function(data, vars = NULL, by = NULL, type = "auto", digits = 1,
   type <- .resolve_type(type)
   .check_scalar(digits, "digits", 0, 10)
 
-  g <- if (is.null(by)) factor(rep(.tr("All", "Total"), nrow(data))) else droplevels(factor(data[[by]]))
+  g <- if (is.null(by)) factor(rep(.tr("All", "Total"), nrow(data))) else droplevels(.blank_as_na(data[[by]]))
   keep <- !is.na(g)
   rows <- lapply(vars, function(v) {
     val <- data[[v]][keep]
     gg <- g[keep]
-    if (is.numeric(val)) .desc_numeric(v, val, gg, type, digits)
+    if (is.numeric(val)) .desc_numeric(v, .check_numeric(val, v), gg, type, digits)
     else if (is.factor(val) || is.character(val) || is.logical(val)) .desc_categorical(v, val, gg)
     else stop(sprintf("`%s` is neither numeric nor categorical.", v), call. = FALSE)
   })
