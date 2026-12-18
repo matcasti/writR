@@ -1,5 +1,48 @@
 # Changelog
 
+## writR 2.2.2
+
+- [`corr_matrix()`](https://matcasti.github.io/writR/reference/corr_matrix.md)
+  no longer stops when one pair of variables has fewer than four rows
+  with both values present, or a variable with a single value in them:
+  that pair is left out of the table with a warning that names it, and
+  the other pairs are estimated as before with pairwise deletion. It
+  stops only when no pair has a correlation.
+- [`corr_test()`](https://matcasti.github.io/writR/reference/corr_test.md)
+  says which two variables have too few complete rows, and how many they
+  have.
+- A numeric variable with infinite values (`Inf` or `-Inf`) now gets an
+  error that names it and its rows, instead of “missing value where
+  TRUE/FALSE needed”. This covers
+  [`desc_table()`](https://matcasti.github.io/writR/reference/desc_table.md)
+  and
+  [`check_assumptions()`](https://matcasti.github.io/writR/reference/check_assumptions.md)
+  too.
+- Blank group labels (`""` or spaces) count as missing values, as `NA`
+  does, instead of forming an empty group that broke
+  [`pairwise_test()`](https://matcasti.github.io/writR/reference/pairwise_test.md),
+  [`pairs_two_sample()`](https://matcasti.github.io/writR/reference/pairs_two_sample.md)
+  and the text of their results. Blank subject ids in
+  [`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md) are
+  treated the same way.
+- A group whose values of the response are all missing is no longer
+  dropped silently: a warning names it.
+- [`aov_r()`](https://matcasti.github.io/writR/reference/aov_r.md),
+  [`linear_reg()`](https://matcasti.github.io/writR/reference/linear_reg.md)
+  and
+  [`mixed_reg()`](https://matcasti.github.io/writR/reference/mixed_reg.md)
+  name the factor left with a single level in the rows with complete
+  data, instead of passing on the modelling package’s message about
+  contrasts.
+- `contingency(paired = TRUE)` explains that `x` and `y` must be the
+  same variable measured twice (one row per subject) when they share no
+  categories, says so when no subject changed category, and keeps
+  Bowker’s test finite when a pair of off-diagonal cells is empty.
+- [`results_text()`](https://matcasti.github.io/writR/reference/results_text.md)
+  copes with missing p values.
+- New tests run every main function on messy data (missing, infinite,
+  blank, constant and one-group values) so these cases stay covered.
+
 ## writR 2.2.1
 
 The functions that share an argument now share its default.

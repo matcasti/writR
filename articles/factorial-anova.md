@@ -237,11 +237,11 @@ methods_text(list(res, ph))
 #> level of gender was compared on the estimated marginal means of the
 #> ANOVA model, with t tests on the model's error term and p values
 #> adjusted by the Holm method in each set of comparisons. Analyses were
-#> run in R (version 4.6.2) with the writR package (version 2.2.1).
+#> run in R (version 4.6.2) with the writR package (version 2.2.2).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.1). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.2). https://doi.org/10.5281/zenodo.4603838
 #> - Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.
 #> - Lenth, R. V. (2024). emmeans: Estimated marginal means, aka least-squares means. R package. https://CRAN.R-project.org/package=emmeans
 #> - Mauchly, J. W. (1940). Significance test for sphericity of a normal n-variate distribution. The Annals of Mathematical Statistics, 11(2), 204-209. https://doi.org/10.1214/aoms/1177731915

@@ -72,10 +72,13 @@ has `rowid` and one column per level of `x`.
 ## Details
 
 For independent groups, rows with a missing group or response are
-dropped. For repeated measures (`paired = TRUE`), a subject is kept only
-when it has a value at every level of `x`, so that all levels are
-compared on the same subjects; levels with no values at all are dropped
-first.
+dropped. Blank group labels (`""` or spaces, as
+[`read.csv()`](https://rdrr.io/r/utils/read.table.html) gives for an
+empty cell) count as missing. A group that had rows but no values of the
+response is left out with a warning that names it. For repeated measures
+(`paired = TRUE`), a subject is kept only when it has a value at every
+level of `x`, so that all levels are compared on the same subjects;
+levels with no values at all are dropped first.
 
 ## See also
 

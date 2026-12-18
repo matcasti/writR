@@ -13,7 +13,7 @@ first, so it is also a quick way to see which observations a test will use."><me
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -149,6 +149,9 @@ format it has <code>rowid</code> and one column per level of <code>x</code>.</p>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>For independent groups, rows with a missing group or response are dropped.
+Blank group labels (<code>""</code> or spaces, as <code><a href="https://rdrr.io/r/utils/read.table.html" class="external-link">read.csv()</a></code> gives for an empty cell)
+count as missing. A group that had rows but no values of the response is
+left out with a warning that names it.
 For repeated measures (<code>paired = TRUE</code>), a subject is kept only when it has
 a value at every level of <code>x</code>, so that all levels are compared on the same
 subjects; levels with no values at all are dropped first.</p>

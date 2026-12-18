@@ -38,7 +38,9 @@ contingency(
 - paired:
 
   `TRUE` when `x` and `y` are the same variable measured twice on the
-  same subjects (McNemar's test). Default `FALSE`.
+  same subjects (McNemar's test). Default `FALSE`. The data need one row
+  per subject, with the first measurement in `x` and the second in `y`,
+  sharing the same categories.
 
 - ratio:
 

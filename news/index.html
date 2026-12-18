@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,6 +69,23 @@
       <small>Source: <a href="https://github.com/matcasti/writR/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.2.2" id="writr-222">writR 2.2.2<a class="anchor" aria-label="anchor" href="#writr-222"></a></h2>
+<ul><li>
+<code><a href="../reference/corr_matrix.html">corr_matrix()</a></code> no longer stops when one pair of variables has fewer than four rows with both values present, or a variable with a single value in them: that pair is left out of the table with a warning that names it, and the other pairs are estimated as before with pairwise deletion. It stops only when no pair has a correlation.</li>
+<li>
+<code><a href="../reference/corr_test.html">corr_test()</a></code> says which two variables have too few complete rows, and how many they have.</li>
+<li>A numeric variable with infinite values (<code>Inf</code> or <code>-Inf</code>) now gets an error that names it and its rows, instead of “missing value where TRUE/FALSE needed”. This covers <code><a href="../reference/desc_table.html">desc_table()</a></code> and <code><a href="../reference/check_assumptions.html">check_assumptions()</a></code> too.</li>
+<li>Blank group labels (<code>""</code> or spaces) count as missing values, as <code>NA</code> does, instead of forming an empty group that broke <code><a href="../reference/pairwise_test.html">pairwise_test()</a></code>, <code><a href="../reference/pairs_two_sample.html">pairs_two_sample()</a></code> and the text of their results. Blank subject ids in <code><a href="../reference/aov_r.html">aov_r()</a></code> are treated the same way.</li>
+<li>A group whose values of the response are all missing is no longer dropped silently: a warning names it.</li>
+<li>
+<code><a href="../reference/aov_r.html">aov_r()</a></code>, <code><a href="../reference/linear_reg.html">linear_reg()</a></code> and <code><a href="../reference/mixed_reg.html">mixed_reg()</a></code> name the factor left with a single level in the rows with complete data, instead of passing on the modelling package’s message about contrasts.</li>
+<li>
+<code>contingency(paired = TRUE)</code> explains that <code>x</code> and <code>y</code> must be the same variable measured twice (one row per subject) when they share no categories, says so when no subject changed category, and keeps Bowker’s test finite when a pair of off-diagonal cells is empty.</li>
+<li>
+<code><a href="../reference/results_text.html">results_text()</a></code> copes with missing p values.</li>
+<li>New tests run every main function on messy data (missing, infinite, blank, constant and one-group values) so these cases stay covered.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.2.1" id="writr-221">writR 2.2.1<a class="anchor" aria-label="anchor" href="#writr-221"></a></h2>
 <p>The functions that share an argument now share its default.</p>

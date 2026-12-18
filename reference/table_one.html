@@ -15,7 +15,7 @@ categorical variables as counts and percentages."><meta property="og:image" cont
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -237,12 +237,12 @@ message, and the rest of the table is still built.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Holm method. Effect sizes were Hedges' g (bias-corrected standardized</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> mean difference) and Cramer's V (bias-adjusted), with 95% confidence</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> intervals. Analyses were run in R (version 4.6.2) with the writR</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> package (version 2.2.1).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> package (version 2.2.2).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> References</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Ben-Shachar, M. S., Ludecke, D., &amp; Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Brown, M. B., &amp; Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.1). https://doi.org/10.5281/zenodo.4603838</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.2). https://doi.org/10.5281/zenodo.4603838</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Cochran, W. G. (1954). Some methods for strengthening the common chi-squared tests. Biometrics, 10(4), 417-451. https://doi.org/10.2307/3001616</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.</span>
@@ -251,10 +251,9 @@ message, and the rest of the table is still built.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Shapiro, S. S., &amp; Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> - Student. (1908). The probable error of a mean. Biometrika, 6(1), 1-25. https://doi.org/10.1093/biomet/6.1.1</span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># The same family of tests for every numeric variable, with Holm-adjusted</span></span></span>
-<span class="r-in"><span><span class="co"># p values and the confidence interval of each effect size</span></span></span>
-<span class="r-in"><span><span class="fu">table_one</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">steps</span><span class="op">)</span>, consistent <span class="op">=</span> <span class="cn">TRUE</span>,</span></span>
-<span class="r-in"><span>          p.adjust.method <span class="op">=</span> <span class="st">"holm"</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># The same family of tests for every numeric variable, with the confidence</span></span></span>
+<span class="r-in"><span><span class="co"># interval of each effect size</span></span></span>
+<span class="r-in"><span><span class="fu">table_one</span><span class="op">(</span><span class="va">clinic</span>, <span class="va">arm</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">bmi</span>, <span class="va">steps</span><span class="op">)</span>, consistent <span class="op">=</span> <span class="cn">TRUE</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Variable control (n = 60)           exercise (n = 60)         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  age      Mdn = 56.0, IQR = 15.2     Mdn = 60.0, IQR = 9.5     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  bmi      Mdn = 28.9, IQR = 5.0      Mdn = 28.0, IQR = 4.0     </span>

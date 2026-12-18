@@ -11,7 +11,7 @@ choice."><meta property="og:image" content="https://matcasti.github.io/writR/ref
 
     <a class="navbar-brand me-2" href="../index.html">writR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -114,7 +114,9 @@ goodness-of-fit test.</p></dd>
 
 <dt id="arg-paired">paired<a class="anchor" aria-label="anchor" href="#arg-paired"></a></dt>
 <dd><p><code>TRUE</code> when <code>x</code> and <code>y</code> are the same variable measured twice
-on the same subjects (McNemar's test). Default <code>FALSE</code>.</p></dd>
+on the same subjects (McNemar's test). Default <code>FALSE</code>. The data need one
+row per subject, with the first measurement in <code>x</code> and the second in <code>y</code>,
+sharing the same categories.</p></dd>
 
 
 <dt id="arg-ratio">ratio<a class="anchor" aria-label="anchor" href="#arg-ratio"></a></dt>

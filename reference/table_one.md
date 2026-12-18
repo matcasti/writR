@@ -161,12 +161,12 @@ methods_text(t1)
 #> Holm method. Effect sizes were Hedges' g (bias-corrected standardized
 #> mean difference) and Cramer's V (bias-adjusted), with 95% confidence
 #> intervals. Analyses were run in R (version 4.6.2) with the writR
-#> package (version 2.2.1).
+#> package (version 2.2.2).
 #> 
 #> References
 #> - Ben-Shachar, M. S., Ludecke, D., & Makowski, D. (2020). effectsize: Estimation of effect size indices and standardized parameters. Journal of Open Source Software, 5(56), 2815. https://doi.org/10.21105/joss.02815
 #> - Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of variances. Journal of the American Statistical Association, 69(346), 364-367. https://doi.org/10.1080/01621459.1974.10482955
-#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.1). https://doi.org/10.5281/zenodo.4603838
+#> - Castillo-Aguilar, M. (2026). writR: Inferential statistics and reporting in APA style (R package version 2.2.2). https://doi.org/10.5281/zenodo.4603838
 #> - Cochran, W. G. (1954). Some methods for strengthening the common chi-squared tests. Biometrics, 10(4), 417-451. https://doi.org/10.2307/3001616
 #> - Hedges, L. V. (1981). Distribution theory for Glass's estimator of effect size and related estimators. Journal of Educational Statistics, 6(2), 107-128. https://doi.org/10.3102/10769986006002107
 #> - Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65-70.
@@ -175,10 +175,9 @@ methods_text(t1)
 #> - Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality (complete samples). Biometrika, 52(3-4), 591-611. https://doi.org/10.1093/biomet/52.3-4.591
 #> - Student. (1908). The probable error of a mean. Biometrika, 6(1), 1-25. https://doi.org/10.1093/biomet/6.1.1
 
-# The same family of tests for every numeric variable, with Holm-adjusted
-# p values and the confidence interval of each effect size
-table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
-          p.adjust.method = "holm", ci = TRUE)
+# The same family of tests for every numeric variable, with the confidence
+# interval of each effect size
+table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE, ci = TRUE)
 #>  Variable control (n = 60)           exercise (n = 60)         
 #>  age      Mdn = 56.0, IQR = 15.2     Mdn = 60.0, IQR = 9.5     
 #>  bmi      Mdn = 28.9, IQR = 5.0      Mdn = 28.0, IQR = 4.0     

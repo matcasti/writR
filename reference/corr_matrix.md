@@ -5,7 +5,11 @@ Runs
 on every pair of the variables in `vars`, with the same type of
 correlation for all pairs, and returns one row per pair with the
 coefficient, its confidence interval and the adjusted p value. Pairs use
-all the rows complete for that pair (pairwise deletion).
+all the rows complete for that pair (pairwise deletion), so missing
+values (`NA`) in some rows only shorten the pairs they touch. A pair
+with fewer than four complete rows, or with a variable that takes a
+single value in them, has no correlation: it is left out of the table
+with a warning.
 
 ## Usage
 
