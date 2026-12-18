@@ -3,7 +3,10 @@
 #' Runs [corr_test()] on every pair of the variables in `vars`, with the same
 #' type of correlation for all pairs, and returns one row per pair with the
 #' coefficient, its confidence interval and the adjusted p value. Pairs use
-#' all the rows complete for that pair (pairwise deletion).
+#' all the rows complete for that pair (pairwise deletion), so missing values
+#' (`NA`) in some rows only shorten the pairs they touch. A pair with fewer
+#' than four complete rows, or with a variable that takes a single value in
+#' them, has no correlation: it is left out of the table with a warning.
 #'
 #' With `type = "auto"` every variable is checked with the Shapiro-Wilk test
 #' and Pearson's correlation is used only when none departs from normality, so
@@ -62,7 +65,31 @@ corr_matrix <- function(data, vars = NULL,
     type <- if (all(checks$met)) "p" else "np"
   }
   pr <- .pairs(vars)
-  rows <- lapply(seq_len(nrow(pr)), function(i) {
+  # A pair with fewer than four complete rows, or with a variable that takes a
+  # single value in those rows, has no correlation: it is left out of the
+  # table with a warning instead of stopping the whole matrix.
+  why <- vapply(seq_len(nrow(pr)), function(i) {
+    a <- data[[pr[i, 1L]]]
+    b <- data[[pr[i, 2L]]]
+    ok <- !is.na(a) & !is.na(b)
+    if (sum(ok) < 4L) return(sprintf("%s and %s (%d complete %s)", pr[i, 1L], pr[i, 2L],
+                                     sum(ok), if (sum(ok) == 1L) "row" else "rows"))
+    one <- c(pr[i, 1L], pr[i, 2L])[c(stats::sd(a[ok]) == 0, stats::sd(b[ok]) == 0)]
+    if (length(one)) return(sprintf("%s and %s (%s has a single value)", pr[i, 1L], pr[i, 2L],
+                                    one[1L]))
+    NA_character_
+  }, "")
+  skipped <- why[!is.na(why)]
+  if (length(skipped) == nrow(pr))
+    stop(sprintf(paste0("No pair of variables has a correlation: %s. A correlation needs ",
+                        "at least four rows with both values present."),
+                 .short_list(skipped)), call. = FALSE)
+  if (length(skipped))
+    warning(sprintf(paste0("%d %s left out, with too few complete rows or a single value: %s. ",
+                           "A correlation needs at least four rows with both values present."),
+                    length(skipped), if (length(skipped) == 1L) "pair was" else "pairs were",
+                    .short_list(skipped)), call. = FALSE)
+  rows <- lapply(which(is.na(why)), function(i) {
     r <- corr_test(data, pr[i, 1L], pr[i, 2L], type = type, rank.method = rank.method,
                    beta = beta, nboot = nboot, conf.level = conf.level,
                    character.only = TRUE)
@@ -73,7 +100,7 @@ corr_matrix <- function(data, vars = NULL,
   res[, p.adjust.method := p.adjust.method]
   data.table::setattr(res, "assumptions", checks)
   data.table::setattr(res, "info", list(selection = selection, type = type, vars = vars,
-                                        kind = "corr_matrix"))
+                                        skipped = skipped, kind = "corr_matrix"))
   data.table::setattr(res, "class", c("writR_corr", class(res)))
   res[]
 }

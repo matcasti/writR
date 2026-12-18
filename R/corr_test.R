@@ -103,7 +103,10 @@ corr_test <- function(data, x, y,
   .check_numeric(d$y, y)
   n_rows <- nrow(d)
   d <- d[stats::complete.cases(d)]
-  if (nrow(d) < 4L) stop("A correlation needs at least four complete pairs.", call. = FALSE)
+  if (nrow(d) < 4L)
+    stop(sprintf(paste0("\"%s\" and \"%s\" have %d %s with both values present; ",
+                        "a correlation needs at least four."),
+                 x, y, nrow(d), if (nrow(d) == 1L) "row" else "rows"), call. = FALSE)
   for (v in c("x", "y")) if (stats::sd(d[[v]]) == 0)
     stop(sprintf("The variable \"%s\" has a single value, so it has no correlation.",
                  get(v)), call. = FALSE)

@@ -1,3 +1,16 @@
+# writR 2.2.2
+
+* `corr_matrix()` no longer stops when one pair of variables has fewer than
+  four rows with both values present, or a variable with a single value in
+  them: that pair is left out of the table with a warning that names it, and
+  the other pairs are estimated as before with pairwise deletion. It stops
+  only when no pair has a correlation.
+* `corr_test()` says which two variables have too few complete rows, and how
+  many they have.
+* A numeric variable with infinite values (`Inf` or `-Inf`) now gets an error
+  that names it and its rows, instead of "missing value where TRUE/FALSE
+  needed".
+
 # writR 2.2.1
 
 The functions that share an argument now share its default.

@@ -69,7 +69,15 @@ NULL
 #' Assert that a response is numeric.
 #' @noRd
 .check_numeric <- function(v, name) {
-  if (is.numeric(v)) return(invisible(v))
+  if (is.numeric(v)) {
+    inf <- which(is.infinite(v))
+    if (length(inf))
+      stop(sprintf(paste0("The variable \"%s\" has infinite values (Inf or -Inf) in %s %s. ",
+                          "Fix them, or set them to NA to leave those rows out."),
+                   name, if (length(inf) == 1L) "row" else "rows", .short_list(inf)),
+           call. = FALSE)
+    return(invisible(v))
+  }
   txt <- trimws(as.character(v[!is.na(v)]))
   txt <- txt[nzchar(txt)]
   isnum <- grepl("^[-+]?([0-9]+([.,][0-9]*)?|[.,][0-9]+)([eE][-+]?[0-9]+)?$", txt)

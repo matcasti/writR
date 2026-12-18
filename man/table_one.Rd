@@ -91,10 +91,9 @@ t1 <- table_one(clinic, "arm", c("age", "sex", "bmi", "smoker", "activity", "sbp
 t1
 methods_text(t1)
 
-# The same family of tests for every numeric variable, with Holm-adjusted
-# p values and the confidence interval of each effect size
-table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE,
-          p.adjust.method = "holm", ci = TRUE)
+# The same family of tests for every numeric variable, with the confidence
+# interval of each effect size
+table_one(clinic, arm, c(age, bmi, steps), consistent = TRUE, ci = TRUE)
 
 # In R Markdown or Quarto
 if (requireNamespace("knitr", quietly = TRUE))

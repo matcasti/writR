@@ -53,7 +53,7 @@ test_that("corr_test checks its arguments", {
   expect_error(corr_test(mtcars, wt), "must both be given")
   expect_error(corr_test(iris, Species, Sepal.Length), "must be numeric")
   expect_error(corr_test(mtcars, wt, mpg, rank.method = "pearson"), "rank.method")
-  expect_error(corr_test(data.frame(a = 1:3, b = 3:1), a, b), "four complete pairs")
+  expect_error(corr_test(data.frame(a = 1:3, b = 3:1), a, b), "3 rows with both values")
   expect_error(corr_test(data.frame(a = rep(1, 5), b = 1:5), a, b), "single value")
   expect_warning(corr_test(mtcars, wt, mpg, level = 0.9), "level")
 })
@@ -70,4 +70,42 @@ test_that("corr_matrix covers every pair with one kind of coefficient", {
   auto <- corr_matrix(mtcars[c("mpg", "wt", "hp")])
   expect_true(all(auto$method == auto$method[1]))
   expect_error(corr_matrix(mtcars, "mpg"), "two or more")
+})
+
+test_that("corr_matrix uses pairwise deletion with missing values", {
+  d <- mtcars[c("mpg", "wt", "hp")]
+  d$mpg[c(2, 5)] <- NA
+  d$hp[7] <- NA
+  for (type in c("auto", "p", "np", "r")) {
+    cm <- expect_no_warning(corr_matrix(d, type = type))
+    expect_equal(nrow(cm), 3L)
+    expect_equal(cm$n_obs, c(30L, 29L, 31L))
+    expect_true(all(is.finite(cm$estimate)))
+  }
+  expect_equal(corr_matrix(d, type = "p")$estimate[1L],
+               stats::cor(d$mpg, d$wt, use = "complete.obs"))
+})
+
+test_that("corr_matrix leaves out pairs without a correlation and says which", {
+  d <- mtcars[c("mpg", "wt", "hp")]
+  d$z <- c(1, 2, 3, rep(NA, 29))
+  d$k <- 5
+  expect_warning(cm <- corr_matrix(d, type = "p"), "7 pairs were left out")
+  expect_equal(nrow(cm), 3L)
+  expect_false(any(c("z", "k") %in% c(cm$x, cm$y)))
+  expect_match(attr(cm, "info")$skipped[1L], "mpg and z \\(3 complete rows\\)")
+  expect_true(any(grepl("k has a single value", attr(cm, "info")$skipped)))
+  expect_s3_class(plot(cm), "ggplot")
+  expect_type(results_text(cm), "character")
+  d$z <- NA_real_
+  expect_warning(corr_matrix(d), "left out")
+  expect_error(corr_matrix(data.frame(a = c(1, NA, 3), b = c(NA, 2, 3))),
+               "No pair of variables has a correlation")
+})
+
+test_that("infinite values are named instead of failing obscurely", {
+  d <- mtcars
+  d$hp[c(3, 9)] <- Inf
+  expect_error(corr_test(d, mpg, hp), "\"hp\" has infinite values .* rows 3, 9")
+  expect_error(corr_matrix(d, c(mpg, hp)), "infinite values")
 })

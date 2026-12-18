@@ -65,7 +65,10 @@ and \code{\link[=methods_text]{methods_text()}} describes it.
 Runs \code{\link[=corr_test]{corr_test()}} on every pair of the variables in \code{vars}, with the same
 type of correlation for all pairs, and returns one row per pair with the
 coefficient, its confidence interval and the adjusted p value. Pairs use
-all the rows complete for that pair (pairwise deletion).
+all the rows complete for that pair (pairwise deletion), so missing values
+(\code{NA}) in some rows only shorten the pairs they touch. A pair with fewer
+than four complete rows, or with a variable that takes a single value in
+them, has no correlation: it is left out of the table with a warning.
 }
 \details{
 With \code{type = "auto"} every variable is checked with the Shapiro-Wilk test
