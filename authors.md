@@ -2,7 +2,9 @@
 
 ## Authors
 
-- **Matías Castillo-Aguilar**. Author, maintainer, copyright holder.
+- **[Matías
+  Castillo-Aguilar](https://matcasti.github.io/matcasti/?lang=en)**.
+  Author, maintainer, copyright holder.
   [](https://orcid.org/0000-0001-7291-247X)
 
 ## Citation

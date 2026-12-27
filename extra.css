@@ -285,3 +285,11 @@ footer {
   border-top: 1px solid var(--wr-line) !important; color: var(--wr-muted);
   margin-top: 3rem;
 }
+footer a { color: inherit; }
+footer a:hover, footer a:focus-visible { color: var(--wr-accent); }
+
+/* ---------- phones: nothing wider than the screen ---------- */
+@media (max-width: 767.98px) {
+  main + aside, aside.col-md-3 { width: auto; margin-left: 0; margin-right: 0; border-radius: 0.6rem; }
+  body { overflow-x: clip; }
+}
