@@ -65,10 +65,16 @@ navbar:
       icon: fas fa-history
       href: news/index.html
 
+authors:
+  Matías Castillo-Aguilar:
+    href: https://matcasti.github.io/matcasti/?lang=en
+
 footer:
   structure:
     left: developed_by
-    right: package
+    right: more
+  components:
+    more: "More tools: [HRV Studio](https://matcasti.github.io/HRV-Studio/), [SPARK app](https://matcasti.github.io/SPARK-app/), [CardioTrace](https://matcasti.github.io/CardioTrace/), [CardioCurveR](https://matcasti.github.io/CardioCurveR/), [Drift & Diffusion blog](https://driftdiffusion.com/)."
 
 template:
   bootstrap: 5
