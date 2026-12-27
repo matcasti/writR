@@ -20,8 +20,8 @@ Armed with your reprex, the next step is to figure out [where to
 ask](https://www.tidyverse.org/help/#where-to-ask).
 
 - If it’s a question: start with
-  [community.rstudio.com](https://community.rstudio.com/), and/or
-  StackOverflow. There are more people there to answer questions.
+  [forum.posit.co](https://forum.posit.co/), and/or StackOverflow. There
+  are more people there to answer questions.
 
 - If it’s a bug: you’re in the right place, [file an
   issue](https://github.com/matcasti/writR/issues/new).
@@ -41,13 +41,5 @@ qualifiers](https://help.github.com/articles/searching-issues-and-pull-requests/
 
 ## What happens next?
 
-To be as efficient as possible, development of tidyverse packages tends
-to be very bursty, so you shouldn’t worry if you don’t get an immediate
-response. Typically we don’t look at a repo until a sufficient quantity
-of issues accumulates, then there’s a burst of intense activity as we
-focus our efforts. That makes development more efficient because it
-avoids expensive context switching between problems, at the cost of
-taking longer to get back to you. This process makes a good reprex
-particularly important because it might be multiple months between your
-initial report and when we start working on it. If we can’t reproduce
-the bug, we can’t fix it!
+An answer may take some time. A good reprex is what helps most: a bug
+that cannot be reproduced cannot be fixed.
